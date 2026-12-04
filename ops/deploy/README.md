@@ -50,6 +50,7 @@ Actions > Deploy web > Run workflow, e indicar en `ref` un commit, etiqueta o ra
 
 ## Verificación en vivo (primer despliegue)
 
+- [ ] Sin bucle de redirecciones en `http://` ni en `https://` (`curl -IL` termina en 200; si hay proxy, debe enviar `X-Forwarded-Proto` o `X-Forwarded-SSL`).
 - [ ] El sitio se ve en el dominio.
 - [ ] LiteSpeed acepta el `.htaccess` (sin error 500).
 - [ ] HTTP redirige a HTTPS.

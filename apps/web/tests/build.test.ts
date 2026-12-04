@@ -31,6 +31,13 @@ describe('static export', () => {
     expect(htaccess).not.toMatch(/<If /i);
   });
 
+  it('does not loop redirects behind a TLS-terminating proxy', () => {
+    const htaccess = readFileSync(path.join(out, '.htaccess'), 'utf8');
+    expect(htaccess).toContain('RewriteCond %{HTTPS} !=on');
+    expect(htaccess).toContain('RewriteCond %{HTTP:X-Forwarded-Proto} !https');
+    expect(htaccess).toContain('RewriteCond %{HTTP:X-Forwarded-SSL} !on');
+  });
+
   it('denies public access to the deploy state file', () => {
     const htaccess = readFileSync(path.join(out, '.htaccess'), 'utf8');
     expect(htaccess).toMatch(/<Files "\.ftp-deploy-sync-state\.json">/);
