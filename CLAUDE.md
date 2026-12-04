@@ -6,7 +6,7 @@ Reglas del proyecto para cualquier agente o colaborador.
 
 - Conventional Commits, en inglés, aplicados por commitlint y husky (hook `commit-msg`).
 - Tipos permitidos: `feat`, `fix`, `refactor`, `docs`, `chore`, `test`, `style`, `perf`, `build`, `ci`.
-- Descripción corta, en imperativo, minúscula, sin punto final. Encabezado de máximo 72 caracteres.
+- Descripción corta, en imperativo, sin punto final y sin iniciar con mayúscula (se admiten siglas dentro del texto, como `add FTPS deploy`). Encabezado de máximo 72 caracteres.
 - Alcances recomendados: `web`, `api`, `pricing`, `ops`, `docs` (el alcance es opcional).
 - Ejemplo: `feat(quote): add camera zone selector`
 - Nunca saltar el hook con `--no-verify`.
