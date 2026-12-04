@@ -21,13 +21,22 @@ Variables (Environment variables):
 
 - Crear en cPanel una cuenta FTP dedicada, restringida al directorio del sitio. Nunca usar la cuenta principal de cPanel.
 - Usar una contraseña fuerte y guardarla solo en los secretos de GitHub. Nunca en el repositorio.
-- El flujo no usa limpieza total: solo sincroniza dentro de `DEPLOY_WEB_DIR` y no borra nada fuera.
+- El flujo no usa limpieza total: solo sincroniza dentro de `DEPLOY_WEB_DIR`; no toca nada fuera de esa carpeta.
 
 ## Proteger `main` y el entorno `production`
 
 - Settings > Branches: regla para `main` con PR obligatorio y el chequeo `ci` requerido.
 - Settings > Environments > `production`: activar revisores requeridos (opcional) y limitar a la rama `main`.
 - Los secretos viven en el entorno, así que PRs y forks no tienen acceso.
+
+## Archivo de estado
+
+FTP-Deploy-Action crea `.ftp-deploy-sync-state.json` dentro de `DEPLOY_WEB_DIR` y lo usa para saber qué subió antes.
+
+- La primera ejecución no tiene estado: sube todo y sobrescribe archivos con el mismo nombre, incluso un `.htaccess` puesto a mano.
+- Después solo borra archivos que subió antes y ya no existen en local. Lo subido a mano nunca se borra.
+- Un despliegue manual de emergencia desincroniza el estado. Para recuperarse, borrar `.ftp-deploy-sync-state.json` del servidor: la siguiente ejecución vuelve a subir todo.
+- El `.htaccess` del sitio deniega el acceso público a ese archivo.
 
 ## Despliegue manual de emergencia
 
@@ -37,7 +46,7 @@ Variables (Environment variables):
 
 ## Volver atrás
 
-Actions > Deploy web > Run workflow, e indicar en `ref` un commit, etiqueta o rama anterior. Se reconstruye y se publica esa versión.
+Actions > Deploy web > Run workflow, e indicar en `ref` un commit, etiqueta o rama anterior. Se reconstruye esa referencia y se publica con los scripts de despliegue ACTUALES (los del commit del flujo), no los de la referencia antigua.
 
 ## Verificación en vivo (primer despliegue)
 

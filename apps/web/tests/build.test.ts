@@ -30,4 +30,11 @@ describe('static export', () => {
     const htaccess = readFileSync(path.join(out, '.htaccess'), 'utf8');
     expect(htaccess).not.toMatch(/<If /i);
   });
+
+  it('denies public access to the deploy state file', () => {
+    const htaccess = readFileSync(path.join(out, '.htaccess'), 'utf8');
+    expect(htaccess).toMatch(/<Files "\.ftp-deploy-sync-state\.json">/);
+    expect(htaccess).toContain('Require all denied');
+    expect(htaccess).toContain('Deny from all');
+  });
 });
