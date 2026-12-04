@@ -8,9 +8,13 @@
     "format": "biome format --write . && pnpm -r --if-present --no-bail format",
     "typecheck": "pnpm -r --if-present --no-bail typecheck",
     "test": "pnpm -r --if-present --no-bail test",
-    "build": "pnpm -r --if-present --no-bail build"
+    "build": "pnpm -r --if-present --no-bail build",
+    "prepare": "husky"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.0.0"
+    "@biomejs/biome": "^2.0.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7"
   }
 }
