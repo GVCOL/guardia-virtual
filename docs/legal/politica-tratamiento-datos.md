@@ -28,7 +28,7 @@ Cuando usted usa el cotizador del sitio web recogemos:
 - Municipio de Antioquia.
 - Detalle de la cotización: tipo de inmueble, zonas, cantidad de cámaras, nivel y estimado.
 
-No solicitamos cédula, dirección, datos de pago ni datos sensibles. No solicitamos datos de menores de edad ni está dirigido a ellos.
+No solicitamos cédula, dirección, datos de pago ni datos sensibles. No solicitamos datos de menores de edad ni el sitio está dirigido a ellos.
 
 Al dar su autorización guardamos un registro: fecha, versión de esta política, huella SHA-256 del texto de la política e IP en forma de hash (HMAC). Nunca guardamos la IP sin transformar.
 
@@ -57,7 +57,7 @@ Conforme a la Ley 1581 de 2012, usted puede:
 
 ## 6. Cómo ejercer sus derechos
 
-Escriba a {{correo_privacidad}} indicando su nombre, el correo o teléfono usado en la cotización y lo que solicita. Podemos pedir información para verificar su identidad. [VALIDAR CON ABOGADO: qué verificación de identidad exigir.] Internamente los propietarios atienden las solicitudes con una herramienta de línea de comandos que busca, exporta, corrige o elimina los datos.
+Escriba a {{correo_privacidad}} indicando su nombre, el correo o teléfono usado en la cotización y lo que solicita. Podemos pedir información para verificar su identidad. [VALIDAR CON ABOGADO: qué verificación de identidad exigir.] Los propietarios atienden la solicitud.
 
 ### Consultas
 

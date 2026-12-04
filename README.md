@@ -3,8 +3,8 @@
 Monorepo pnpm.
 
 - `apps/web`: sitio web (Next.js, exportación estática)
-- `apps/api`: API en PHP
-- `packages/pricing`: lógica de cotización
+- `apps/api`: API en PHP (aún no existe; se crea en el plan 02)
+- `packages/pricing`: lógica de cotización (aún no existe; se crea en el plan 02)
 - `ops`: operación e infraestructura
 - `docs`: documentación
 

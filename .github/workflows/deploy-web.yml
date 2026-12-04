@@ -7,6 +7,10 @@ on:
       - apps/web/**
       - packages/**
       - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - package.json
+      - .nvmrc
+      - biome.json
       - .github/workflows/deploy-web.yml
   workflow_dispatch:
     inputs:

@@ -29,5 +29,5 @@ Cada archivo pesa menos de 1 MB.
 - Fotos reales de instalaciones, no imágenes genéricas ni generadas.
 - Animaciones sutiles, respetando `prefers-reduced-motion`.
 - Tipografía Inter.
-- Rojo primario tomado de los tokens de `DESIGN-light.md`.
+- Rojo de marca tomado de los tokens de `DESIGN-light.md`: el rojo del logo (`#C8102E`) equivale al token `primary-container`; úselo para fondos y elementos de marca. El token `primary` (`#9e001f`) es el rojo de la interfaz: acciones principales (botones), enlaces y texto en rojo, por su mayor contraste.
 - Cotizador: máximo 3 clics para ver un precio.
