@@ -25,4 +25,9 @@ describe('static export', () => {
       'lang="es"',
     );
   });
+
+  it('uses only portable htaccess directives', () => {
+    const htaccess = readFileSync(path.join(out, '.htaccess'), 'utf8');
+    expect(htaccess).not.toMatch(/<If /i);
+  });
 });
