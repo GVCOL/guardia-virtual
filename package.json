@@ -1,0 +1,16 @@
+{
+  "name": "guardia-virtual",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "lint": "biome check . && pnpm -r --if-present --no-bail lint",
+    "format": "biome format --write . && pnpm -r --if-present --no-bail format",
+    "typecheck": "pnpm -r --if-present --no-bail typecheck",
+    "test": "pnpm -r --if-present --no-bail test",
+    "build": "pnpm -r --if-present --no-bail build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0"
+  }
+}
