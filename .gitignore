@@ -6,3 +6,8 @@ vendor
 !.env.example
 .superpowers/
 *.log
+
+next-env.d.ts
+playwright-report
+test-results
+*.tsbuildinfo

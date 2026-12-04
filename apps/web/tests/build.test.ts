@@ -1,0 +1,28 @@
+import { execSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+const root = path.resolve(__dirname, '..');
+const out = path.join(root, 'out');
+
+describe('static export', () => {
+  beforeAll(() => {
+    execSync('pnpm --filter @guardia/web build', {
+      cwd: path.resolve(root, '../..'),
+      stdio: 'pipe',
+    });
+  }, 180_000);
+
+  it('generates the expected files', () => {
+    expect(existsSync(path.join(out, 'index.html'))).toBe(true);
+    expect(existsSync(path.join(out, '404.html'))).toBe(true);
+    expect(existsSync(path.join(out, '.htaccess'))).toBe(true);
+  });
+
+  it('declares Spanish language', () => {
+    expect(readFileSync(path.join(out, 'index.html'), 'utf8')).toContain(
+      'lang="es"',
+    );
+  });
+});
