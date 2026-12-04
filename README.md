@@ -9,3 +9,6 @@ Monorepo pnpm.
 - `docs`: documentación
 
 Scripts raíz (delegan con `pnpm -r`): `lint`, `format`, `typecheck`, `test`, `build`.
+
+CI: el flujo `.github/workflows/ci.yml` corre lint, typecheck, test, build y e2e en cada pull request y en cada push a `main`.
+La verificación `ci` debe configurarse como requerida en la protección de la rama `main` (Settings > Branches).
