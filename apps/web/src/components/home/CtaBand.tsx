@@ -13,7 +13,11 @@ export function CtaBand() {
               Pocos pasos, instalación incluida y trato directo con los dueños.
             </p>
           </div>
-          <Button href="/cotizar/" variant="light" className="shrink-0 px-8">
+          <Button
+            href="/cotizar/?tipo=camaras"
+            variant="light"
+            className="shrink-0 px-8"
+          >
             Cotizar
           </Button>
         </Reveal>

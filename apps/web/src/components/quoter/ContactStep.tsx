@@ -57,6 +57,9 @@ const SERVER_KEY_TO_FIELD: Record<string, FieldId> = {
   turnstileToken: 'turnstile',
 };
 
+// An element with id="turnstile" would shadow window.turnstile (named access).
+const domId = (f: string) => (f === 'turnstile' ? 'turnstile-field' : f);
+
 const inputClass =
   'mt-1 block min-h-11 w-full rounded-lg border border-outline bg-surface-container-lowest px-4 py-2 text-body-md text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[invalid=true]:border-error';
 
@@ -152,7 +155,7 @@ function ContactForm({
 
   function focusFirst(ids: readonly FieldId[]) {
     const first = FIELD_ORDER.find((f) => ids.includes(f));
-    if (first) setFocusReq((r) => ({ id: first, n: (r?.n ?? 0) + 1 }));
+    if (first) setFocusReq((r) => ({ id: domId(first), n: (r?.n ?? 0) + 1 }));
   }
 
   function extraErrors(): Partial<Record<FieldId, string>> {
@@ -255,11 +258,11 @@ function ContactForm({
             {orderedErrors.map((f) => (
               <li key={f}>
                 <a
-                  href={`#${f}`}
+                  href={`#${domId(f)}`}
                   className="underline"
                   onClick={(e) => {
                     e.preventDefault();
-                    document.getElementById(f)?.focus();
+                    document.getElementById(domId(f))?.focus();
                   }}
                 >
                   {FIELD_LABELS[f]}: {errors[f]}
@@ -425,7 +428,7 @@ function ContactForm({
       </div>
 
       <div>
-        <div id="turnstile" tabIndex={-1} className="outline-none">
+        <div id="turnstile-field" tabIndex={-1} className="outline-none">
           <Turnstile siteKey={siteKey} onToken={setToken} resetKey={resetKey} />
         </div>
         <FieldError id="turnstile" message={errors.turnstile} />

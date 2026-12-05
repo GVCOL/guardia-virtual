@@ -69,7 +69,7 @@ export function Hero() {
             Usted habla directo con quienes lo instalan.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button href="/cotizar/">Cotizar ahora</Button>
+            <Button href="/cotizar/?tipo=camaras">Cotizar ahora</Button>
             <Button href="/productos/" variant="secondary">
               Ver productos
             </Button>

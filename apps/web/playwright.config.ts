@@ -3,6 +3,7 @@ import { defineConfig } from '@playwright/test';
 const port = 4173;
 const fixturesPort = 4174;
 const configuredPort = 4175;
+const quoterPort = 4176;
 
 export default defineConfig({
   testDir: './e2e',
@@ -32,6 +33,13 @@ export default defineConfig({
       testMatch: ['contact.spec.ts', 'seo.spec.ts', 'a11y.spec.ts'],
       use: { baseURL: `http://localhost:${configuredPort}` },
     },
+    {
+      // Real content with the quoter ON (fake WhatsApp/site URL, Turnstile test
+      // key). Turnstile and /api/quote are always intercepted in the specs.
+      name: 'quoter',
+      testMatch: ['quoter.spec.ts'],
+      use: { baseURL: `http://localhost:${quoterPort}` },
+    },
   ],
   webServer: [
     {
@@ -52,6 +60,13 @@ export default defineConfig({
       // Always rebuilds: never serves a stale export.
       command: `sh -c "node scripts/build-configured.mjs && pnpm exec serve out-configured -l ${configuredPort} -c ../serve.json"`,
       url: `http://localhost:${configuredPort}`,
+      reuseExistingServer: false,
+      timeout: 240_000,
+    },
+    {
+      // Always rebuilds: never serves a stale export.
+      command: `sh -c "node scripts/build-quoter.mjs && pnpm exec serve out-quoter -l ${quoterPort} -c ../serve.json"`,
+      url: `http://localhost:${quoterPort}`,
       reuseExistingServer: false,
       timeout: 240_000,
     },

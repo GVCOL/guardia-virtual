@@ -107,7 +107,10 @@ export default async function ProductPage({
             <p className="mt-1 text-body-md text-on-surface-variant">
               La instalación está incluida en toda cotización.
             </p>
-            <Button href="/cotizar/" className="mt-6">
+            <Button
+              href={`/cotizar/?tipo=${product.category === 'internet' ? 'internet' : 'camaras'}`}
+              className="mt-6"
+            >
               Cotizar
             </Button>
             {product.specs.length > 0 && (

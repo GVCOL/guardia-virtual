@@ -11,6 +11,9 @@ Sitio de presentación de Guardia Virtual (Next.js, exportación estática).
 | `IMAGES_OUT_DIR` | Carpeta de salida del optimizador. Por defecto `public/img/`. |
 | `MANIFEST_PATH` | Ruta del `manifest.json` que lee `Picture`. Por defecto `public/img/manifest.json`. |
 | `NEXT_PUBLIC_SITE_URL` | Origen público del sitio (por ejemplo `https://dominio`), sin ruta. Ver SEO abajo. |
+| `NEXT_PUBLIC_QUOTER_ENABLED` | `true` en el build activa el cotizador en `/cotizar/` (indexable, en el sitemap). Cualquier otro valor deja la página provisional `noindex` y el cotizador y las reglas de `@guardia/pricing` fuera del bundle (alias `#quoter-entry` en `next.config.ts`). |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Clave pública de Cloudflare Turnstile. Sin ella, el paso de contacto muestra "no disponible" y WhatsApp. El script de Cloudflare se carga solo al mostrar el paso de contacto. |
+| `NEXT_PUBLIC_API_BASE` | Base de la API (por defecto `/api`, mismo origen). |
 | `NEXT_DIST_DIR` | Carpeta de exportación de `next build`. Por defecto `out/`. |
 
 Solo se publican los productos con `draft: false` y al menos una imagen. Los precios de relleno nunca se publican: un producto sin `priceFromCop` muestra "Cotiza". Las claves desconocidas en los JSON de contenido hacen fallar el build, con el archivo y la clave en el mensaje.
@@ -21,7 +24,7 @@ Si no hay productos publicados, la exportación genera igualmente `/productos/si
 
 `NEXT_PUBLIC_SITE_URL` alimenta `metadataBase`, las URL canónicas, `og:image` (el logo `/brand/logo-ojo-rojo-con-eslogan.jpg`, 1600x1366: no es 1200x630, se reutiliza sin fabricar arte), `sitemap.xml`, `robots.txt` y el JSON-LD `LocalBusiness` de la portada. Si no está definida (build por defecto, CI y local) el sitio no inventa un host: `sitemap.xml` sale con `urlset` vacío y el build imprime una advertencia, `robots.txt` no lleva línea `Sitemap:` y se omiten canonical, `og:image` y `url`/`image` del JSON-LD. Defínala en el build de producción.
 
-El sitemap sale de `getProducts()` (nunca de `generateStaticParams`), no incluye `/cotizar/` (provisional, `noindex`; el plan 02 la reincorpora) ni `/productos/sin-productos/`, que `robots.txt` bloquea. El JSON-LD solo incluye `telephone`/`email` si `NEXT_PUBLIC_WHATSAPP_NUMBER`/`NEXT_PUBLIC_CONTACT_EMAIL` están definidas; nunca calificaciones, horarios ni precios.
+El sitemap sale de `getProducts()` (nunca de `generateStaticParams`), incluye `/cotizar/` solo con el cotizador activado (si no, es provisional y `noindex`) ni `/productos/sin-productos/`, que `robots.txt` bloquea. El JSON-LD solo incluye `telephone`/`email` si `NEXT_PUBLIC_WHATSAPP_NUMBER`/`NEXT_PUBLIC_CONTACT_EMAIL` están definidas; nunca calificaciones, horarios ni precios.
 
 ## Build con fixtures
 
@@ -39,10 +42,14 @@ node scripts/build-fixtures.mjs
 node scripts/build-configured.mjs
 ```
 
+## Build con cotizador
+
+`scripts/build-quoter.mjs` construye con `NEXT_PUBLIC_QUOTER_ENABLED=true`, la clave de PRUEBA de Turnstile de Cloudflare (`1x00000000000000000000AA`) y valores ficticios de sitio y WhatsApp, a `out-quoter/` (`.quoter-img/`, ignorados por git). Las pruebas interceptan el script de Turnstile y `/api/quote`: nunca hay red real.
+
 ## Pruebas
 
 - `pnpm test`: pruebas unitarias (vitest).
-- `pnpm e2e`: Playwright con tres proyectos. `default` reconstruye siempre `out/` (`pnpm build`, nunca sirve una exportación vieja) y lo sirve (contenido real, todo en borrador) en el puerto 4173 y ejecuta todas las specs; `fixtures` reconstruye siempre `out-fixtures/`, lo sirve en el puerto 4174 y ejecuta `products`, `sections`, `seo` y `a11y`. Por último, `configured` reconstruye siempre `out-configured/` (ver arriba), lo sirve en el puerto 4175 y ejecuta `contact`, `seo` y `a11y` (el proyecto `default` también la ejecuta, sin número ni correo).
+- `pnpm e2e`: Playwright con cuatro proyectos (el cuarto, `quoter`, puerto 4176, `out-quoter/`, ejecuta `quoter.spec.ts`). `default` reconstruye siempre `out/` (`pnpm build`, nunca sirve una exportación vieja) y lo sirve (contenido real, todo en borrador) en el puerto 4173 y ejecuta todas las specs; `fixtures` reconstruye siempre `out-fixtures/`, lo sirve en el puerto 4174 y ejecuta `products`, `sections`, `seo` y `a11y`. Por último, `configured` reconstruye siempre `out-configured/` (ver arriba), lo sirve en el puerto 4175 y ejecuta `contact`, `seo` y `a11y` (el proyecto `default` también la ejecuta, sin número ni correo).
 
 ## Lighthouse CI
 

@@ -56,6 +56,7 @@ jobs:
           NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
           NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
           NEXT_PUBLIC_QUOTER_ENABLED: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
 
       # Only when the quoter is on: placeholder prices must never go live.
       - name: Check pricing rules are ready
@@ -72,11 +73,19 @@ jobs:
           fi
 
       - name: Check sitemap
+        env:
+          QUOTER_ENABLED: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED }}
         run: |
           f=apps/web/out/sitemap.xml
           grep -q '<loc>' "$f" || { echo "$f has no <loc> entries" >&2; exit 1; }
-          if grep -q -e 'sin-productos' -e '/cotizar/' "$f"; then
-            echo "$f must not contain sin-productos or /cotizar/" >&2
+          if grep -q 'sin-productos' "$f"; then
+            echo "$f must not contain sin-productos" >&2
+            exit 1
+          fi
+          if [ "$QUOTER_ENABLED" = "true" ]; then
+            grep -q '/cotizar/' "$f" || { echo "$f must list /cotizar/ when the quoter is enabled" >&2; exit 1; }
+          elif grep -q '/cotizar/' "$f"; then
+            echo "$f must not contain /cotizar/ while the quoter is disabled" >&2
             exit 1
           fi
 

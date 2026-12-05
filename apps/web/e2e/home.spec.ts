@@ -6,7 +6,7 @@ test('home has a single h1 and the two main buttons', async ({ page }) => {
   const main = page.getByRole('main');
   await expect(
     main.getByRole('link', { name: 'Cotizar ahora', exact: true }).first(),
-  ).toHaveAttribute('href', '/cotizar/');
+  ).toHaveAttribute('href', '/cotizar/?tipo=camaras');
   await expect(
     main.getByRole('link', { name: 'Ver productos', exact: true }),
   ).toHaveAttribute('href', '/productos/');

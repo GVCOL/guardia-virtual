@@ -1,0 +1,594 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, type Route, test } from '@playwright/test';
+
+const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+const WA_PREFIX = 'https://wa.me/573001234567';
+
+// Minimal stand-in for Cloudflare's explicit-render API.
+const FAKE_TURNSTILE = `
+window.__tsRenders = 0;
+window.turnstile = {
+  render: function (el, o) {
+    window.__tsOpts = o;
+    window.__tsRenders += 1;
+    el.setAttribute('data-fake-turnstile', '1');
+    var n = window.__tsRenders;
+    setTimeout(function () { o.callback('TEST.TOKEN.' + n); }, 0);
+    return 'w' + n;
+  },
+  reset: function () {
+    window.__tsRenders += 1;
+    var n = window.__tsRenders;
+    setTimeout(function () { window.__tsOpts.callback('TEST.TOKEN.' + n); }, 0);
+  },
+  remove: function () {}
+};`;
+
+const OK_BODY = (notified: boolean) => ({
+  ok: true,
+  quoteId: 'abc123',
+  notified,
+  estimate: {
+    totalCop: 1470000,
+    rulesVersion: 'test',
+    breakdown: [
+      { label: 'Cámaras y equipos', amountCop: 900000 },
+      { label: 'Instalación (incluida)', amountCop: 90000 },
+      { label: 'Grabador', amountCop: 480000 },
+    ],
+  },
+});
+
+type Api = { bodies: unknown[]; requests: number };
+
+/** Intercepts Turnstile and /api/quote: nothing here ever reaches the network. */
+async function stub(
+  page: Page,
+  handler: (route: Route) => Promise<void> | void = (route) =>
+    route.fulfill({ status: 201, json: OK_BODY(false) }),
+) {
+  const api: Api = { bodies: [], requests: 0 };
+  const external: string[] = [];
+  await page.route(`${TURNSTILE_URL}**`, (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: FAKE_TURNSTILE }),
+  );
+  await page.route('**/api/quote', async (route) => {
+    api.requests += 1;
+    api.bodies.push(route.request().postDataJSON());
+    await handler(route);
+  });
+  page.on('request', (r) => {
+    const host = new URL(r.url()).host;
+    if (!host.startsWith('localhost')) external.push(r.url());
+  });
+  return { api, external };
+}
+
+const price = (page: Page) => page.getByTestId('price');
+const priceValue = async (page: Page) => {
+  await expect(price(page)).toHaveText(/^\$[\d.]+$/);
+  return (await price(page).textContent()) ?? '';
+};
+
+async function pickPrice(page: Page) {
+  await page.goto('/cotizar/');
+  await page.getByRole('radio', { name: /Cámaras de seguridad/ }).click(); // 1
+  await page.getByRole('radio', { name: 'Casa', exact: true }).click(); // 2
+  await page.getByRole('checkbox', { name: /^Patio/ }).click(); // 3
+  await expect(price(page)).toBeVisible();
+}
+
+async function openContact(page: Page) {
+  await page.getByRole('button', { name: 'Enviarme esta cotización' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Tus datos de contacto' }),
+  ).toBeFocused();
+  await page.waitForFunction(
+    () => (window as unknown as { __tsRenders: number }).__tsRenders > 0,
+  );
+}
+
+async function fillContact(page: Page, consent = true) {
+  await page.getByLabel('Nombre').fill('Ana Pérez');
+  await page.getByLabel('Correo electrónico').fill('ana@example.com');
+  await page.getByLabel('Teléfono o WhatsApp').fill('300 123 4567');
+  await page.getByLabel('Municipio').selectOption('Bello');
+  if (consent) await page.getByRole('checkbox', { name: /Autorizo/ }).check();
+}
+
+async function axeViolations(page: Page) {
+  const r = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  return r.violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map(
+      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+    );
+}
+
+test.describe('default project: quoter is off', () => {
+  test.beforeEach(() => {
+    test.skip(test.info().project.name !== 'default');
+  });
+
+  test('/cotizar/ is the provisional page with no quoter code', async ({
+    page,
+  }) => {
+    const scripts: string[] = [];
+    page.on('response', async (r) => {
+      if (r.url().endsWith('.js')) scripts.push(await r.text());
+    });
+    await page.goto('/cotizar/');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cotizar');
+    await expect(
+      page.getByText('Estamos preparando el cotizador'),
+    ).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      /noindex/,
+    );
+    await expect(page.locator('[data-quoter]')).toHaveCount(0);
+    await expect(page.getByRole('radio')).toHaveCount(0);
+    const html = await page.content();
+    for (const marker of [
+      'gv-quoter-flow-v1',
+      'installPerCameraCop',
+      'challenges.cloudflare.com',
+    ]) {
+      expect(html).not.toContain(marker);
+      for (const js of scripts) expect(js).not.toContain(marker);
+    }
+  });
+});
+
+test.describe('quoter', () => {
+  test.beforeEach(() => {
+    test.skip(test.info().project.name !== 'quoter');
+  });
+
+  test('shows a price in 3 clicks with the recommended level preselected', async ({
+    page,
+  }) => {
+    const { external } = await stub(page);
+    await pickPrice(page);
+    await expect(
+      page.getByRole('radio', { name: /^Recomendado/ }),
+    ).toBeChecked();
+    await expect(page.getByTestId('cameras')).toHaveText('2');
+    await priceValue(page);
+    await expect(
+      page.getByText('La instalación está incluida.').first(),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Este valor es un estimado/).first(),
+    ).toBeVisible();
+    expect(external).toEqual([]);
+  });
+
+  test('tipo=camaras in the URL needs only 2 clicks', async ({ page }) => {
+    await stub(page);
+    await page.goto('/cotizar/?tipo=camaras');
+    await expect(
+      page.getByRole('radio', { name: /Cámaras de seguridad/ }),
+    ).toBeChecked();
+    await page.getByRole('radio', { name: 'Local comercial' }).click(); // 1
+    await page.getByRole('checkbox', { name: /^Entrada/ }).click(); // 2
+    await expect(price(page)).toBeVisible();
+  });
+
+  test('price changes with the level', async ({ page }) => {
+    await stub(page);
+    await pickPrice(page);
+    const base = await priceValue(page);
+    await page.getByRole('radio', { name: /^Premium/ }).click();
+    await expect.poll(() => price(page).textContent()).not.toBe(base);
+    const premium = await priceValue(page);
+    await page.getByRole('radio', { name: /^Básico/ }).click();
+    await expect.poll(() => price(page).textContent()).not.toBe(premium);
+  });
+
+  test('manual camera count is not overwritten by new zones', async ({
+    page,
+  }) => {
+    await stub(page);
+    await pickPrice(page);
+    await page.getByRole('button', { name: 'Más cámaras' }).click();
+    await expect(page.getByTestId('cameras')).toHaveText('3');
+    await page.getByRole('checkbox', { name: /^Bodega/ }).click();
+    await expect(page.getByTestId('cameras')).toHaveText('3');
+  });
+
+  test('internet shows Próximamente and a WhatsApp button', async ({
+    page,
+  }) => {
+    await stub(page);
+    await page.goto('/cotizar/');
+    await page.getByRole('radio', { name: /Internet satelital/ }).click();
+    await expect(page.getByText('Próximamente', { exact: true })).toBeVisible();
+    const wa = page.getByRole('main').getByRole('link', { name: /WhatsApp/ });
+    await expect(wa).toHaveAttribute('href', new RegExp(`^${WA_PREFIX}`));
+    await expect(page.getByRole('radio', { name: 'Casa' })).toHaveCount(0);
+  });
+
+  test('contact step needs consent and loads Turnstile only when shown', async ({
+    page,
+  }) => {
+    const { api, external } = await stub(page);
+    await pickPrice(page);
+    expect(external).toEqual([]);
+    await expect(page.getByLabel('Nombre')).toHaveCount(0);
+    await openContact(page);
+    expect(external.some((u) => u.startsWith(TURNSTILE_URL))).toBe(true);
+    await fillContact(page, false);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    const consent = page.getByRole('checkbox', { name: /Autorizo/ });
+    await expect(consent).toBeFocused();
+    await expect(consent).toHaveAttribute('aria-invalid', 'true');
+    await expect(
+      page
+        .getByText('Debes autorizar el tratamiento de tus datos para continuar')
+        .first(),
+    ).toBeVisible();
+    expect(api.requests).toBe(0);
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'política de datos' }),
+    ).toHaveAttribute('href', '/politica-de-datos/');
+    await expect(page.locator('input[name="website"]')).toHaveAttribute(
+      'tabindex',
+      '-1',
+    );
+    await expect(page.locator('input[name="website"]')).toHaveAttribute(
+      'autocomplete',
+      'off',
+    );
+  });
+
+  test('submits, shows the summary and never claims an email when not notified', async ({
+    page,
+  }) => {
+    const { api } = await stub(page);
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    const heading = page.getByRole('heading', {
+      name: 'Recibimos tu solicitud',
+    });
+    await expect(heading).toBeFocused();
+    await expect(page.getByTestId('final-total')).toHaveText('$1.470.000');
+    await expect(page.getByText('La instalación está incluida.')).toBeVisible();
+    await expect(page.getByText(/Este valor es un estimado/)).toBeVisible();
+    await expect(page.getByText(/te contactará pronto/)).toBeVisible();
+    await expect(page.getByText(/Te enviamos/)).toHaveCount(0);
+    await expect(
+      page.getByRole('main').getByRole('link', { name: /WhatsApp/ }),
+    ).toBeVisible();
+    expect(api.requests).toBe(1);
+    expect(api.bodies[0]).toMatchObject({
+      kind: 'cameras',
+      details: {
+        property: 'casa',
+        zones: ['patio'],
+        cameras: 2,
+        level: 'estandar',
+      },
+      municipio: 'Bello',
+      contact: {
+        name: 'Ana Pérez',
+        email: 'ana@example.com',
+        phone: '300 123 4567',
+      },
+      consent: { accepted: true, policyVersion: '2026-12' },
+      website: '',
+    });
+    expect(
+      (api.bodies[0] as { turnstileToken: string }).turnstileToken,
+    ).toMatch(/^TEST\.TOKEN\./);
+  });
+
+  test('notified success says the email was sent', async ({ page }) => {
+    await stub(page, (r) => r.fulfill({ status: 201, json: OK_BODY(true) }));
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Te enviamos tu cotización' }),
+    ).toBeFocused();
+  });
+
+  test('a 422 on municipio shows the message and WhatsApp', async ({
+    page,
+  }) => {
+    await stub(page, (r) =>
+      r.fulfill({
+        status: 422,
+        json: {
+          ok: false,
+          errors: { municipio: 'Ese municipio no está en nuestra cobertura' },
+        },
+      }),
+    );
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(
+      page.getByRole('combobox', { name: 'Municipio' }),
+    ).toBeFocused();
+    await expect(
+      page.getByText('Ese municipio no está en nuestra cobertura').first(),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByTestId('coverage-notice')
+        .getByRole('link', { name: /WhatsApp/ }),
+    ).toBeVisible();
+  });
+
+  test('a 422 on email is mapped to the field', async ({ page }) => {
+    await stub(page, (r) =>
+      r.fulfill({
+        status: 422,
+        json: { ok: false, errors: { email: 'Escribe un correo válido' } },
+      }),
+    );
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    const email = page.getByLabel('Correo electrónico');
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
+    await expect(email).toHaveAccessibleDescription('Escribe un correo válido');
+  });
+
+  test('429 shows a friendly message with WhatsApp', async ({ page }) => {
+    await stub(page, (r) =>
+      r.fulfill({ status: 429, json: { ok: false, error: 'rate_limited' } }),
+    );
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(
+      page
+        .getByRole('alert')
+        .filter({ hasText: 'demasiados intentos' })
+        .getByRole('link', { name: /WhatsApp/ }),
+    ).toBeVisible();
+  });
+
+  test('network failure offers retry and WhatsApp, and retry works', async ({
+    page,
+  }) => {
+    let fail = true;
+    await stub(page, (r) =>
+      fail
+        ? r.abort('failed')
+        : r.fulfill({ status: 201, json: OK_BODY(false) }),
+    );
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(
+      page
+        .getByRole('alert')
+        .filter({ hasText: 'No pudimos enviar' })
+        .getByRole('link', { name: /WhatsApp/ }),
+    ).toBeVisible();
+    fail = false;
+    await page.getByRole('button', { name: 'Reintentar' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Recibimos tu solicitud' }),
+    ).toBeVisible();
+  });
+
+  test('Otro departamento shows the coverage notice and does not submit', async ({
+    page,
+  }) => {
+    const { api } = await stub(page);
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByLabel('Municipio').selectOption('Otro departamento');
+    const notice = page.getByTestId('coverage-notice');
+    await expect(notice).toContainText('solo atendemos en Antioquia');
+    await expect(notice.getByRole('link', { name: /WhatsApp/ })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Enviar cotización' }),
+    ).toBeDisabled();
+    expect(api.requests).toBe(0);
+  });
+
+  test('selection survives reload; personal data never reaches URL or storage', async ({
+    page,
+  }) => {
+    await stub(page);
+    await pickPrice(page);
+    await page.getByRole('radio', { name: /^Premium/ }).click();
+    await openContact(page);
+    await fillContact(page);
+    await expect(page).toHaveURL(
+      /tipo=camaras.*inmueble=casa.*zonas=patio.*nivel=premium/,
+    );
+    const url = page.url();
+    expect(url).not.toMatch(/Ana|ana%40|example\.com|300|consent/i);
+    const stored = await page.evaluate(() =>
+      JSON.stringify(window.localStorage),
+    );
+    expect(stored).not.toMatch(/Ana|example\.com|300 123|consent/i);
+    expect(stored).toContain('premium');
+    const historyBefore = await page.evaluate(() => history.length);
+    await page.reload();
+    await expect(
+      page.getByRole('radio', { name: 'Casa', exact: true }),
+    ).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: /^Patio/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Premium/ })).toBeChecked();
+    await priceValue(page);
+    expect(await page.evaluate(() => history.length)).toBe(historyBefore);
+  });
+
+  test('restores from localStorage on a bare URL, and ignores invalid query values', async ({
+    page,
+  }) => {
+    await stub(page);
+    await pickPrice(page);
+    await page.goto('/cotizar/');
+    await expect(page.getByRole('checkbox', { name: /^Patio/ })).toBeChecked();
+    await page.goto(
+      '/cotizar/?tipo=camaras&nivel=lujo&inmueble=castillo&zonas=nave&camaras=99',
+    );
+    await expect(
+      page.getByRole('radio', { name: /^Recomendado/ }),
+    ).toBeChecked();
+    await expect(
+      page.getByRole('radio', { name: 'Casa', exact: true }),
+    ).not.toBeChecked();
+    await expect(price(page)).toHaveCount(0);
+  });
+
+  test('works with disabled localStorage', async ({ page }) => {
+    await stub(page);
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new Error('SecurityError');
+        },
+      });
+    });
+    await pickPrice(page);
+    await priceValue(page);
+  });
+
+  test('is in the sitemap and indexable', async ({ page, request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    expect(xml).toContain('<loc>https://example.test/cotizar/</loc>');
+    await page.goto('/cotizar/');
+    await expect(
+      page.locator('meta[name="robots"][content*="noindex"]'),
+    ).toHaveCount(0);
+  });
+
+  test.describe('reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('price jumps without animating', async ({ page }) => {
+      await stub(page);
+      await pickPrice(page);
+      const base = await priceValue(page);
+      await page.getByRole('radio', { name: /^Premium/ }).click();
+      await expect.poll(() => price(page).textContent()).not.toBe(base);
+      const first = await price(page).textContent();
+      await page.waitForTimeout(700);
+      expect(await price(page).textContent()).toBe(first);
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Precio estimado' }),
+      ).toContainText(first ?? '');
+    });
+  });
+
+  test.describe('axe', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('no serious or critical violations in each state', async ({
+      page,
+    }) => {
+      await stub(page, (r) =>
+        r.fulfill({
+          status: 422,
+          json: { ok: false, errors: { email: 'Escribe un correo válido' } },
+        }),
+      );
+      const report: string[] = [];
+      const check = async (name: string) => {
+        await page.waitForTimeout(300);
+        for (const v of await axeViolations(page)) report.push(`${name}: ${v}`);
+      };
+      await page.goto('/cotizar/');
+      await check('initial');
+      await pickPrice(page);
+      await check('price');
+      await openContact(page);
+      await check('contact');
+      await fillContact(page);
+      await page.getByRole('button', { name: 'Enviar cotización' }).click();
+      await expect(page.getByLabel('Correo electrónico')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      );
+      await check('error');
+      await page.unroute('**/api/quote');
+      await page.route('**/api/quote', (r) =>
+        r.fulfill({ status: 201, json: OK_BODY(false) }),
+      );
+      await page.getByRole('button', { name: 'Enviar cotización' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Recibimos tu solicitud' }),
+      ).toBeVisible();
+      await check('success');
+      expect(report, report.join('\n')).toEqual([]);
+    });
+  });
+
+  test.describe('375 px viewport', () => {
+    test.use({
+      viewport: { width: 375, height: 800 },
+      reducedMotion: 'reduce',
+    });
+    test('no horizontal overflow and 44 px touch targets', async ({
+      page,
+    }, info) => {
+      await stub(page);
+      const overflow = () =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+      await page.goto('/cotizar/');
+      expect(await overflow()).toBeLessThanOrEqual(0);
+      await pickPrice(page);
+      expect(await overflow()).toBeLessThanOrEqual(0);
+      await info.attach('mobile-price', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
+      await openContact(page);
+      await fillContact(page);
+      expect(await overflow()).toBeLessThanOrEqual(0);
+      await info.attach('mobile-contact', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
+      await page.getByRole('button', { name: 'Enviar cotización' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Recibimos tu solicitud' }),
+      ).toBeVisible();
+      expect(await overflow()).toBeLessThanOrEqual(0);
+      await info.attach('mobile-success', {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: 'image/png',
+      });
+    });
+
+    test('interactive controls are at least 44 px high', async ({ page }) => {
+      await stub(page);
+      await pickPrice(page);
+      const small = await page
+        .locator(
+          'main button, main select, main input:not([type=radio]):not([type=checkbox]), main label:has(input)',
+        )
+        .evaluateAll((els) =>
+          els
+            .filter((e) => (e as HTMLElement).offsetParent !== null)
+            .map((e) => ({
+              t: e.textContent?.slice(0, 30),
+              h: e.getBoundingClientRect().height,
+            }))
+            .filter((x) => x.h < 44),
+        );
+      expect(small).toEqual([]);
+    });
+  });
+});

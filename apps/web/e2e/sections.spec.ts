@@ -45,7 +45,7 @@ test.describe('default content', () => {
     await expect(main).toContainText('{{pendiente}}');
     await expect(
       main.getByRole('link', { name: 'Cotizar' }).first(),
-    ).toHaveAttribute('href', '/cotizar/');
+    ).toHaveAttribute('href', '/cotizar/?tipo=camaras');
   });
 
   const h1s: Record<string, string> = {
@@ -108,7 +108,7 @@ test.describe('published content', () => {
     await expectHeadingOrder(page);
     await expect(
       page.getByRole('main').getByRole('link', { name: 'Cotizar' }).first(),
-    ).toHaveAttribute('href', '/cotizar/');
+    ).toHaveAttribute('href', '/cotizar/?tipo=camaras');
   });
 
   test('services page lists the published service with its steps', async ({

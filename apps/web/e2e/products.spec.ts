@@ -112,7 +112,7 @@ test.describe('published catalog', () => {
     await expect(page.getByText('$1.850.000')).toBeVisible();
     await expect(
       page.getByRole('main').getByRole('link', { name: 'Cotizar' }),
-    ).toHaveAttribute('href', '/cotizar/');
+    ).toHaveAttribute('href', '/cotizar/?tipo=camaras');
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
   });
