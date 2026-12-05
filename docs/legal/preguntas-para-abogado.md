@@ -35,3 +35,10 @@ Lista de lo que el sistema hace de verdad, para que el abogado ajuste la políti
 13. Registros del servidor: solo guardan códigos de error, sin datos personales.
 
 Puntos que el abogado debe definir obligatoriamente: texto de transferencia internacional (Alemania y el destino de las copias), rol de Cloudflare Turnstile (encargado o tercero), rol de los proveedores de hosting, correo y copias, y la redacción final de la casilla de autorización.
+
+## Derechos del titular: plazos y procedimiento
+
+- Plazos legales para responder consultas y reclamos (consulta, rectificación, supresión): plazos legales: confirmar con el abogado. El procedimiento interno (`docs/legal/procedimiento-derechos-titular.md`) no fija días.
+- ¿La verificación propuesta (respuesta desde el correo registrado más un dato que solo conoce el titular, como el municipio o la fecha aproximada) es suficiente y proporcionada?
+- Las copias de seguridad cifradas conservan datos ya borrados hasta que rotan (7 copias por `bin/backup-dump.php`; 30 diarias y 12 mensuales con `ops/backup/backup.sh`). ¿Es aceptable y qué se debe decir al titular?
+- `privacy_log` guarda solo el hash del correo, la acción, la fecha y el conteo. ¿Es suficiente como prueba de que se atendió la solicitud y por cuánto tiempo se conserva?
