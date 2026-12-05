@@ -44,7 +44,7 @@ final class QuoteController
     public function handle(array $body, string $ip): array
     {
         $now = ($this->clock)();
-        $ipHash = hash_hmac('sha256', $ip, $this->ipHashSecret);
+        $ipHash = hash_hmac('sha256', IpKey::of($ip), $this->ipHashSecret);
 
         // Every request counts, including honeypot hits and invalid ones, and it
         // counts before Turnstile/validation so abuse cannot burn Cloudflare calls.
