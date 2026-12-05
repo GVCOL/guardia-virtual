@@ -2,22 +2,34 @@
 
 IMPORTANTE: restaurar SIEMPRE en una base vacía y distinta de la de producción hasta verificar. El volcado trae `DROP TABLE IF EXISTS` por tabla: importarlo sobre una base viva reemplaza esas tablas.
 
+## Antes de restaurar: confianza en el archivo
+
+- El cifrado con clave pública NO autentica a quien creó el archivo: cualquiera con permiso de escritura en la carpeta de respaldos o en el remoto puede dejar un archivo falso cifrado con la clave pública. Restaurar solo archivos que usted mismo descargó del lugar conocido, y revisar el SQL antes de importarlo (en base de escrutinio, ver abajo).
+- Verificar SIEMPRE primero que el archivo esté completo e íntegro: `php ops/backup/decrypt-dump.php --verify ARCHIVO.sql.gvbk` lee todo el flujo, no escribe texto plano e imprime `OK: N bytes`. Un archivo truncado, alterado o con bytes sobrantes falla. Además, `decrypt` repite esa verificación completa ANTES de emitir el primer byte, y con archivo de salida escribe a `SALIDA.sql.part` (0600) y lo renombra solo si todo salió bien (se borra si algo falla).
+- Usar `set -o pipefail` (bash) en cualquier tubería hacia `mysql`, para que un fallo de descifrado no parezca éxito.
+- Procedimiento recomendado: restaurar primero en una base de ESCRUTINIO (vacía, distinta de producción), revisar conteos y datos, y solo después promover (apuntar la app a esa base, o repetir la importación en la definitiva).
+
 ## Respaldo hecho con `backup-dump.php` (`.sql.gvbk`)
 
 En la máquina del dueño (PHP 8 con libsodium; la clave privada en un archivo 0600 con `SECRET_KEY` en base64):
 
 ```
+set -o pipefail
 export GVBK_SECRET_KEY_FILE=/ruta/segura/secret.key
-php ops/backup/decrypt-dump.php decrypt guardia-AAAAmmddTHHMMSSZ.sql.gvbk | mysql -h HOST -u USUARIO -p BASE_VACIA
+php ops/backup/decrypt-dump.php --verify guardia-AAAAmmddTHHMMSSZ.sql.gvbk
+php ops/backup/decrypt-dump.php decrypt guardia-AAAAmmddTHHMMSSZ.sql.gvbk | mysql -h HOST -u USUARIO -p BASE_ESCRUTINIO_VACIA
 ```
 
-El SQL sale por stdout y se canaliza directo a `mysql`: así no queda en claro en disco. Si hay que guardarlo, pasar un tercer argumento (`SALIDA.sql`, no se sobrescribe), borrarlo al terminar. En el hosting se puede importar el SQL descifrado con phpMyAdmin a una base vacía.
+El SQL sale por stdout y se canaliza directo a `mysql`: así no queda en claro en disco. Si hay que guardarlo, pasar un tercer argumento (`SALIDA.sql`, no se sobrescribe) y borrarlo al terminar. En el hosting se puede importar el SQL descifrado con phpMyAdmin a una base vacía.
 
 ## Respaldo hecho con `backup.sh` (`.sql.age`)
 
 ```
-age -d -i /ruta/segura/identity.txt guardia-AAAAmmddTHHMMSSZ.sql.age | mysql -h HOST -u USUARIO -p BASE_VACIA
+set -o pipefail
+age -d -i /ruta/segura/identity.txt guardia-AAAAmmddTHHMMSSZ.sql.age | mysql -h HOST -u USUARIO -p BASE_ESCRUTINIO_VACIA
 ```
+
+Age autentica el archivo completo, pero igual vale la advertencia de arriba sobre archivos que usted no descargó. Con `age`, la verificación previa es `age -d -i identity.txt archivo > /dev/null`.
 
 ## Verificación tras restaurar
 

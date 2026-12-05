@@ -43,6 +43,6 @@ Responsables: **dueños** (negocio y contenido) y **desarrollador** (técnico). 
 ## Respaldos y retención del cotizador
 
 - [ ] Cron de `purge.php` y `backup-dump.php` creados en cPanel y clave pública cargada en la config (ver `ops/backup/README.md`). Desarrollador.
-- [ ] Heartbeat: `purge.status` y `backup.status` en `status_dir` tienen menos de 26 horas; revisar cada semana. Dueños.
+- [ ] Heartbeat: `purge.status` y `backup.status` (o el `backup.status` de `backup.sh`, en `BACKUP_STATUS_FILE`) en `status_dir` tienen menos de 26 horas; revisar cada semana. Dueños.
 - [ ] Simulacro de restauración con un respaldo real descargado fuera del hosting, registrado con fecha en `ops/backup/restore.md`. Desarrollador.
 - [ ] Clave privada guardada en un gestor de claves y una copia offline. Dueños.

@@ -39,13 +39,13 @@ La base está en un hosting compartido SIN SSH, y el acceso remoto a MariaDB des
 30 3 * * * /usr/local/bin/ea-php83 /home/CUENTA/guardia-app/bin/backup-dump.php >/dev/null
 ```
 
-   Se redirige solo la salida normal (`>/dev/null`): los errores salen por stderr y cPanel los envía por correo al contacto de la cuenta. NO usar `>/dev/null 2>&1`, porque silenciaría los fallos. Verificar que el correo de contacto de cPanel sea uno que el dueño lee. Probar primero con una tarea de una sola ejecución (como en `ops/deploy/README.md`) y comprobar la hora local del servidor.
+   Decisión explícita: se descarta SOLO stdout (`>/dev/null`) y se conserva stderr. Los scripts imprimen en stdout una o dos líneas de estado al terminar bien; si no se descartaran, cPanel enviaría un correo todos los días. Los errores salen únicamente por stderr (código de error sin datos personales) y cPanel los envía por correo al contacto de la cuenta. Nunca usar `2>&1` ni `>/dev/null 2>&1`: silenciaría los fallos, que es lo que el correo debe avisar. Verificar que el correo de contacto de cPanel sea uno que el dueño lee. Probar primero con una tarea de una sola ejecución (como en `ops/deploy/README.md`) y comprobar la hora local del servidor.
 4. Orden: la purga corre antes del respaldo, de modo que el respaldo no conserve datos ya vencidos.
 
 ### Cómo se detectan los fallos
 
 - Un fallo termina con código distinto de cero y un mensaje solo con código (`backup_error: failed`, `purge_error: failed`); cPanel lo manda por correo.
-- Latido: cada ejecución exitosa escribe `status_dir/purge.status` o `status_dir/backup.status` con `ok <fecha UTC> <conteos>`. No se actualiza si falla. Ítem de la lista de lanzamiento y revisión semanal: abrir esos archivos por FTPS (o ver la fecha de modificación) y comprobar que tienen menos de 26 horas. No hay infraestructura nueva.
+- Latido (también `backup.sh`, ver `BACKUP_STATUS_FILE`): cada ejecución exitosa escribe `status_dir/purge.status` o `status_dir/backup.status` con `ok <fecha UTC> <conteos>`. No se actualiza si falla. Ítem de la lista de lanzamiento y revisión semanal: abrir esos archivos por FTPS (o ver la fecha de modificación) y comprobar que tienen menos de 26 horas. No hay infraestructura nueva.
 
 ### Formato del archivo (`guardia-AAAAmmddTHHMMSSZ.sql.gvbk`, versión `GVBK1`)
 
@@ -83,7 +83,7 @@ Variables obligatorias (si falta alguna, el script aborta nombrando SOLO los nom
 
 Opcionales: `BACKUP_DB_PORT`, `MYSQLDUMP_BIN`, `AGE_BIN`, `RCLONE_BIN`, `BACKUP_KEEP_DAILY` (30), `BACKUP_KEEP_MONTHLY` (12).
 
-Qué hace: `mysqldump --single-transaction --no-tablespaces --routines=false BASE | age -r CLAVE -o archivo.part` (el SQL en claro solo existe en la tubería), verifica que no esté vacío y que empiece con la cabecera de age, lo renombra a `guardia-AAAAmmddTHHMMSSZ.sql.age`, lo sube con `rclone copyto --immutable` a `daily/` (nunca sobrescribe), el día 1 también a `monthly/`, y rota: ordena por el timestamp del NOMBRE (no por fecha de modificación) y borra solo los que cumplen el patrón exacto, dejando 30 diarios y 12 mensuales. Al terminar borra el archivo local. `--dry-run` no sube ni borra: imprime el plan (sí genera el archivo cifrado local para inspeccionarlo).
+Qué hace: `mysqldump --single-transaction --no-tablespaces --routines=false BASE | age -r CLAVE -o archivo.part` (el SQL en claro solo existe en la tubería), verifica que no esté vacío y que empiece con la cabecera de age, lo renombra a `guardia-AAAAmmddTHHMMSSZ.sql.age`, lo sube con `rclone copyto --immutable` a `daily/` (nunca sobrescribe), el día 1 también a `monthly/`, y rota: ordena por el timestamp del NOMBRE (no por fecha de modificación) y borra solo los que cumplen el patrón exacto, dejando 30 diarios y 12 mensuales. Al terminar borra el archivo local. Tras subir verifica que el objeto remoto exista con el mismo tamaño, y si `rclone lsf` falla durante la rotación aborta con código distinto de cero sin borrar nada. Solo después de subir Y rotar escribe el latido `backup.status` (`ok <fecha UTC> <archivo>`, 0600) en `BACKUP_STATUS_FILE` (por defecto `$BACKUP_DIR/backup.status`). `--dry-run` no tiene efectos: no ejecuta `mysqldump`, no crea carpetas ni archivos, no sube ni borra; solo imprime el plan y lista el remoto en modo lectura.
 
 Recomendación de seguridad adicional: crear en el almacenamiento una credencial que solo pueda escribir (sin borrar) y hacer la rotación con otra credencial, o activar el bloqueo de objetos/versionado del proveedor, para que un atacante en la máquina de respaldo no pueda destruir el historial.
 
