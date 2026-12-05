@@ -39,3 +39,10 @@ Responsables: **dueños** (negocio y contenido) y **desarrollador** (técnico). 
 - [ ] (d) Lista de verificación de `.htaccess` de `ops/deploy/README.md` ("Verificación en vivo (primer despliegue)"), incluido el bucle de redirecciones. Desarrollador. No se duplica aquí.
 - [ ] (e) Revisar en móvil con datos móviles: el tiempo de carga es razonable. Dueños.
 - [ ] (f) Lighthouse: `pnpm exec lhci` apuntando a la URL pública no está configurado. Verificación manual opcional con PageSpeed Insights de Google sobre el dominio real. Desarrollador.
+
+## Respaldos y retención del cotizador
+
+- [ ] Cron de `purge.php` y `backup-dump.php` creados en cPanel y clave pública cargada en la config (ver `ops/backup/README.md`). Desarrollador.
+- [ ] Heartbeat: `purge.status` y `backup.status` en `status_dir` tienen menos de 26 horas; revisar cada semana. Dueños.
+- [ ] Simulacro de restauración con un respaldo real descargado fuera del hosting, registrado con fecha en `ops/backup/restore.md`. Desarrollador.
+- [ ] Clave privada guardada en un gestor de claves y una copia offline. Dueños.

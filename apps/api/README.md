@@ -35,6 +35,11 @@ apps/api/bin/test-db stop
 
 El usuario de pruebas necesita permiso para crear bases (en el helper es `root` del contenedor). Nunca apuntar estas variables a la base de producción. En CI, el trabajo `api` levanta un servicio `mariadb:11.4`.
 
+## Retención y respaldo (cron)
+
+- `bin/purge.php` (solo CLI, `GUARDIA_CONFIG`): `Purger::run` borra cotizaciones con `purge_after` anterior a hoy (UTC; las de hoy y futuras se conservan) y luego los `consents` sin cotizaciones, en lotes de 500 y una sola transacción; `Purger::purgeRateLimits` borra ventanas de `rate_limits` de más de 2 días. Imprime solo conteos.
+- `bin/backup-dump.php` (solo CLI): volcado lógico con PDO cifrado con libsodium (`ext-sodium`, ya incluida en PHP 8.3) hacia `backup.dir`, solo con la clave PÚBLICA. Claves de config: `backup => [dir, public_key (base64), keep (por defecto 7)]` y `status_dir` (donde ambos scripts dejan `purge.status` / `backup.status` con la última ejecución exitosa). Ver `ops/backup/README.md`.
+
 ## Correo (PHPMailer)
 
 Tras guardar la cotización, `MailQuoteNotifier` envía dos correos independientes (cliente y dueños; HTML + texto). El estado pasa a `notified` solo si ambos salieron; si no, `mail_failed`. La respuesta sigue siendo 201 con `notified: true|false`. El log solo recibe códigos (`mail_client_failed`, `mail_owner_failed`) y el id público, nunca correos, nombres ni teléfonos.
