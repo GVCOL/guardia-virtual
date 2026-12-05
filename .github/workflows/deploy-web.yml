@@ -55,6 +55,12 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
           NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
           NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+          NEXT_PUBLIC_QUOTER_ENABLED: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED }}
+
+      # Only when the quoter is on: placeholder prices must never go live.
+      - name: Check pricing rules are ready
+        if: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED == 'true' }}
+        run: pnpm --filter @guardia/pricing check:pricing-ready
 
       - name: Require NEXT_PUBLIC_SITE_URL
         env:
