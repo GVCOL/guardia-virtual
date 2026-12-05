@@ -20,6 +20,15 @@ return [
     'company_name' => 'Guardia Virtual',
     // Correo para ejercer derechos sobre los datos (opcional; si falta, no se muestra en el correo).
     'privacy_contact_email' => 'privacidad@example.com',
+    // Carpeta (FUERA del web root, permisos 700) donde purge.php y backup-dump.php escriben la hora de su ultima ejecucion exitosa.
+    'status_dir' => '/home/CUENTA/guardia-status',
+    // Respaldo cifrado (bin/backup-dump.php). Solo la clave PUBLICA va aqui; la privada nunca sale de la maquina del dueno.
+    // Generar el par con: php ops/backup/decrypt-dump.php keygen
+    'backup' => [
+        'dir' => '/home/CUENTA/guardia-backups',
+        'public_key' => 'CAMBIAR_BASE64_CLAVE_PUBLICA',
+        'keep' => 7,
+    ],
     'turnstile_secret' => 'CAMBIAR',
     // Al menos 32 caracteres aleatorios, p. ej. `openssl rand -hex 32`. Si se cambia, los ip_hash previos dejan de coincidir.
     'ip_hash_secret' => 'CAMBIAR_MINIMO_32_CARACTERES_ALEATORIOS',
