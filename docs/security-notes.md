@@ -15,3 +15,7 @@
 - `dompdf/dompdf` 3.1.6 (exacta, ver `docs/decisions/0001-pdf-library.md`) más 4 paquetes transitivos fijados por `composer.lock`; `composer audit` sin avisos.
 - Se usa con `isRemoteEnabled=false` y `chroot` en `apps/api/templates`: no descarga recursos remotos ni lee archivos fuera de esa carpeta. Toda entrada se escapa con `htmlspecialchars` antes de entrar a la plantilla.
 - Al actualizar: ejecutar `composer audit` y respetar la antigüedad mínima de un día.
+
+## Vista de administración
+
+La vista de administración (`/api/admin/`) queda activa apenas se despliega el árbol del API y existe un administrador, con independencia de `NEXT_PUBLIC_QUOTER_ENABLED`. Es intencional: los dueños deben poder consultar las cotizaciones guardadas. No contiene datos mientras no existan cotizaciones.
