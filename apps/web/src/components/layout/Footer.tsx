@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { POLICY_PATH } from '../../lib/policy';
+import { QUOTER_ENABLED } from '../../lib/quoter-flag';
 import { siteConfig } from '../../lib/site';
 
 const links = [
@@ -40,9 +42,11 @@ export function Footer() {
               {siteConfig.email}
             </a>
           )}
-          <Link href="/politica-de-datos/" className={linkClass}>
-            Política de datos
-          </Link>
+          {QUOTER_ENABLED && (
+            <Link href={POLICY_PATH} className={linkClass}>
+              Política de datos
+            </Link>
+          )}
           <p className="mt-4 text-caption">
             © {new Date().getFullYear()} {siteConfig.name}
           </p>

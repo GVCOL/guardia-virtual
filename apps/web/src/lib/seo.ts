@@ -41,10 +41,10 @@ export function serializeJsonLd(data: object): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
-// /cotizar/ is listed only when the quoter is enabled (QUOTER_ENABLED): the
+// /cotizar/ and /politica-de-datos/ are listed only when the quoter is enabled (QUOTER_ENABLED): the
 // provisional page is noindex and must stay out of the sitemap.
 const STATIC_BEFORE_PRODUCTS = ['/', '/productos/'];
-const QUOTER_ROUTE = '/cotizar/';
+const QUOTER_ROUTES = ['/cotizar/', '/politica-de-datos/'];
 const STATIC_AFTER_PRODUCTS = [
   '/servicios/',
   '/proyectos/',
@@ -72,7 +72,7 @@ export function buildSitemapEntries({
   return [
     ...STATIC_BEFORE_PRODUCTS,
     ...products.map((p) => `/productos/${p.slug}/`),
-    ...(quoterEnabled ? [QUOTER_ROUTE] : []),
+    ...(quoterEnabled ? QUOTER_ROUTES : []),
     ...STATIC_AFTER_PRODUCTS,
   ].map((p) => ({ url: `${base}${p}` }));
 }

@@ -3,10 +3,12 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/build-policy.mjs && next dev",
     "prebuild": "node scripts/optimize-images.mjs",
-    "build": "next build",
-    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build-policy.mjs && next build",
+    "typecheck": "node scripts/build-policy.mjs && tsc --noEmit",
+    "check:policy": "node scripts/build-policy.mjs --check",
+    "policy:entry": "node scripts/build-policy.mjs --entry",
     "test": "vitest run",
     "e2e": "playwright test"
   },

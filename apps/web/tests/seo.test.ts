@@ -89,13 +89,15 @@ describe('buildSitemapEntries', () => {
       quoterEnabled: false,
     }).map((e) => e.url);
     expect(off).not.toContain('https://example.test/cotizar/');
+    expect(off).not.toContain('https://example.test/politica-de-datos/');
     const on = buildSitemapEntries({
       baseUrl: 'https://example.test',
       products,
       quoterEnabled: true,
     }).map((e) => e.url);
     expect(on).toContain('https://example.test/cotizar/');
-    expect(on).toHaveLength(off.length + 1);
+    expect(on).toContain('https://example.test/politica-de-datos/');
+    expect(on).toHaveLength(off.length + 2);
   });
 });
 

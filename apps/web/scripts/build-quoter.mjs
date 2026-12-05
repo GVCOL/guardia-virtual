@@ -19,12 +19,23 @@ const env = {
   IMAGES_OUT_DIR: imgOut,
   MANIFEST_PATH: path.join(imgOut, 'manifest.json'),
   NEXT_DIST_DIR: distDir,
+  // Clean TEST fixture, never the lawyer's draft. This build is never deployed.
+  POLICY_SOURCE: path.join(
+    root,
+    'tests',
+    'fixtures',
+    'policy',
+    'politica-de-datos.md',
+  ),
+  POLICY_EFFECTIVE_DATE: '2026-12-01',
+  POLICY_GENERATED_DIR: '.quoter-policy',
 };
 const run = (cmd, args) =>
   execFileSync(cmd, args, { cwd: root, env, stdio: 'inherit' });
 
 rmSync(path.join(root, distDir), { recursive: true, force: true });
 rmSync(imgOut, { recursive: true, force: true });
+run('node', ['scripts/build-policy.mjs']);
 run('node', ['scripts/optimize-images.mjs']);
 run('pnpm', ['exec', 'next', 'build']);
 cpSync(imgOut, path.join(root, distDir, 'img'), { recursive: true });

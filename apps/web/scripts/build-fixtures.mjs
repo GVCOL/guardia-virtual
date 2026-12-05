@@ -16,12 +16,14 @@ const env = {
   IMAGES_OUT_DIR: imgOut,
   MANIFEST_PATH: path.join(imgOut, 'manifest.json'),
   NEXT_DIST_DIR: distDir,
+  POLICY_GENERATED_DIR: '.fixtures-policy',
 };
 const run = (cmd, args) =>
   execFileSync(cmd, args, { cwd: root, env, stdio: 'inherit' });
 
 rmSync(path.join(root, distDir), { recursive: true, force: true });
 rmSync(imgOut, { recursive: true, force: true });
+run('node', ['scripts/build-policy.mjs']);
 run('node', ['scripts/optimize-images.mjs']);
 run('pnpm', ['exec', 'next', 'build']);
 cpSync(imgOut, path.join(root, distDir, 'img'), { recursive: true });

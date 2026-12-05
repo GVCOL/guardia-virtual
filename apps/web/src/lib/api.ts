@@ -56,6 +56,8 @@ export async function submitQuote(
     clearTimeout(timer);
   }
 
+  if (res.status === 429) return { status: 'rate_limited' };
+
   let body: unknown;
   try {
     body = await res.json();
@@ -64,7 +66,6 @@ export async function submitQuote(
   }
   if (!isRecord(body)) return { status: 'error' };
 
-  if (res.status === 429) return { status: 'rate_limited' };
   if (res.status === 422 && isRecord(body.errors)) {
     const errors: Record<string, string> = {};
     for (const [k, v] of Object.entries(body.errors)) {

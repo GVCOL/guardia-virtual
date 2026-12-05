@@ -35,13 +35,13 @@ for (const route of routes) {
       }
     });
 
-    test('footer links to the data policy and shows coverage', async ({
+    test('footer has no policy link while the quoter is off and shows coverage', async ({
       page,
     }) => {
       const footer = page.getByRole('contentinfo');
       await expect(
         footer.getByRole('link', { name: /política de datos/i }),
-      ).toHaveAttribute('href', '/politica-de-datos/');
+      ).toHaveCount(0);
       await expect(footer).toContainText('Antioquia');
     });
 

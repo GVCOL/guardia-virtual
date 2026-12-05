@@ -1,5 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, type Route, test } from '@playwright/test';
+import {
+  type APIRequestContext,
+  expect,
+  type Page,
+  type Route,
+  test,
+} from '@playwright/test';
 
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
 const WA_PREFIX = 'https://wa.me/573001234567';
@@ -107,6 +113,14 @@ async function axeViolations(page: Page) {
     );
 }
 
+/** The version the policy page prints (generated at build time from the text). */
+async function generatedVersion(request: APIRequestContext): Promise<string> {
+  const html = await (await request.get('/politica-de-datos/')).text();
+  const m = /Versión: (?:<!-- -->)?(\d{4}-\d{2}-\d{2}-[0-9a-f]{8})/.exec(html);
+  expect(m, 'policy page shows its version').not.toBeNull();
+  return (m as RegExpExecArray)[1];
+}
+
 test.describe('default project: quoter is off', () => {
   test.beforeEach(() => {
     test.skip(test.info().project.name !== 'default');
@@ -140,6 +154,21 @@ test.describe('default project: quoter is off', () => {
       expect(html).not.toContain(marker);
       for (const js of scripts) expect(js).not.toContain(marker);
     }
+  });
+
+  test('no policy page, footer link or sitemap entry', async ({
+    page,
+    request,
+  }) => {
+    expect((await request.get('/politica-de-datos/')).status()).toBe(404);
+    await page.goto('/');
+    await expect(
+      page
+        .getByRole('contentinfo')
+        .getByRole('link', { name: 'Política de datos' }),
+    ).toHaveCount(0);
+    const xml = await (await request.get('/sitemap.xml')).text();
+    expect(xml).not.toContain('politica-de-datos');
   });
 });
 
@@ -233,7 +262,14 @@ test.describe('quoter', () => {
     ).toBeVisible();
     expect(api.requests).toBe(0);
     await expect(
-      page.getByRole('main').getByRole('link', { name: 'política de datos' }),
+      page.locator('label[for="consent"]').getByRole('link'),
+    ).toHaveAttribute('href', '/politica-de-datos/');
+    await expect(page.getByTestId('privacy-notice')).toContainText(
+      'Guardia Virtual es responsable',
+    );
+    await expect(page.getByTestId('privacy-notice')).toContainText('12 meses');
+    await expect(
+      page.getByTestId('privacy-notice').getByRole('link'),
     ).toHaveAttribute('href', '/politica-de-datos/');
     await expect(page.locator('input[name="website"]')).toHaveAttribute(
       'tabindex',
@@ -247,6 +283,7 @@ test.describe('quoter', () => {
 
   test('submits, shows the summary and never claims an email when not notified', async ({
     page,
+    request,
   }) => {
     const { api } = await stub(page);
     await pickPrice(page);
@@ -280,7 +317,10 @@ test.describe('quoter', () => {
         email: 'ana@example.com',
         phone: '300 123 4567',
       },
-      consent: { accepted: true, policyVersion: '2026-12' },
+      consent: {
+        accepted: true,
+        policyVersion: await generatedVersion(request),
+      },
       website: '',
     });
     expect(
@@ -463,6 +503,55 @@ test.describe('quoter', () => {
     });
     await pickPrice(page);
     await priceValue(page);
+  });
+
+  test('policy page: h1, version, date, indexable, footer link, in sitemap', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/politica-de-datos/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    await expect(
+      page.getByText(/Última actualización: 1 de diciembre de 2026/),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Versión: 2026-12-01-[0-9a-f]{8}/),
+    ).toBeVisible();
+    await expect(
+      page.locator('meta[name="robots"][content*="noindex"]'),
+    ).toHaveCount(0);
+    expect(await page.locator('main script').count()).toBe(0);
+    const xml = await (await request.get('/sitemap.xml')).text();
+    expect(xml).toContain('<loc>https://example.test/politica-de-datos/</loc>');
+    await page.goto('/');
+    const link = page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Política de datos' });
+    await expect(link).toHaveAttribute('href', '/politica-de-datos/');
+    await link.click();
+    await expect(page).toHaveURL(/\/politica-de-datos\/$/);
+  });
+
+  test('consent link resolves to the policy page', async ({
+    page,
+    request,
+  }) => {
+    await stub(page);
+    await pickPrice(page);
+    await openContact(page);
+    const href = await page
+      .locator('label[for="consent"]')
+      .getByRole('link')
+      .getAttribute('href');
+    expect((await request.get(href ?? '')).status()).toBe(200);
+  });
+
+  test('axe: policy page has no serious or critical violations', async ({
+    page,
+  }) => {
+    await page.goto('/politica-de-datos/');
+    expect(await axeViolations(page)).toEqual([]);
   });
 
   test('is in the sitemap and indexable', async ({ page, request }) => {

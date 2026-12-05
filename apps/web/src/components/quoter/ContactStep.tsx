@@ -9,6 +9,7 @@ import {
   submitQuote,
 } from '../../lib/api';
 import { POLICY_PATH, POLICY_VERSION } from '../../lib/policy';
+import { siteConfig } from '../../lib/site';
 import { FallbackActions } from './FallbackActions';
 import { summaryMessage } from './labels';
 import { OTHER_DEPARTMENT, type QuoterState } from './state';
@@ -62,6 +63,9 @@ const domId = (f: string) => (f === 'turnstile' ? 'turnstile-field' : f);
 
 const inputClass =
   'mt-1 block min-h-11 w-full rounded-lg border border-outline bg-surface-container-lowest px-4 py-2 text-body-md text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[invalid=true]:border-error';
+
+const policyLinkClass =
+  'text-primary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -385,6 +389,22 @@ function ContactForm({
         )}
       </div>
 
+      <p
+        id="privacy-notice"
+        data-testid="privacy-notice"
+        className="text-body-sm text-on-surface-variant"
+      >
+        {siteConfig.name} es responsable de tus datos. Los usamos solo para
+        preparar y enviarte esta cotización y para contactarte sobre ella; te
+        pedimos únicamente los datos mínimos necesarios y los conservamos 12
+        meses. Puedes consultar, corregir o suprimir tus datos escribiéndonos;
+        el detalle está en la{' '}
+        <a href={POLICY_PATH} className={policyLinkClass}>
+          política de datos
+        </a>
+        .
+      </p>
+
       <div>
         <div className="flex items-start gap-3">
           <input
@@ -392,7 +412,9 @@ function ContactForm({
             type="checkbox"
             className="mt-1 size-5 shrink-0 accent-primary"
             aria-invalid={errors.consent ? true : undefined}
-            aria-describedby={describe('consent')}
+            aria-describedby={[describe('consent'), 'privacy-notice']
+              .filter(Boolean)
+              .join(' ')}
             {...register('consent', {
               validate: (v) =>
                 v ||
@@ -402,10 +424,7 @@ function ContactForm({
           <label htmlFor="consent" className="text-body-md text-on-surface">
             Autorizo el tratamiento de mis datos personales para recibir esta
             cotización, según la{' '}
-            <a
-              href={POLICY_PATH}
-              className="min-h-11 text-primary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
+            <a href={POLICY_PATH} className={policyLinkClass}>
               política de datos
             </a>
             .
