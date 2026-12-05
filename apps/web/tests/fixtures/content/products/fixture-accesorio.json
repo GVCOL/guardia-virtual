@@ -1,0 +1,9 @@
+{
+  "slug": "fixture-accesorio",
+  "name": "Accesorio de prueba",
+  "category": "accesorio",
+  "summary": "Accesorio de prueba.",
+  "specs": [],
+  "images": ["fixtures/accesorio"],
+  "draft": false
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "fixture-grabador",
+  "name": "Grabador de prueba",
+  "category": "grabador",
+  "summary": "Grabador de prueba de ocho canales.",
+  "specs": [{ "label": "Canales", "value": "8" }],
+  "images": ["fixtures/grabador"],
+  "priceFromCop": 580000,
+  "draft": false
+}

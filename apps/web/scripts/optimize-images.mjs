@@ -85,7 +85,15 @@ if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const manifest = await optimizeImages();
+  // IMAGES_SRC_DIR / IMAGES_OUT_DIR override the default folders (fixtures build).
+  const manifest = await optimizeImages({
+    ...(process.env.IMAGES_SRC_DIR && {
+      srcDir: path.resolve(process.env.IMAGES_SRC_DIR),
+    }),
+    ...(process.env.IMAGES_OUT_DIR && {
+      outDir: path.resolve(process.env.IMAGES_OUT_DIR),
+    }),
+  });
   console.log(
     `optimize-images: ${Object.keys(manifest).length} image(s) processed`,
   );

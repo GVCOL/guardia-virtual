@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Later tasks extend this list with the routes they create.
-const routes = ['/', '/ruta-inexistente/'];
+const routes = ['/', '/productos/', '/ruta-inexistente/'];
 
 for (const route of routes) {
   test.describe(`layout on ${route}`, () => {

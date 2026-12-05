@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getProduct,
   getProducts,
@@ -8,7 +9,6 @@ import {
   getServices,
 } from '../src/content/load';
 
-const fixtures = join(__dirname, 'fixtures');
 let dir: string;
 
 const product = (o: Record<string, unknown> = {}) => ({
@@ -28,10 +28,12 @@ function write(sub: string, file: string, data: unknown) {
 }
 
 beforeEach(() => {
-  mkdirSync(fixtures, { recursive: true });
-  dir = mkdtempSync(join(fixtures, 'tmp-'));
+  dir = mkdtempSync(join(tmpdir(), 'guardia-content-'));
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => {
+  vi.unstubAllEnvs();
+  rmSync(dir, { recursive: true, force: true });
+});
 
 describe('content loaders', () => {
   it('excludes drafts and products without images, sorts by name', () => {
@@ -54,7 +56,35 @@ describe('content loaders', () => {
     const { name: _n, ...rest } = product({ draft: true });
     write('products', 'bad.json', rest);
     expect(() => getProducts(dir)).toThrow(/bad\.json/);
-    expect(() => getProducts(dir)).toThrow(/name/);
+    expect(() => getProducts(dir)).toThrow(/field "name"/);
+  });
+
+  it('rejects unknown keys naming the file and the key', () => {
+    write('products', 'typo.json', product({ pricefromCop: 100000 }));
+    expect(() => getProducts(dir)).toThrow(/typo\.json/);
+    expect(() => getProducts(dir)).toThrow(/pricefromCop/);
+  });
+
+  it('rejects unknown keys inside specs', () => {
+    write(
+      'products',
+      's.json',
+      product({ specs: [{ label: 'a', value: 'b', extra: 1 }] }),
+    );
+    expect(() => getProducts(dir)).toThrow(/extra/);
+  });
+
+  it('names the file for malformed JSON', () => {
+    mkdirSync(join(dir, 'products'), { recursive: true });
+    writeFileSync(join(dir, 'products', 'broken.json'), '{ nope');
+    expect(() => getProducts(dir)).toThrow(/Invalid JSON in .*broken\.json/);
+  });
+
+  it('reads CONTENT_DIR when no directory is passed', () => {
+    write('products', 'a.json', product({ slug: 'from-env' }));
+    vi.stubEnv('CONTENT_DIR', dir);
+    expect(getProducts().map((p) => p.slug)).toEqual(['from-env']);
+    expect(getProduct('from-env')?.name).toBe('Camara A');
   });
 
   it.each([0, -5])('rejects priceFromCop %s', (price) => {

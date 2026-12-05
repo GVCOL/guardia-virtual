@@ -8,18 +8,18 @@ const slug = z
   );
 const text = z.string().min(1);
 
-export const productSchema = z.object({
+export const productSchema = z.strictObject({
   slug,
   name: text,
   category: z.enum(['camara', 'grabador', 'accesorio', 'internet']),
   summary: text,
-  specs: z.array(z.object({ label: text, value: text })),
+  specs: z.array(z.strictObject({ label: text, value: text })),
   images: z.array(text),
   priceFromCop: z.number().int().positive().optional(),
   draft: z.boolean(),
 });
 
-export const serviceSchema = z.object({
+export const serviceSchema = z.strictObject({
   slug,
   name: text,
   summary: text,
@@ -28,7 +28,7 @@ export const serviceSchema = z.object({
   draft: z.boolean(),
 });
 
-export const projectSchema = z.object({
+export const projectSchema = z.strictObject({
   slug,
   title: text,
   municipio: text,

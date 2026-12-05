@@ -1,0 +1,9 @@
+{
+  "slug": "fixture-borrador",
+  "name": "Producto borrador de prueba",
+  "category": "camara",
+  "summary": "No debe aparecer.",
+  "specs": [],
+  "images": ["fixtures/camara-a"],
+  "draft": true
+}

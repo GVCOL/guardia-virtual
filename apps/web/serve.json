@@ -1,5 +1,4 @@
 {
-  "cleanUrls": false,
-  "trailingSlash": true,
-  "rewrites": [{ "source": "/", "destination": "/index.html" }]
+  "cleanUrls": true,
+  "trailingSlash": true
 }

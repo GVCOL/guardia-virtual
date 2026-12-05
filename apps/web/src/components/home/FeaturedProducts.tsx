@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { getProducts } from '../../content/load';
+import { ProductCard } from '../products/ProductCard';
 import { ComingSoonBanner } from '../ui/ComingSoonBanner';
 import { Reveal } from '../ui/Reveal';
 import { Section } from '../ui/Section';
@@ -22,15 +22,7 @@ export function FeaturedProducts() {
           <ul className="grid gap-6 md:grid-cols-3">
             {products.map((p) => (
               <li key={p.slug}>
-                <Link
-                  href={`/productos/${p.slug}/`}
-                  className="block h-full rounded-lg border border-outline-variant bg-surface-container-lowest p-6 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <h3 className="text-headline-sm text-on-surface">{p.name}</h3>
-                  <p className="mt-2 text-body-md text-on-surface-variant">
-                    {p.summary}
-                  </p>
-                </Link>
+                <ProductCard product={p} />
               </li>
             ))}
           </ul>

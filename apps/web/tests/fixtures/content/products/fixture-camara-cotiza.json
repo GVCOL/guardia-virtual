@@ -1,0 +1,9 @@
+{
+  "slug": "fixture-camara-cotiza",
+  "name": "Cámara de prueba sin precio",
+  "category": "camara",
+  "summary": "Producto de prueba sin precio publicado.",
+  "specs": [{ "label": "Resolución", "value": "2 MP" }],
+  "images": ["fixtures/camara-b"],
+  "draft": false
+}

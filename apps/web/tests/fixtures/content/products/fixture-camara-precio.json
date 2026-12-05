@@ -1,0 +1,13 @@
+{
+  "slug": "fixture-camara-precio",
+  "name": "Cámara de prueba con precio",
+  "category": "camara",
+  "summary": "Producto de prueba para el catálogo con precio de referencia.",
+  "specs": [
+    { "label": "Resolución", "value": "4 MP" },
+    { "label": "Visión nocturna", "value": "30 m" }
+  ],
+  "images": ["fixtures/camara-a", "fixtures/camara-a-2"],
+  "priceFromCop": 1850000,
+  "draft": false
+}
