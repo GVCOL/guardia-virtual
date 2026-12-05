@@ -36,7 +36,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="aspect-[4/3] w-full overflow-hidden bg-surface-container [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
         <Picture
           name={product.images[0]}
-          alt={product.name}
+          decorative
           sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
         />
       </div>

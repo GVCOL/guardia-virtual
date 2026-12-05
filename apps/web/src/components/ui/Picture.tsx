@@ -2,14 +2,29 @@ import { getImageManifest, imageWidths } from '../../lib/images';
 
 type PictureProps = {
   name: string;
-  /** Required and non-empty: decorative images are not supported. */
-  alt: string;
   sizes: string;
   priority?: boolean;
-};
+} & (
+  | {
+      /** Non-empty alt text, required unless the image is decorative. */
+      alt: string;
+      decorative?: false;
+    }
+  | {
+      /** Explicit opt-in: renders alt="" for images next to equivalent text. */
+      decorative: true;
+      alt?: never;
+    }
+);
 
-export function Picture({ name, alt, sizes, priority = false }: PictureProps) {
-  if (alt.trim() === '') {
+export function Picture({
+  name,
+  alt = '',
+  sizes,
+  priority = false,
+  decorative = false,
+}: PictureProps) {
+  if (!decorative && alt.trim() === '') {
     throw new Error(`Picture: image "${name}" needs a non-empty alt text.`);
   }
   const entry = getImageManifest()[name];
