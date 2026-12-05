@@ -96,18 +96,7 @@ jobs:
         run: ops/deploy/assemble-api.sh apps/api packages/pricing "$RUNNER_TEMP/api-deploy" "$APP_RELATIVE_PATH"
 
       - name: Guard the assembled trees
-        run: |
-          d="$RUNNER_TEMP/api-deploy"
-          test -f "$d/public/.htaccess" || { echo "public/.htaccess is missing" >&2; exit 1; }
-          test -f "$d/public/quote.php" || { echo "public/quote.php is missing" >&2; exit 1; }
-          test -f "$d/public/app-root.php" || { echo "public/app-root.php is missing" >&2; exit 1; }
-          test -f "$d/app/vendor/autoload.php" || { echo "app/vendor/autoload.php is missing" >&2; exit 1; }
-          if test -e "$d/app/vendor/bin/phpunit"; then echo "dev packages in the artifact" >&2; exit 1; fi
-          if find "$d" \( -name config.php -o -name config.example.php \) | grep -q .; then
-            echo "config.php or config.example.php in the artifact" >&2
-            exit 1
-          fi
-          if find "$d" -type l | grep -q .; then echo "symlinks in the artifact" >&2; exit 1; fi
+        run: ops/deploy/check-api-tree.sh "$RUNNER_TEMP/api-deploy"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -133,14 +122,9 @@ jobs:
           name: api-deploy
           path: api-deploy
 
+      # Same guard as in build, on the downloaded artifact (symlinks, dotfiles, config*.php, keys, dev packages).
       - name: Check the downloaded trees
-        run: |
-          test -f api-deploy/public/.htaccess || { echo "api-deploy/public/.htaccess is missing" >&2; exit 1; }
-          test -f api-deploy/public/app-root.php || { echo "api-deploy/public/app-root.php is missing" >&2; exit 1; }
-          if find api-deploy \( -name config.php -o -name config.example.php \) | grep -q .; then
-            echo "config.php or config.example.php in the artifact" >&2
-            exit 1
-          fi
+        run: ops/deploy/check-api-tree.sh api-deploy
 
       - name: Check the built path matches the variable
         env:

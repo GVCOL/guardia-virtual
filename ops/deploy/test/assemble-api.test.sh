@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2015 # los check() usan cadenas con eval a proposito
+# shellcheck disable=SC2016,SC2015,SC2034 # los check() usan cadenas con eval a proposito
 # Prueba de ops/deploy/assemble-api.sh y ops/deploy/check-api-deploy-env.sh con un arbol falso.
 # Uso: ops/deploy/test/assemble-api.test.sh
 set -uo pipefail
@@ -7,6 +7,7 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 assemble="$here/../assemble-api.sh"
 guard="$here/../check-api-deploy-env.sh"
+tree="$here/../check-api-tree.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 fails=0
@@ -82,6 +83,29 @@ rm "$api/src/link"
 echo x > "$api/public/app-root.php"
 fails_with "rejects a committed app-root.php" '"$assemble" "$api" "$pricing" "$work/o10" "../../a"'
 rm "$api/public/app-root.php"
+
+
+# --- guardia de salida, sola, sobre una copia del arbol ensamblado ---
+check "tree guard accepts the assembled tree" '"$tree" "$out" > /dev/null'
+inject() { # nombre, comando que modifica la copia; la guardia debe fallar
+  rm -rf "$work/t"; cp -a "$out" "$work/t"; eval "$2"
+  if "$tree" "$work/t" > /dev/null 2>&1; then bad "tree guard rejects $1"; else ok "tree guard rejects $1"; fi
+}
+inject "config.php in app" 'touch "$work/t/app/vendor/config.php"'
+inject "Config.PHP (case-insensitive)" 'touch "$work/t/app/src/Config.PHP"'
+inject "config.local.php" 'touch "$work/t/public/config.local.php"'
+inject "a .key file" 'touch "$work/t/app/vendor/secret.key"'
+inject "a .age file" 'touch "$work/t/app/x.age"'
+inject "a .bak file" 'touch "$work/t/app/x.bak"'
+inject "a backup~ file" 'touch "$work/t/app/x~"'
+inject "a .env file" 'touch "$work/t/app/prod.env"'
+inject "a .sql outside migrations" 'touch "$work/t/app/dump.sql"'
+inject "a symlink in vendor" 'ln -s /etc/passwd "$work/t/app/vendor/l"'
+inject "a dotfile in vendor" 'touch "$work/t/app/vendor/.gitignore"'
+inject "a .git directory" 'mkdir "$work/t/app/.git"'
+inject "vendor/bin/phpunit" 'touch "$work/t/app/vendor/bin/phpunit"'
+inject "missing app-root.php" 'rm "$work/t/public/app-root.php"'
+check "tree guard allows .sql in migrations" 'rm -rf "$work/t"; cp -a "$out" "$work/t"; touch "$work/t/app/migrations/002_b.sql"; "$tree" "$work/t" > /dev/null'
 
 # --- guardia de variables ---
 run_guard() { # PUBLIC APP REL WEB

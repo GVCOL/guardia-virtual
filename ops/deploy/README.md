@@ -99,7 +99,7 @@ El flujo `.github/workflows/deploy-api.yml` publica el API PHP (`apps/api`) por 
 
 ## Disposición en el servidor
 
-Las rutas FTP son relativas a la carpeta de inicio de la cuenta FTP, que debe poder llegar a las dos carpetas (la raíz web y la carpeta privada de la aplicación). Si la cuenta FTP está restringida a `public_html/`, no podrá subir la aplicación fuera de ella: pedir una cuenta cuya raíz sea la carpeta de inicio de cPanel.
+Las rutas FTP son relativas a la carpeta de inicio de la cuenta FTP, que debe poder llegar a las dos carpetas (la raíz web y la carpeta privada de la aplicación). La cuenta FTP actual está restringida a la carpeta del sitio (ver "Seguridad"), así que probablemente haga falta una cuenta FTP NUEVA con raíz en el inicio de cPanel. `DEPLOY_USER` y `DEPLOY_PASSWORD` son los mismos para el despliegue del sitio y del API. Cambiar de cuenta cambia el inicio FTP: hay que rebasar `DEPLOY_WEB_DIR` (por ejemplo `public_html/`), el estado de sincronización del sitio parecerá nuevo y el primer despliegue del sitio volverá a subir todo; en ese caso la prueba del centinela (abajo) es OBLIGATORIA.
 
 ```
 /home/CUENTA/                       <- inicio de la cuenta FTP
@@ -138,10 +138,11 @@ FTP-Deploy-Action guarda `.ftp-deploy-sync-state.json` dentro de cada `server-di
 ## Primer despliegue: orden
 
 1. Crear las variables y el `config.php` (secciones anteriores) y avanzar en `docs/launch-checklist-quoter.md`.
-2. Ejecutar Actions > Deploy API. `bin/migrate.php` viaja en el árbol de la aplicación, así que el API debe subirse antes de poder migrar; mientras el sitio no tenga el cotizador encendido, nadie llama a `/api/quote`.
+2. Ejecutar Actions > Deploy API y VIGILAR esta primera ejecución real (el `composer install --no-dev` y el ensamblado solo se probaron con un árbol falso). ANTES de migrar, descargar el artefacto `api-deploy` (Actions > la ejecución > Artifacts) e inspeccionarlo: sin `tests/` ni `phpunit`, sin `config*.php`, `public/app-root.php` con el valor de `DEPLOY_API_APP_RELATIVE_PATH` (`return __DIR__ . '/../../guardia-app';`) y `app/vendor` sin paquetes de desarrollo (solo `phpmailer` y `composer`). `bin/migrate.php` viaja en el árbol de la aplicación, así que el API debe subirse antes de poder migrar; mientras el sitio no tenga el cotizador encendido, nadie llama a `/api/quote`.
 3. Migrar con el cron de una sola vez (ver "Migraciones de base de datos (sin SSH)") y comprobar las tablas.
 4. Verificar: `curl -i https://dominio/api/quote` devuelve 405 y `https://dominio/api/app-root.php` y `https://dominio/api/config.php` no son accesibles (403/404). `guardia-app/` no debe existir dentro de la raíz web.
-5. Con la entrada de la política ya agregada a `policy_versions` en `config.php`, desplegar el sitio con `NEXT_PUBLIC_QUOTER_ENABLED=true` (ver "Regla de versiones de política").
+5. Prueba del centinela (que el despliegue del sitio no borra el API): antes del primer despliegue del sitio con el API ya en su sitio, crear a mano en File Manager `<raíz web>/api/sentinel.txt`. Después del despliegue del sitio, confirmar que siguen existiendo `api/sentinel.txt`, `api/quote.php` y `api/.ftp-deploy-sync-state.json` (el nombre que la acción escribe por defecto en cada `server-dir`; este flujo no define `state-name`), que `curl -i -X GET https://dominio/api/quote` sigue devolviendo 405, y que el `.ftp-deploy-sync-state.json` de la raíz web (el del sitio) no lista ninguna ruta `api/`. Luego borrar el centinela. Repetir esta prueba tras cualquier cambio de cuenta FTP o de `DEPLOY_WEB_DIR`.
+6. Con la entrada de la política ya agregada a `policy_versions` en `config.php`, desplegar el sitio con `NEXT_PUBLIC_QUOTER_ENABLED=true` (ver "Regla de versiones de política"). El paso 5 se hace alrededor de este despliegue.
 
 ## Migraciones nuevas
 
@@ -149,6 +150,6 @@ El despliegue NO aplica migraciones (no hay SSH). Si un commit agrega un archivo
 
 ## Volver atrás
 
-Actions > Deploy API > Run workflow con `ref` de un commit anterior. Las migraciones solo van hacia adelante: volver atrás NUNCA revierte el esquema, así que una migración nueva debe ser compatible con el código anterior (solo agregar). Para apagar el cotizador sin tocar el API, ver `docs/launch-checklist-quoter.md`.
+Actions > Deploy API > Run workflow con `ref` de un commit anterior, que debe ser el commit `6b5cb5c` o posterior (soporte de `app-root.php`; uno anterior dejaría `GUARDIA_APP_ROOT` mal apuntado). Las migraciones solo van hacia adelante: volver atrás NUNCA revierte el esquema, así que una migración nueva debe ser compatible con el código anterior (solo agregar). Para apagar el cotizador sin tocar el API, ver `docs/launch-checklist-quoter.md`.
 
 Ver también `apps/api/README.md`, `ops/backup/README.md` y `docs/launch-checklist-quoter.md`.
