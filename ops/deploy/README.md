@@ -70,3 +70,7 @@ Actions > Deploy web > Run workflow, e indicar en `ref` un commit, etiqueta o ra
 - [ ] Una ruta inexistente muestra la página 404 personalizada, con estado 404.
 - [ ] Los archivos de `/_next/static/` traen cabeceras de caché.
 - [ ] Con una variable ausente, el flujo falla con el mensaje esperado sin subir archivos.
+
+## Acciones de GitHub fijadas por SHA
+
+Las acciones de `.github/workflows/` se fijan por SHA de commit completo con el tag en un comentario `# vX.Y.Z`. Para actualizar, use Dependabot o resuelva el SHA a mano con `git ls-remote https://github.com/<owner>/<repo>.git "refs/tags/<tag>" "refs/tags/<tag>^{}"` (en tags anotados, el SHA de `^{}`).
