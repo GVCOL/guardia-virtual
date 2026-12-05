@@ -12,7 +12,7 @@ apps/api/bin/dev phpunit
 apps/api/bin/dev php -v
 ```
 
-- Subcomandos: `composer`, `php`, `phpunit`.
+- Subcomandos: `composer`, `php`, `phpunit`, `serve`.
 - Usar siempre `composer install` (nunca `update`) para respetar `composer.lock`.
 - Las dependencias están fijadas a versiones exactas con al menos 7 días de publicadas.
 
@@ -40,3 +40,30 @@ El usuario de pruebas necesita permiso para crear bases (en el helper es `root` 
 Archivos SQL en `migrations/`, solo hacia adelante (sin `DROP` ni `TRUNCATE`) y con una sentencia por archivo. `Guardia\Api\Db\Migrator::run` los aplica en orden de nombre, registra nombre, sha256 y fecha en `schema_migrations` solo si el archivo terminó bien, y se niega a continuar si un archivo ya aplicado cambió. No editar migraciones aplicadas: agregar una nueva.
 
 `bin/migrate.php` solo corre por CLI y lee la conexión de `GUARDIA_CONFIG` (por defecto `~/guardia-config/config.php`, ver `config.example.php`, clave `db`).
+
+## Endpoint `POST /api/quote`
+
+Entrada: JSON de máximo 16 KiB con `kind`, `details {property, zones, cameras, level}`, `municipio`, `name`, `email`, `phone`, `consent {accepted, policyVersion}`, `turnstileToken` y el campo trampa `website` (debe ir vacío). `estimate` se acepta pero se ignora: el precio siempre lo calcula el servidor. Cualquier otra clave da 422.
+
+Respuestas: 201 `{ok, quoteId, estimate, notified}`; 422 `{ok:false, errors:{campo: mensaje}}`; 429 `{ok:false, error:'rate_limited'}` (5 peticiones por hora por `ip_hash`; la sexta falla); 200 `{ok:true}` sin `quoteId` para el campo trampa (no guarda nada); 403 origen distinto de `site_origin`; 405 (con `Allow: POST`), 413, 415 y 500 genéricos. No hay cabeceras CORS: solo mismo origen.
+
+### Disposición de directorios (producción)
+
+Solo `public/` es accesible por web: se despliega en `<web root>/api/` (`quote.php` y `.htaccess`). Fuera del web root van `src/`, `vendor/`, `migrations/`, `rules/cameras.json`, `data/antioquia-municipios.json` y la config (`~/guardia-config/config.php`, ver `config.example.php`; `guardia-config.htaccess.example` es una red de seguridad por si ese directorio se expusiera por error; permisos 700/600).
+
+`public/quote.php` ubica la raíz de la aplicación con una sola constante, `GUARDIA_APP_ROOT` (por defecto `__DIR__ . '/..'`, correcto en este repositorio). En producción hay que apuntarla al directorio privado (por ejemplo `dirname(__DIR__, 2) . '/guardia-api'`); la tarea 9 define el despliegue final. Si falta config, reglas o datos, responde 500 genérico y registra solo un código.
+
+### Servidor local
+
+```bash
+eval "$(apps/api/bin/test-db env)"
+apps/api/bin/dev serve   # http://127.0.0.1:8080/api/quote, token de Turnstile de desarrollo: dev-ok
+```
+
+`bin/dev serve` crea la base `guardia_test_dev_serve`, genera en tiempo de ejecución una config temporal (secretos aleatorios, `allow_missing_origin` y `turnstile_dev_bypass`, solo válidos con `site_origin` localhost/127.0.0.1) y copia las reglas y datos a `rules/` y `data/` (ignorados por git). `turnstile_dev_bypass` es solo de desarrollo: la config se rechaza si el origen no es local.
+
+### Privacidad
+
+- La IP nunca se guarda ni se registra en claro: solo `HMAC-SHA256(ip, ip_hash_secret)` en `consents.ip_hash` y `rate_limits.key_hash`. Se usa `REMOTE_ADDR`; las cabeceras `X-Forwarded-For` no se confían.
+- La IP real sí se envía a Cloudflare Turnstile (`remoteip`) junto con el token para verificarlo; debe constar en la política de privacidad.
+- Los registros de error (`error_log`) solo contienen códigos e identificadores, nunca datos personales.

@@ -1,0 +1,11 @@
+# Hardened sample for ~/guardia-config/.htaccess.
+# ~/guardia-config/ must live OUTSIDE the web root (chmod 700 dir, chmod 600 config.php).
+# This file is only a safety net in case the directory is ever exposed by mistake.
+Options -Indexes
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

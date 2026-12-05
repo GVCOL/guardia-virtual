@@ -32,8 +32,9 @@ case "$cmd" in
   composer) run "$composer_image" composer "$@" ;;
   php) ensure_php_image; RUN_OPTS="$net_opts"; run "$php_image" php "$@" ;;
   phpunit) ensure_php_image; RUN_OPTS="$net_opts"; run "$php_image" php vendor/bin/phpunit "$@" ;;
+  serve) ensure_php_image; RUN_OPTS="$net_opts"; run "$php_image" php bin/dev-serve.php ;;
   *)
-    echo "Uso: apps/api/bin/dev {composer|php|phpunit} [argumentos]" >&2
+    echo "Uso: apps/api/bin/dev {composer|php|phpunit|serve} [argumentos]" >&2
     exit 1
     ;;
 esac
