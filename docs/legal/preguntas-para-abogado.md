@@ -15,3 +15,19 @@ Nota: estas preguntas acompañan los borradores; no son asesoría legal.
 10. Fase 3 (venta en línea): ¿qué exige el Estatuto del Consumidor (derecho de retracto, información al consumidor)?
 11. Fase 3: ¿qué obligaciones de facturación electrónica aplican?
 12. Plazos de consultas (10 días hábiles, prórroga de 5) y reclamos (15 días hábiles, prórroga de 8): ¿son correctos?
+
+## Flujos de datos reales de la implementación (cotizador)
+
+Lista de lo que el sistema hace de verdad, para que el abogado ajuste la política y la autorización. Son hechos técnicos, no afirmaciones legales.
+
+1. Cloudflare Turnstile: el script solo se carga cuando el visitante abre el paso de contacto. Cloudflare recibe la IP del visitante y datos del navegador para el desafío. ¿Cloudflare es encargado del tratamiento? ¿Qué debe decir la autorización o la política sobre este tercero y su ubicación?
+2. Alojamiento: los datos de las cotizaciones se guardan en Alemania (Hetzner, Falkenstein), a través del proveedor de hosting. Ver la pregunta 3 sobre transferencia internacional; debe quedar definido el texto exacto.
+3. Correo (SMTP): la cotización se envía al cliente y se avisa a los propietarios desde el buzón del dominio. El contenido incluye nombre, correo, teléfono, municipio y el estimado. ¿Hace falta mencionar al proveedor del correo?
+4. WhatsApp: los enlaces `wa.me` abren WhatsApp en el dispositivo del visitante; el sitio no envía datos a WhatsApp por sí mismo. Ver la pregunta 5 sobre autorización separada.
+5. Copias de seguridad cifradas fuera del servidor (Tarea 8, proveedor por definir: Cloudflare R2 o Backblaze B2): incluirían los datos de las cotizaciones. ¿Qué debe decir la política sobre este destino y su transferencia?
+6. IP: nunca se guarda en claro, solo como hash HMAC con una clave secreta del servidor.
+7. Conservación: las cotizaciones se eliminan automáticamente a los 12 meses (ver la pregunta 2).
+8. Registro de consentimiento: versión de la política + huella sha256 del texto + hash de la IP + fecha y hora. La versión publicada tiene la forma `AAAA-MM-DD-<8 hex>` y cambia si cambia un solo carácter del texto.
+9. Aviso corto junto al formulario (responsable, finalidad, datos mínimos, derechos, 12 meses y enlace a la política): ¿es suficiente o debe ajustarse?
+
+Puntos que el abogado debe definir obligatoriamente: texto de transferencia internacional (Alemania y el destino de las copias), rol de Cloudflare Turnstile (encargado o tercero), rol de los proveedores de hosting, correo y copias, y la redacción final de la casilla de autorización.

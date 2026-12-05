@@ -11,7 +11,13 @@ const policyDir = process.env.POLICY_GENERATED_DIR || 'src/generated';
 
 // The policy page exists only in the enabled build: its file has an extra
 // extension that is a page extension only then, so it is not a route otherwise.
-const pageExtensions = ['tsx', 'ts', 'jsx', 'js', ...(quoterEnabled ? ['policy.tsx'] : [])];
+const pageExtensions = [
+  'tsx',
+  'ts',
+  'jsx',
+  'js',
+  ...(quoterEnabled ? ['policy.tsx'] : []),
+];
 
 const nextConfig: NextConfig = {
   output: 'export',

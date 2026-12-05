@@ -24,7 +24,10 @@ function runScript(args: string[], env: Record<string, string>) {
   try {
     const stdout = execFileSync('node', ['scripts/build-policy.mjs', ...args], {
       cwd: root,
-      env: { PATH: process.env.PATH ?? '', ...env },
+      env: {
+        PATH: process.env.PATH ?? '',
+        ...env,
+      } as unknown as NodeJS.ProcessEnv,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
