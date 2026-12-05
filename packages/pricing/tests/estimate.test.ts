@@ -25,6 +25,7 @@ describe('estimateCameras fixtures', () => {
     it(`${c.input.property}/${c.input.level}/${c.input.cameras} -> ${c.expectedTotalCop}`, () => {
       const e = estimateCameras(c.input as CameraQuoteInput, rules);
       expect(e.totalCop).toBe(c.expectedTotalCop);
+      expect(e.breakdown).toEqual(c.expectedBreakdown);
       expect(e.totalCop % 1000).toBe(0);
       expect(e.breakdown.reduce((s, b) => s + b.amountCop, 0)).toBe(e.totalCop);
       expect(e.rulesVersion).toBe(rules.meta.version);

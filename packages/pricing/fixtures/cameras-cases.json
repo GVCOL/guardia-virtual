@@ -6,7 +6,21 @@
       "cameras": 1,
       "level": "basico"
     },
-    "expectedTotalCop": 590000
+    "expectedTotalCop": 590000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 180000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 60000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 350000
+      }
+    ]
   },
   {
     "input": {
@@ -15,7 +29,21 @@
       "cameras": 4,
       "level": "estandar"
     },
-    "expectedTotalCop": 1800000
+    "expectedTotalCop": 1800000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 1040000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 280000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 480000
+      }
+    ]
   },
   {
     "input": {
@@ -24,7 +52,21 @@
       "cameras": 16,
       "level": "premium"
     },
-    "expectedTotalCop": 8910000
+    "expectedTotalCop": 8910000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 6720000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 1440000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 750000
+      }
+    ]
   },
   {
     "input": {
@@ -33,7 +75,21 @@
       "cameras": 1,
       "level": "basico"
     },
-    "expectedTotalCop": 626000
+    "expectedTotalCop": 626000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 207000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 69000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 350000
+      }
+    ]
   },
   {
     "input": {
@@ -42,7 +98,21 @@
       "cameras": 8,
       "level": "estandar"
     },
-    "expectedTotalCop": 3780000
+    "expectedTotalCop": 3780000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 2600000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 700000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 480000
+      }
+    ]
   },
   {
     "input": {
@@ -51,7 +121,21 @@
       "cameras": 16,
       "level": "premium"
     },
-    "expectedTotalCop": 12174000
+    "expectedTotalCop": 12174000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 9408000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 2016000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 750000
+      }
+    ]
   },
   {
     "input": {
@@ -60,7 +144,21 @@
       "cameras": 3,
       "level": "estandar"
     },
-    "expectedTotalCop": 1619000
+    "expectedTotalCop": 1619000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 897000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 242000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 480000
+      }
+    ]
   },
   {
     "input": {
@@ -69,7 +167,21 @@
       "cameras": 5,
       "level": "premium"
     },
-    "expectedTotalCop": 3938000
+    "expectedTotalCop": 3938000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 2625000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 563000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 750000
+      }
+    ]
   },
   {
     "input": {
@@ -78,7 +190,21 @@
       "cameras": 16,
       "level": "basico"
     },
-    "expectedTotalCop": 5726000
+    "expectedTotalCop": 5726000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 4032000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 1344000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 350000
+      }
+    ]
   },
   {
     "input": {
@@ -87,7 +213,21 @@
       "cameras": 1,
       "level": "basico"
     },
-    "expectedTotalCop": 650000
+    "expectedTotalCop": 650000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 225000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 75000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 350000
+      }
+    ]
   },
   {
     "input": {
@@ -96,7 +236,21 @@
       "cameras": 2,
       "level": "premium"
     },
-    "expectedTotalCop": 1923000
+    "expectedTotalCop": 1923000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 966000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 207000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 750000
+      }
+    ]
   },
   {
     "input": {
@@ -105,6 +259,20 @@
       "cameras": 1,
       "level": "estandar"
     },
-    "expectedTotalCop": 942000
+    "expectedTotalCop": 942000,
+    "expectedBreakdown": [
+      {
+        "label": "Cámaras y equipos",
+        "amountCop": 364000
+      },
+      {
+        "label": "Instalación (incluida)",
+        "amountCop": 98000
+      },
+      {
+        "label": "Grabador",
+        "amountCop": 480000
+      }
+    ]
   }
 ]
