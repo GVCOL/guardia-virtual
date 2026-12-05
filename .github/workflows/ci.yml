@@ -96,4 +96,4 @@ jobs:
           tools: composer:v2
 
       - run: composer install --no-interaction --prefer-dist
-      - run: vendor/bin/phpunit
+      - run: vendor/bin/phpunit --fail-on-skipped

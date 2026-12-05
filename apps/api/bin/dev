@@ -5,6 +5,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 php_image="guardia-api-php:8.3"
 composer_image="docker.io/library/composer:2"
+net_opts="--network=host -e TEST_DB_DSN -e TEST_DB_USER -e TEST_DB_PASS -e GUARDIA_CONFIG"
 cmd="${1:-}"
 [ $# -gt 0 ] && shift
 
@@ -18,18 +19,19 @@ ensure_php_image() {
   fi
 }
 
+RUN_OPTS=""
+
 run() {
   local image="$1"
   shift
-  podman run --rm --userns=keep-id --network=host \
-    -e TEST_DB_DSN -e TEST_DB_USER -e TEST_DB_PASS -e GUARDIA_CONFIG -v "$root":/app:Z -w /app/apps/api \
+  podman run --rm --userns=keep-id $RUN_OPTS -v "$root":/app:Z -w /app/apps/api \
     -e COMPOSER_HOME=/tmp/composer "$image" "$@"
 }
 
 case "$cmd" in
   composer) run "$composer_image" composer "$@" ;;
-  php) ensure_php_image; run "$php_image" php "$@" ;;
-  phpunit) ensure_php_image; run "$php_image" php vendor/bin/phpunit "$@" ;;
+  php) ensure_php_image; RUN_OPTS="$net_opts"; run "$php_image" php "$@" ;;
+  phpunit) ensure_php_image; RUN_OPTS="$net_opts"; run "$php_image" php vendor/bin/phpunit "$@" ;;
   *)
     echo "Uso: apps/api/bin/dev {composer|php|phpunit} [argumentos]" >&2
     exit 1

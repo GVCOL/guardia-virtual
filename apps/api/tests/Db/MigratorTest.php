@@ -140,6 +140,35 @@ final class MigratorTest extends TestCase
         $this->assertCount(0, $tables);
     }
 
+    public function testMultiStatementFileIsRejectedAndNotRecorded(): void
+    {
+        $dir = $this->tmpDir();
+        file_put_contents("$dir/001_multi.sql", 'CREATE TABLE a (id INT) ENGINE=InnoDB; CREATE TABEL b (id INT);');
+        try {
+            Migrator::run($this->pdo, $dir);
+            $this->fail('Expected rejection');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('more than one statement', $e->getMessage());
+        }
+        $this->assertSame(0, (int) $this->pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn());
+        $this->assertCount(0, $this->pdo->query("SHOW TABLES LIKE 'a'")->fetchAll());
+    }
+
+    public function testSemicolonsInCommentsAndStringsAreAllowed(): void
+    {
+        Migrator::assertSingleStatement("-- a; b\nCREATE TABLE t (c VARCHAR(5) DEFAULT 'x;y') /* ; */;\n", 'x.sql');
+        $this->addToAssertionCount(1);
+    }
+
+    public function testDumpSqlRegistersMigrations(): void
+    {
+        $sql = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/../../bin/dump-sql.php'));
+        $this->assertStringContainsString('schema_migrations', $sql);
+        $this->pdo->exec($sql);
+        $this->assertSame(0, Migrator::run($this->pdo, self::MIGRATIONS));
+        $this->assertCount(1, $this->pdo->query("SHOW TABLES LIKE 'quotes'")->fetchAll());
+    }
+
     public function testMigrationsAreForwardOnly(): void
     {
         $files = glob(self::MIGRATIONS . '/*.sql') ?: [];

@@ -7,17 +7,19 @@ set -euo pipefail
 name="guardia-test-db"
 image="docker.io/library/mariadb:11.4"
 port="${GUARDIA_TEST_DB_PORT:-33306}"
-state="${XDG_RUNTIME_DIR:-/tmp}/guardia-test-db.pass"
+state_dir="${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR no esta definido}"
+state="$state_dir/guardia-test-db.pass"
+envfile="$state_dir/guardia-test-db.env"
 
 case "${1:-}" in
   start)
     podman rm -f "$name" >/dev/null 2>&1 || true
     pass="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-    (umask 077; printf '%s' "$pass" > "$state")
+    (umask 077; printf '%s' "$pass" > "$state"; printf 'MARIADB_ROOT_PASSWORD=%s\n' "$pass" > "$envfile")
     podman run -d --name "$name" -p "127.0.0.1:$port:3306" \
-      -e MARIADB_ROOT_PASSWORD="$pass" "$image" >/dev/null
+      --env-file "$envfile" "$image" >/dev/null
     for _ in $(seq 1 60); do
-      if podman exec "$name" mariadb -uroot -p"$pass" -e 'SELECT 1' >/dev/null 2>&1; then
+      if podman exec -e MYSQL_PWD="$pass" "$name" mariadb -uroot -e 'SELECT 1' >/dev/null 2>&1; then
         echo "Listo. Exporte las variables con: eval \"\$($0 env)\"" >&2
         exit 0
       fi
@@ -34,7 +36,7 @@ case "${1:-}" in
     ;;
   stop)
     podman rm -f "$name" >/dev/null 2>&1 || true
-    rm -f "$state"
+    rm -f "$state" "$envfile"
     ;;
   *)
     echo "Uso: apps/api/bin/test-db {start|stop|env}" >&2

@@ -85,4 +85,7 @@ El hosting no tiene SSH utilizable (ver `docs/hosting-capabilities.md`). Opcione
    2. En cPanel > Cron jobs, crear una tarea que corra en el próximo minuto: `/usr/local/bin/ea-php83 /home/CUENTA/RUTA/apps/api/bin/migrate.php > /home/CUENTA/migrate.log 2>&1`.
    3. Revisar `migrate.log` (debe decir `Migrations applied: N`) y ELIMINAR la tarea de cron.
    - El script se niega a correr fuera de CLI, así que no es accesible por web.
-2. phpMyAdmin (alternativa): generar un solo archivo con `apps/api/bin/dev php bin/dump-sql.php > migrations-all.sql` (o `cat apps/api/migrations/*.sql`), importarlo en la base y registrar a mano los nombres en `schema_migrations` si luego se usará el cron. Usarlo solo en una base vacía.
+2. phpMyAdmin (alternativa), solo en una base vacía:
+   1. Generar el SQL completo: `apps/api/bin/dev php bin/dump-sql.php > migrations-all.sql`. Incluye las migraciones en orden y al final crea `schema_migrations` y registra cada archivo con su sha256.
+   2. Importar `migrations-all.sql` en phpMyAdmin.
+   3. Como queda registrado, una ejecución posterior de `bin/migrate.php` aplica 0 migraciones y no falla con "table already exists". Las migraciones futuras se aplican con el cron.
