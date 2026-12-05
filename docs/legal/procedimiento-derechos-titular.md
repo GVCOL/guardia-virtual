@@ -27,14 +27,15 @@ Secuencia OBLIGATORIA para un borrado: export, revisar el conteo, delete simulad
 
 1. `export` (con salida a un archivo 600; el `stderr` solo trae conteo e id, sin correo):
    `/usr/local/bin/ea-php83 /home/CUENTA/guardia-app/bin/subject-request.php export --stdin < /home/CUENTA/ruta-privada/solicitud.txt > /home/CUENTA/ruta-privada/salida.json 2>/home/CUENTA/ruta-privada/salida.log`
-   Descargar `salida.json` por FTPS, enviarlo al titular y borrar `salida.json`, `salida.log` y el cron.
+   Descargar `salida.json` por FTPS, enviarlo al titular y borrar `salida.json` y el cron. `salida.log` se conserva hasta el paso 5 porque el paso 2 lee el conteo de ahí.
 2. Revisar el conteo (`quotes=N` en `salida.log`) y que coincida con lo que se espera.
 3. `delete` sin `--yes` es un SIMULACRO: imprime `dry-run quotes=N consents=M`, sale con código 3 y no escribe nada (tampoco `privacy_log`). Útil para ver cuántas filas se borrarían.
    `/usr/local/bin/ea-php83 /home/CUENTA/guardia-app/bin/subject-request.php delete --stdin < /home/CUENTA/ruta-privada/solicitud.txt > /home/CUENTA/ruta-privada/salida.txt 2>&1`
 4. Borrado real, solo después de los pasos 1 a 3:
    `/usr/local/bin/ea-php83 /home/CUENTA/guardia-app/bin/subject-request.php delete --stdin --yes < /home/CUENTA/ruta-privada/solicitud.txt > /dev/null`
    El `stderr` se deja sin redirigir: solo trae errores, que nunca incluyen el correo. Para ver el conteo y el id del `privacy_log`, redirigir la salida a un archivo en lugar de `/dev/null`.
-5. Borrar `solicitud.txt`, los archivos de salida y el cron.
+5. Borrar `solicitud.txt`, los archivos de salida (incluido `salida.log`) y el cron.
+6. Borrar los CSV exportados antes desde la vista de administración (exportación CSV) en cualquier equipo o carpeta donde se hayan guardado: pueden seguir conteniendo los datos ya borrados del titular.
 
 Detalles:
 
