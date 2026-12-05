@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Guardia\Api;
+
+use RuntimeException;
+
+/** Validated, immutable application config. Never echo its values. */
+final class Config
+{
+    private const KEYS = [
+        'db', 'smtp', 'turnstile_secret', 'ip_hash_secret', 'owners_emails',
+        'policy_versions', 'site_origin', 'allow_missing_origin', 'turnstile_dev_bypass',
+    ];
+
+    /**
+     * @param array{dsn: string, user: string, pass: string} $db
+     * @param array<string, string> $policyVersions version => sha256
+     * @param list<string> $ownersEmails
+     */
+    private function __construct(
+        public readonly array $db,
+        public readonly array $smtp,
+        public readonly string $turnstileSecret,
+        public readonly string $ipHashSecret,
+        public readonly array $ownersEmails,
+        public readonly array $policyVersions,
+        public readonly string $siteOrigin,
+        public readonly bool $allowMissingOrigin,
+        public readonly bool $turnstileDevBypass,
+    ) {
+    }
+
+    public static function load(string $path): self
+    {
+        if (!is_file($path) || !is_readable($path)) {
+            throw new ConfigException('config_missing');
+        }
+        try {
+            $data = (static fn (string $p): mixed => require $p)($path);
+        } catch (\Throwable) {
+            throw new ConfigException('config_unloadable');
+        }
+        if (!is_array($data)) {
+            throw new ConfigException('config_not_array');
+        }
+        return self::fromArray($data);
+    }
+
+    public static function fromArray(array $c): self
+    {
+        foreach (array_keys($c) as $k) {
+            if (!in_array($k, self::KEYS, true)) {
+                throw new ConfigException('config_unknown_key');
+            }
+        }
+        $db = $c['db'] ?? null;
+        if (!is_array($db) || !is_string($db['dsn'] ?? null) || !is_string($db['user'] ?? null)
+            || !is_string($db['pass'] ?? null) || $db['dsn'] === '') {
+            throw new ConfigException('config_invalid_db');
+        }
+        $smtp = $c['smtp'] ?? [];
+        if (!is_array($smtp)) {
+            throw new ConfigException('config_invalid_smtp');
+        }
+        $bypass = $c['turnstile_dev_bypass'] ?? false;
+        $allowMissing = $c['allow_missing_origin'] ?? false;
+        if (!is_bool($bypass) || !is_bool($allowMissing)) {
+            throw new ConfigException('config_invalid_flag');
+        }
+        $secret = $c['turnstile_secret'] ?? '';
+        if (!is_string($secret) || ($secret === '' && !$bypass)) {
+            throw new ConfigException('config_invalid_turnstile_secret');
+        }
+        $hashSecret = $c['ip_hash_secret'] ?? null;
+        if (!is_string($hashSecret) || strlen($hashSecret) < 32) {
+            throw new ConfigException('config_invalid_ip_hash_secret');
+        }
+        $owners = $c['owners_emails'] ?? null;
+        if (!is_array($owners) || $owners === [] || !array_is_list($owners)) {
+            throw new ConfigException('config_invalid_owners_emails');
+        }
+        foreach ($owners as $e) {
+            if (!is_string($e) || filter_var($e, FILTER_VALIDATE_EMAIL) === false) {
+                throw new ConfigException('config_invalid_owners_emails');
+            }
+        }
+        $policies = $c['policy_versions'] ?? null;
+        if (!is_array($policies) || $policies === []) {
+            throw new ConfigException('config_invalid_policy_versions');
+        }
+        $normalized = [];
+        foreach ($policies as $version => $sha) {
+            $version = (string) $version;
+            if (preg_match('/^[A-Za-z0-9._-]{1,16}$/D', $version) !== 1
+                || !is_string($sha) || preg_match('/^[0-9a-f]{64}$/D', $sha) !== 1) {
+                throw new ConfigException('config_invalid_policy_versions');
+            }
+            $normalized[$version] = $sha;
+        }
+        $origin = $c['site_origin'] ?? null;
+        if (!is_string($origin) || preg_match('#^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$#D', $origin) !== 1) {
+            throw new ConfigException('config_invalid_site_origin');
+        }
+        if ($bypass) {
+            $host = (string) parse_url($origin, PHP_URL_HOST);
+            if (!in_array($host, ['localhost', '127.0.0.1'], true)) {
+                throw new ConfigException('config_dev_bypass_refused');
+            }
+        }
+        return new self($db, $smtp, $secret, $hashSecret, $owners, $normalized, $origin, $allowMissing, $bypass);
+    }
+}
