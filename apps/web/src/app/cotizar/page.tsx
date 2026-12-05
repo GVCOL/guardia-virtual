@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { WhatsAppLink } from '../../components/contact/WhatsAppLink';
+import { QuoterLoader } from '../../components/quoter/QuoterLoader';
 import { Button } from '../../components/ui/Button';
 import { Section } from '../../components/ui/Section';
+import { QUOTER_ENABLED } from '../../lib/quoter-flag';
 import { pageMetadata } from '../../lib/seo';
 import { buildWhatsAppUrl, siteConfig } from '../../lib/site';
 
-// TODO(plan 02): replace this provisional page with the quoter and remove the
-// `robots` noindex below so the real quote page can be indexed.
+// With the quoter on, the real page is indexable. Otherwise the provisional
+// page stays noindex.
 export const metadata: Metadata = {
   ...pageMetadata({
     title: 'Cotizar',
@@ -14,10 +16,19 @@ export const metadata: Metadata = {
       'Cotice su instalación de seguridad electrónica con Guardia Virtual. Instalación siempre incluida, cobertura en Antioquia.',
     path: '/cotizar/',
   }),
-  robots: { index: false, follow: true },
+  ...(!QUOTER_ENABLED && { robots: { index: false, follow: true } }),
 };
 
 export default function QuotePage() {
+  if (!QUOTER_ENABLED) return <ProvisionalQuote />;
+  return (
+    <Section>
+      <QuoterLoader />
+    </Section>
+  );
+}
+
+function ProvisionalQuote() {
   const whatsappUrl = buildWhatsAppUrl('Hola, quiero cotizar');
 
   return (

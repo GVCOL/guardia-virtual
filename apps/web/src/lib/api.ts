@@ -13,7 +13,7 @@ export type QuotePayload = {
   consent: { accepted: true; policyVersion: string };
   turnstileToken: string;
   /** Honeypot: must stay empty. */
-  website: '';
+  website: string;
 };
 
 export type QuoteResponse =

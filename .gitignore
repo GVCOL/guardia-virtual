@@ -20,6 +20,8 @@ apps/web/out-fixtures
 apps/web/.fixtures-img
 apps/web/out-configured
 apps/web/.configured-img
+apps/web/out-quoter
+apps/web/.quoter-img
 
 # lighthouse ci output
 .lighthouseci

@@ -13,6 +13,7 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
+    "paths": { "#quoter-entry": ["./src/components/quoter/entry-on.tsx"] },
     "plugins": [
       {
         "name": "next"
