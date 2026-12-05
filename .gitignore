@@ -18,3 +18,5 @@ apps/web/public/img/
 # fixtures build output
 apps/web/out-fixtures
 apps/web/.fixtures-img
+apps/web/out-configured
+apps/web/.configured-img

@@ -7,6 +7,8 @@ const routes = [
   '/servicios/',
   '/proyectos/',
   '/nosotros/',
+  '/contacto/',
+  '/cotizar/',
   '/ruta-inexistente/',
 ];
 

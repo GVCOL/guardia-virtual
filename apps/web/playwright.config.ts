@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 const port = 4173;
 const fixturesPort = 4174;
+const configuredPort = 4175;
 
 export default defineConfig({
   testDir: './e2e',
@@ -20,6 +21,12 @@ export default defineConfig({
       testMatch: ['products.spec.ts', 'sections.spec.ts'],
       use: { baseURL: `http://localhost:${fixturesPort}` },
     },
+    {
+      // Real content built with fake WhatsApp/email env vars (contact.spec.ts).
+      name: 'configured',
+      testMatch: ['contact.spec.ts'],
+      use: { baseURL: `http://localhost:${configuredPort}` },
+    },
   ],
   webServer: [
     {
@@ -32,6 +39,13 @@ export default defineConfig({
       // Always rebuilds: never serves a stale export.
       command: `sh -c "node scripts/build-fixtures.mjs && pnpm exec serve out-fixtures -l ${fixturesPort} -c ../serve.json"`,
       url: `http://localhost:${fixturesPort}`,
+      reuseExistingServer: false,
+      timeout: 240_000,
+    },
+    {
+      // Always rebuilds: never serves a stale export.
+      command: `sh -c "node scripts/build-configured.mjs && pnpm exec serve out-configured -l ${configuredPort} -c ../serve.json"`,
+      url: `http://localhost:${configuredPort}`,
       reuseExistingServer: false,
       timeout: 240_000,
     },

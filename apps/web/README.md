@@ -24,7 +24,15 @@ Si no hay productos publicados, la exportación genera igualmente `/productos/si
 node scripts/build-fixtures.mjs
 ```
 
+## Build con contacto configurado
+
+`scripts/build-configured.mjs` construye el contenido real con valores FICTICIOS de `NEXT_PUBLIC_WHATSAPP_NUMBER` (`573001234567`) y `NEXT_PUBLIC_CONTACT_EMAIL` (`contacto@example.com`), solo para probar el caso "con WhatsApp y correo". Exporta a `out-configured/` y deja las imágenes en `.configured-img/` (ambas ignoradas por git). Los valores no están en ningún `.env` ni en el código.
+
+```sh
+node scripts/build-configured.mjs
+```
+
 ## Pruebas
 
 - `pnpm test`: pruebas unitarias (vitest).
-- `pnpm e2e`: Playwright con dos proyectos. `default` sirve `out/` (contenido real, todo en borrador) en el puerto 4173 y ejecuta todas las specs; `fixtures` reconstruye siempre `out-fixtures/`, lo sirve en el puerto 4174 y ejecuta solo `e2e/products.spec.ts`.
+- `pnpm e2e`: Playwright con tres proyectos. `default` sirve `out/` (contenido real, todo en borrador) en el puerto 4173 y ejecuta todas las specs; `fixtures` reconstruye siempre `out-fixtures/`, lo sirve en el puerto 4174 y ejecuta solo `e2e/products.spec.ts`. Por último, `configured` reconstruye siempre `out-configured/` (ver arriba), lo sirve en el puerto 4175 y ejecuta solo `e2e/contact.spec.ts` (el proyecto `default` también la ejecuta, sin número ni correo).
