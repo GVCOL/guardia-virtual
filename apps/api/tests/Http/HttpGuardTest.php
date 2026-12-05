@@ -44,6 +44,16 @@ final class HttpGuardTest extends TestCase
         $this->assertSame(403, $this->guard(true)->check('POST', 'https://evil.example', null, 'application/json', 1)['status']);
     }
 
+    public function testOriginSchemeAndHostAreCaseInsensitiveButPortIsExact(): void
+    {
+        $this->assertNull($this->guard()->check('POST', 'HTTPS://GuardiaVirtual.Example', null, 'application/json', 1));
+        $g = new HttpGuard('http://127.0.0.1:8080');
+        $this->assertNull($g->check('POST', 'http://127.0.0.1:8080', null, 'application/json', 1));
+        $this->assertSame(403, $g->check('POST', 'http://127.0.0.1:8081', null, 'application/json', 1)['status']);
+        $this->assertSame(403, $g->check('POST', 'http://127.0.0.1', null, 'application/json', 1)['status']);
+        $this->assertSame(403, $this->guard()->check('POST', 'http://guardiavirtual.example', null, 'application/json', 1)['status']);
+    }
+
     public function testMissingOriginAndFetchSiteOnlyAllowedByConfig(): void
     {
         $this->assertSame(403, $this->guard(false)->check('POST', null, null, 'application/json', 1)['status']);

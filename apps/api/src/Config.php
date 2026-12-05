@@ -100,6 +100,7 @@ final class Config
             $normalized[$version] = $sha;
         }
         $origin = $c['site_origin'] ?? null;
+        $origin = is_string($origin) ? strtolower($origin) : $origin;
         if (!is_string($origin) || preg_match('#^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$#D', $origin) !== 1) {
             throw new ConfigException('config_invalid_site_origin');
         }

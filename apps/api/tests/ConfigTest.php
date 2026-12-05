@@ -31,6 +31,12 @@ final class ConfigTest extends TestCase
         $this->assertSame('https://guardiavirtual.example', $c->siteOrigin);
     }
 
+    public function testSiteOriginIsLowercased(): void
+    {
+        $c = Config::fromArray($this->valid(['site_origin' => 'HTTPS://GuardiaVirtual.Example:8443']));
+        $this->assertSame('https://guardiavirtual.example:8443', $c->siteOrigin);
+    }
+
     public function testRejectsInvalidConfigsWithCodeOnly(): void
     {
         $cases = [

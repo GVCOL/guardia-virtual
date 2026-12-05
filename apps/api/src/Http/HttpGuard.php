@@ -10,10 +10,13 @@ final class HttpGuard
     public const MAX_BODY_BYTES = 16384;
 
     public function __construct(
-        private readonly string $siteOrigin,
+        string $siteOrigin,
         private readonly bool $allowMissingOrigin = false,
     ) {
+        $this->siteOrigin = self::canonical($siteOrigin) ?? $siteOrigin;
     }
+
+    private readonly string $siteOrigin;
 
     /**
      * @return array{status: int, body: array<string, mixed>, headers: array<string, string>}|null null when allowed
@@ -24,7 +27,7 @@ final class HttpGuard
             return self::deny(405, 'method_not_allowed', ['Allow' => 'POST']);
         }
         if ($origin !== null) {
-            if ($origin !== $this->siteOrigin) {
+            if (self::canonical($origin) !== $this->siteOrigin) {
                 return self::deny(403, 'forbidden');
             }
         } elseif ($secFetchSite !== null) {
@@ -41,6 +44,15 @@ final class HttpGuard
             return self::deny(413, 'payload_too_large');
         }
         return null;
+    }
+
+    /** Lowercases scheme and host (case-insensitive per RFC 3986); the port is kept and compared exactly. */
+    private static function canonical(string $origin): ?string
+    {
+        if (preg_match('#^(https?)://([A-Za-z0-9.-]+)(:[0-9]{1,5})?$#Di', $origin, $m) !== 1) {
+            return null;
+        }
+        return strtolower($m[1] . '://' . $m[2]) . ($m[3] ?? '');
     }
 
     public static function isJson(?string $contentType): bool
