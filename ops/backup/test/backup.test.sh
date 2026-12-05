@@ -115,12 +115,13 @@ fresh; export BACKUP_NOW=20261215T030000Z FAKE_LSF_FAIL=1
 for d in $(seq 1 31); do touch "$work/remote/daily/guardia-202610$(printf %02d "$d")T030000Z.sql.age"; done
 before="$(ls -R "$work/remote" | md5sum)"
 if out="$(run 2>&1)"; then bad "lsf failure aborts"; else ok "lsf failure aborts"; fi
-check "lsf failure deletes nothing and names the step" '! grep -q "^rclone deletefile" "$calls" && [[ "$out" == *"lsf"* ]]'
+check "lsf failure deletes nothing, shows rclone stderr, names step and local file" '! grep -q "^rclone deletefile" "$calls" && [[ "$out" == *boom* && "$out" == *lsf* && "$out" == *"$work/stage/guardia-20261215T030000Z.sql.age"* && -f "$work/stage/guardia-20261215T030000Z.sql.age" ]]'
 check "no heartbeat after failure" '[ ! -e "$work/stage/backup.status" ]'
 
 # 5c. Truncated upload is detected
 fresh; export BACKUP_NOW=20261215T030000Z FAKE_COPY_TRUNC=1
 if out="$(run 2>&1)"; then bad "size mismatch aborts"; else ok "size mismatch aborts"; fi
+check "size mismatch names the kept local file" '[[ "$out" == *"$work/stage/guardia-20261215T030000Z.sql.age"* && -f "$work/stage/guardia-20261215T030000Z.sql.age" ]]'
 check "no heartbeat after size mismatch" '[ ! -e "$work/stage/backup.status" ]'
 
 # 5d. Custom heartbeat path

@@ -60,10 +60,10 @@ name_re='^guardia-[0-9]{8}T[0-9]{6}Z\.sql\.age$'
 # Si rclone falla, se aborta (no se omite la rotacion en silencio). Solo "no hay coincidencias" es normal.
 list_names() {
   local out rc=0
-  out="$("$rclone_bin" lsf "$remote/$1/" --files-only 2>/dev/null)" || rc=$?
+  out="$("$rclone_bin" lsf "$remote/$1/" --files-only)" || rc=$? # stderr de rclone visible: nombra el remoto, no credenciales
   if [ "$rc" -eq 3 ]; then return 0; fi # rclone: directorio inexistente = vacio
   if [ "$rc" -ne 0 ]; then
-    echo "Error: fallo al listar $1/ en el remoto (rclone lsf, codigo $rc); rotacion abortada" >&2
+    echo "Error: fallo al listar $1/ en el remoto (rclone lsf, codigo $rc); rotacion abortada${file:+; el respaldo cifrado local se conserva en $file}" >&2
     exit 1
   fi
   printf '%s\n' "$out" | grep -E "$name_re" | sort || true
@@ -95,9 +95,9 @@ upload() { # prefijo
     "$rclone_bin" copyto --immutable "$file" "$remote/$1/$name"
     local want got
     want="$(wc -c < "$file" | tr -d ' ')"
-    got="$("$rclone_bin" lsf --format sp --separator ';' --files-only "$remote/$1/" | awk -F';' -v n="$name" '$2 == n { print $1 }')" || { echo "Error: no se pudo verificar el objeto subido (rclone lsf)" >&2; exit 1; }
+    got="$("$rclone_bin" lsf --format sp --separator ';' --files-only "$remote/$1/" | awk -F';' -v n="$name" '$2 == n { print $1 }')" || { echo "Error: no se pudo verificar el objeto subido (rclone lsf); el respaldo cifrado local se conserva en $file" >&2; exit 1; }
     if [ "$got" != "$want" ]; then
-      echo "Error: el objeto subido a $1/ no existe o su tamano no coincide" >&2
+      echo "Error: el objeto subido a $1/ no existe o su tamano no coincide; el respaldo cifrado local se conserva en $file" >&2
       exit 1
     fi
   fi
