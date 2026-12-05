@@ -88,11 +88,52 @@ final class CameraEstimatorTest extends TestCase
         CameraEstimator::estimate($input, self::rules());
     }
 
-    public function testRulesRejectMissingKeys(): void
+    /** @return array<string, array{0: callable(array): array}> */
+    public static function invalidRules(): array
     {
-        $rules = self::rules();
-        unset($rules['levels']['premium']['recorderBaseCop']);
+        return [
+            'extra key' => [static fn (array $r): array => $r + ['extra' => 1]],
+            'missing key' => [static function (array $r): array {
+                unset($r['levels']['premium']['recorderBaseCop']);
+                return $r;
+            }],
+            '3-decimal multiplier' => [static function (array $r): array {
+                $r['propertyMultiplier']['casa'] = 1.005;
+                return $r;
+            }],
+            'max < min' => [static function (array $r): array {
+                $r['limits']['maxCameras'] = 0;
+                return $r;
+            }],
+            'non-integer amount' => [static function (array $r): array {
+                $r['levels']['basico']['cameraUnitCop'] = 1000.5;
+                return $r;
+            }],
+        ];
+    }
+
+    #[DataProvider('invalidRules')]
+    public function testRulesRejectInvalid(callable $mutate): void
+    {
         $this->expectException(InvalidArgumentException::class);
-        Rules::validate($rules);
+        Rules::validate($mutate(self::rules()));
+    }
+
+    public function testValidationOrder(): void
+    {
+        $base = ['property' => 'casa', 'zones' => ['entrada'], 'cameras' => 2, 'level' => 'basico'];
+        $cases = [
+            [['level' => 'oro', 'zones' => []] + $base, 'unknown_level'],
+            [['zones' => ['techo'], 'cameras' => 99] + $base, 'unknown_zone'],
+            [['zones' => [], 'cameras' => 99] + $base, 'zones_empty'],
+        ];
+        foreach ($cases as [$input, $code]) {
+            try {
+                CameraEstimator::estimate($input, self::rules());
+                $this->fail("expected $code");
+            } catch (InvalidArgumentException $e) {
+                $this->assertSame($code, $e->getMessage());
+            }
+        }
     }
 }
