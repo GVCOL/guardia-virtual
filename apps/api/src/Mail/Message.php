@@ -14,8 +14,10 @@ final class Message
     public readonly ?string $replyTo;
     public readonly string $replyToName;
     public readonly string $subject;
+    /** @var list<Attachment> */
+    public readonly array $attachments;
 
-    /** @param list<string> $to */
+    /** @param list<string> $to @param list<Attachment> $attachments */
     public function __construct(
         array $to,
         string $subject,
@@ -23,6 +25,7 @@ final class Message
         public readonly string $text,
         ?string $replyTo = null,
         string $replyToName = '',
+        array $attachments = [],
     ) {
         if ($to === [] || !array_is_list($to)) {
             throw new InvalidArgumentException('mail_no_recipients');
@@ -31,6 +34,10 @@ final class Message
         $this->replyTo = $replyTo === null ? null : self::address($replyTo);
         $this->replyToName = self::headerText($replyToName);
         $this->subject = self::headerText($subject);
+        if (!array_is_list($attachments) || array_filter($attachments, static fn ($a): bool => !$a instanceof Attachment) !== []) {
+            throw new InvalidArgumentException('mail_invalid_attachment');
+        }
+        $this->attachments = $attachments;
     }
 
     /** Rejects (never repairs) anything that is not a plain single address. */

@@ -19,6 +19,9 @@
 <?php endforeach; ?>
 <tr><td style="font-weight:bold;">Total estimado</td><td align="right" style="font-weight:bold;"><?= $e($v['total']) ?></td></tr>
 </table>
+<?php if ($v['hasPdf']): ?>
+<p style="margin:0 0 8px;">Adjuntamos tu cotización en PDF.</p>
+<?php endif; ?>
 <p style="margin:0 0 8px;">La instalación está incluida. Este valor es un estimado en pesos colombianos (COP).</p>
 <p style="margin:0 0 12px;">Los precios finales se confirman tras la visita.</p>
 <p style="margin:0 0 12px;">Si quieres avanzar o tienes preguntas, responde a este correo y te contactamos.</p>

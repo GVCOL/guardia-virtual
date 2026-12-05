@@ -113,6 +113,21 @@ final class SmtpMailerTest extends TestCase
         $this->assertSame(2, $made);
     }
 
+    public function testAttachmentIsAddedAsStringAndDoesNotLeakToNextSend(): void
+    {
+        $captured = null;
+        $mailer = new SmtpMailer($this->cfg(), function () use (&$captured): PHPMailer {
+            return $captured = new OfflinePhpMailer(true);
+        });
+        $att = new \Guardia\Api\Mail\Attachment('cotizacion-guardia-virtual-ABCDEFGH2345.pdf', 'application/pdf', "%PDF-1.4\nbody");
+        $this->assertTrue($mailer->send(new Message(['a@example.com'], 's', '<p>h</p>', 't', null, '', [$att])));
+        $mime = $captured->getSentMIMEMessage();
+        $this->assertStringContainsString('Content-Type: application/pdf; name=cotizacion-guardia-virtual-ABCDEFGH2345.pdf', $mime);
+        $this->assertStringContainsString(base64_encode("%PDF-1.4\nbody"), $mime);
+        $this->assertTrue($mailer->send(new Message(['b@example.com'], 's', '<p>h</p>', 't')));
+        $this->assertStringNotContainsString('application/pdf', $captured->getSentMIMEMessage());
+    }
+
     public function testStarttlsMapping(): void
     {
         $captured = null;

@@ -18,6 +18,10 @@ Nivel: <?= $t($v['level']) ?>
 Total estimado: <?= $t($v['total']) ?>
 
 
+<?php if ($v['hasPdf']): ?>
+Adjuntamos tu cotización en PDF.
+
+<?php endif; ?>
 La instalación está incluida. Este valor es un estimado en pesos colombianos (COP).
 Los precios finales se confirman tras la visita.
 

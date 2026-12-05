@@ -26,6 +26,7 @@ use Guardia\Api\Log\Logger;
 use Guardia\Api\Mail\MailQuoteNotifier;
 use Guardia\Api\Mail\MailerFactory;
 use Guardia\Api\Mail\QuoteMailBuilder;
+use Guardia\Api\Pdf\QuotePdf;
 use Guardia\Api\Pricing\CameraEstimator;
 use Guardia\Api\Pricing\Rules;
 
@@ -140,7 +141,7 @@ $controller = new QuoteController(
     policyVersions: $config->policyVersions,
     ipHashSecret: $config->ipHashSecret,
     logger: $logger,
-    notifier: new MailQuoteNotifier($mailer, $mailBuilder, $logger),
+    notifier: new MailQuoteNotifier($mailer, $mailBuilder, $logger, null, new QuotePdf($rules, GUARDIA_APP_ROOT . '/templates')),
 );
 
 // REMOTE_ADDR only: forwarded-for headers are client-controlled and are never trusted.

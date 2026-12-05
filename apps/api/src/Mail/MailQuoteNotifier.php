@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guardia\Api\Mail;
 
 use Guardia\Api\Log\Logger;
+use Guardia\Api\Pdf\QuotePdf;
 use Throwable;
 
 final class MailQuoteNotifier implements QuoteNotifier
@@ -21,6 +22,7 @@ final class MailQuoteNotifier implements QuoteNotifier
         private readonly QuoteMailBuilder $builder,
         private readonly Logger $logger,
         ?\Closure $clock = null,
+        private readonly ?QuotePdf $pdf = null,
     ) {
         $this->clock = $clock ?? static fn (): float => hrtime(true) / 1e9;
     }
@@ -28,6 +30,8 @@ final class MailQuoteNotifier implements QuoteNotifier
     public function notify(array $quote, array $estimate): bool
     {
         $id = (string) $quote['publicId'];
+        // Rendered once, before the SMTP deadline clock starts and before any connection opens.
+        $pdf = $this->renderPdf($quote, $estimate, $id);
         $start = ($this->clock)();
         try {
             // Owners first: that mail is the business-critical one.
@@ -37,7 +41,7 @@ final class MailQuoteNotifier implements QuoteNotifier
                 $this->logger->event('mail_client_failed', $id);
                 return false;
             }
-            $client = $this->attempt(fn () => $this->builder->forClient($quote, $estimate), 'mail_client_failed', $id);
+            $client = $this->attempt(fn () => $this->builder->forClient($quote, $estimate, $pdf), 'mail_client_failed', $id);
         } finally {
             try {
                 $this->mailer->close();
@@ -45,6 +49,31 @@ final class MailQuoteNotifier implements QuoteNotifier
             }
         }
         return $client && $owners;
+    }
+
+    /** Never throws: on any failure the client mail goes without attachment. */
+    private function renderPdf(array $quote, array $estimate, string $id): ?string
+    {
+        if ($this->pdf === null) {
+            return null;
+        }
+        try {
+            return $this->pdf->render([
+                'public_id' => $id,
+                'created_at' => $quote['createdAt'] ?? null,
+                'name' => $quote['name'] ?? null,
+                'municipio' => $quote['municipio'] ?? null,
+                'property' => $quote['property'] ?? null,
+                'zones' => $quote['zones'] ?? [],
+                'cameras' => $quote['cameras'] ?? null,
+                'level' => $quote['level'] ?? null,
+                'estimate_cop' => $estimate['totalCop'] ?? null,
+                'rules_version' => $estimate['rulesVersion'] ?? null,
+            ], $estimate);
+        } catch (Throwable) {
+            $this->logger->event('pdf_render_failed', $id); // class/message may hold personal data: code only
+            return null;
+        }
     }
 
     private function mustStop(float $start): bool

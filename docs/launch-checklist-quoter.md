@@ -64,6 +64,7 @@ Responsables: **dueños** (negocio, precios, correo) y **desarrollador** (técni
 
 - [ ] Cotización real enviada desde el sitio. Desarrollador. Verificar: respuesta exitosa en pantalla; llegan el correo del cliente y el de los dueños; la fila existe en `quotes` y su consentimiento en `consents`; `purge_after` = fecha de la cotización + 12 meses.
 - [ ] Esa cotización de prueba BORRADA, sin rastro. Desarrollador. Verificar: `SELECT` por correo/id en `quotes` y `consents` sin resultados; el correo de prueba no queda en `rate_limits` ni en el log.
+- [ ] El PDF adjunto llega y abre bien: abrir el PDF recibido en el correo real de prueba (nombre `cotizacion-guardia-virtual-<id>.pdf`, logo, desglose y datos de contacto correctos) y confirmar que el correo de los dueños NO lo trae. Desarrollador. Verificar: captura o nota de la apertura.
 - [ ] Prueba de límite: 6 envíos seguidos desde la misma IP devuelven 429 al sexto. Desarrollador. Verificar: `curl` o el sitio; luego limpiar las filas de prueba.
 - [ ] Prueba de Turnstile real: un envío sin token válido es rechazado. Desarrollador. Verificar: respuesta de rechazo del API y registro sin datos personales.
 

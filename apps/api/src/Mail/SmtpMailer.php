@@ -103,6 +103,10 @@ final class SmtpMailer implements Mailer, ReportsConnectionFailure
         if ($m->replyTo !== null) {
             $mail->addReplyTo($m->replyTo, $m->replyToName);
         }
+        $mail->clearAttachments();
+        foreach ($m->attachments as $a) {
+            $mail->addStringAttachment($a->bytes, $a->name, PHPMailer::ENCODING_BASE64, $a->mime);
+        }
         $mail->Subject = $m->subject;
         $mail->isHTML(true);
         $mail->Body = $m->html;

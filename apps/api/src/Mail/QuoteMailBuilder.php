@@ -26,13 +26,14 @@ final class QuoteMailBuilder
     ) {
     }
 
-    /** @param array<string, mixed> $q @param array<string, mixed> $estimate */
-    public function forClient(array $q, array $estimate): Message
+    /** @param array<string, mixed> $q @param array<string, mixed> $estimate @param string|null $pdf bytes to attach, client only */
+    public function forClient(array $q, array $estimate, ?string $pdf = null): Message
     {
         $v = $this->vars($q, $estimate) + [
             'site' => $this->siteOrigin,
             'company' => Message::headerText($this->companyName),
             'privacyEmail' => $this->privacyEmail,
+            'hasPdf' => $pdf !== null,
         ];
         return new Message(
             [(string) $q['email']],
@@ -41,6 +42,7 @@ final class QuoteMailBuilder
             $this->render('quote-client.txt.php', $v),
             $this->clientReplyTo,
             Message::headerText($this->companyName),
+            $pdf === null ? [] : [new Attachment('cotizacion-guardia-virtual-' . (string) $q['publicId'] . '.pdf', 'application/pdf', $pdf)],
         );
     }
 
