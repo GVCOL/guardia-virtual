@@ -84,11 +84,71 @@ Las acciones de `.github/workflows/` se fijan por SHA de commit completo con el 
 El hosting no tiene SSH utilizable (ver `docs/hosting-capabilities.md`). Opciones:
 
 1. Cron de una sola vez (preferida):
-   1. Subir `apps/api/` y crear `~/guardia-config/config.php` (fuera de `public_html`) a partir de `apps/api/config.example.php`.
-   2. En cPanel > Cron jobs, crear una tarea que corra en el próximo minuto: `/usr/local/bin/ea-php83 /home/CUENTA/RUTA/apps/api/bin/migrate.php > /home/CUENTA/migrate.log 2>&1`.
+   1. Desplegar el API (ver arriba) y crear `~/guardia-config/config.php` (fuera de `public_html`) a partir de `apps/api/config.example.php`.
+   2. En cPanel > Cron jobs, crear una tarea que corra en el próximo minuto: `/usr/local/bin/ea-php83 /home/CUENTA/guardia-app/bin/migrate.php > /home/CUENTA/migrate.log 2>&1`.
    3. Revisar `migrate.log` (debe decir `Migrations applied: N`) y ELIMINAR la tarea de cron.
    - El script se niega a correr fuera de CLI, así que no es accesible por web.
 2. phpMyAdmin (alternativa), solo en una base vacía:
    1. Generar el SQL completo: `apps/api/bin/dev php bin/dump-sql.php > migrations-all.sql`. Incluye las migraciones en orden y al final crea `schema_migrations` y registra cada archivo con su sha256.
    2. Importar `migrations-all.sql` en phpMyAdmin.
    3. Como queda registrado, una ejecución posterior de `bin/migrate.php` aplica 0 migraciones y no falla con "table already exists". Las migraciones futuras se aplican con el cron.
+
+# Despliegue del API
+
+El flujo `.github/workflows/deploy-api.yml` publica el API PHP (`apps/api`) por FTPS. Corre en cada push a `main` que toque `apps/api/**`, `packages/pricing/**`, `ops/deploy/**` o el propio flujo, y a mano (`workflow_dispatch`, con `ref` opcional). Jobs: `test` (PHPUnit con `--fail-on-skipped` contra MariaDB, pruebas de `backup.sh` y de `assemble-api.sh`), `build` (`composer install --no-dev --optimize-autoloader`, ensamblado y guardias, un solo artefacto `api-deploy`) y `deploy` (entorno `production`). Un grupo de concurrencia (`deploy-api`) evita despliegues simultáneos y nunca cancela uno en curso.
+
+## Disposición en el servidor
+
+Las rutas FTP son relativas a la carpeta de inicio de la cuenta FTP, que debe poder llegar a las dos carpetas (la raíz web y la carpeta privada de la aplicación). Si la cuenta FTP está restringida a `public_html/`, no podrá subir la aplicación fuera de ella: pedir una cuenta cuya raíz sea la carpeta de inicio de cPanel.
+
+```
+/home/CUENTA/                       <- inicio de la cuenta FTP
+  public_html/                      <- DEPLOY_WEB_DIR (sitio web)
+    api/                            <- DEPLOY_API_PUBLIC_DIR
+      .htaccess
+      quote.php
+      app-root.php                  <- generado: return __DIR__ . '/../../guardia-app';
+  guardia-app/                      <- DEPLOY_API_APP_DIR (FUERA de la raíz web)
+    src/  vendor/  templates/  migrations/  bin/  rules/  data/
+  guardia-config/config.php         <- se crea a mano, nunca se despliega
+  guardia-status/  guardia-backups/ <- los crean los scripts de cron
+```
+
+`quote.php` usa `GUARDIA_APP_ROOT`: sin `app-root.php` (desarrollo y pruebas) vale `__DIR__ . '/..'`; en producción `ops/deploy/assemble-api.sh` genera `app-root.php` con la ruta relativa de `DEPLOY_API_APP_RELATIVE_PATH`. Nunca se edita el código a mano.
+
+## Variables
+
+Todas son variables (no secretos). Los secretos son los mismos `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PASSWORD` del entorno `production`.
+
+- `DEPLOY_API_PUBLIC_DIR`: por ejemplo `public_html/api/`. Termina en `/`, dentro de `DEPLOY_WEB_DIR` y distinta de ella.
+- `DEPLOY_API_APP_DIR`: por ejemplo `guardia-app/`. Termina en `/`; no puede ser, estar dentro de, ni contener a `DEPLOY_WEB_DIR`.
+- `DEPLOY_API_APP_RELATIVE_PATH`: por ejemplo `../../guardia-app`. Ruta de la aplicación relativa a `DEPLOY_API_PUBLIC_DIR`, sin `/` final, solo `../` al inicio y luego nombres (letras, dígitos, `_`, `.`, `-`; sin espacios ni metacaracteres). Debe ser VARIABLE DE REPOSITORIO (la lee el job `build`, que no ve el entorno); el job `deploy` verifica que el artefacto se construyó con el mismo valor.
+- `DEPLOY_WEB_DIR` y `SITE_URL`: las mismas del sitio.
+
+`ops/deploy/check-api-deploy-env.sh` rechaza: variables vacías, rutas sin `/` final, absolutas, con `..`, espacios o `//`, carpetas iguales, la app dentro de (o igual a, o contenedora de) la raíz web, la carpeta pública fuera de la raíz web y una ruta relativa que no resuelva exactamente a `DEPLOY_API_APP_DIR`.
+
+## `config.php`
+
+Nunca está en el repositorio ni se despliega: el ensamblado falla si encuentra `config.php` o `config.example.php`, y el paso FTP los excluye. Crearlo una sola vez en cPanel > File Manager: crear `guardia-config/` en el inicio (permisos 700), subir o pegar el contenido de `apps/api/config.example.php` completado como `config.php` (permisos 600). Sin `GUARDIA_CONFIG`, el API lo busca en `~/guardia-config/config.php`.
+
+## Archivo de estado y por qué los dos despliegues no se borran entre sí
+
+FTP-Deploy-Action guarda `.ftp-deploy-sync-state.json` dentro de cada `server-dir` y solo borra archivos que ELLA subió antes (los listados en ese archivo) y que ya no existen en local; con `dangerous-clean-slate: false` no borra nada más. El sitio (`public_html/`) y el API (`public_html/api/` y `guardia-app/`) usan carpetas y archivos de estado distintos y conjuntos de archivos disjuntos: el sitio nunca sube nada bajo `api/`, así que nunca lo borra. Además `config.php`, `config.example.php` y el archivo de estado están en `exclude`. Comprobado en el README de la acción fijada (v4.3.5) para `state-name`, `exclude` y `dangerous-clean-slate`; la lógica de borrado se deduce de la descripción del archivo de estado, no se probó contra el servidor. Si la primera ejecución no tiene estado, sube todo y sobrescribe archivos con el mismo nombre (nunca toca `config.php`, que no está en el árbol local).
+
+## Primer despliegue: orden
+
+1. Crear las variables y el `config.php` (secciones anteriores) y avanzar en `docs/launch-checklist-quoter.md`.
+2. Ejecutar Actions > Deploy API. `bin/migrate.php` viaja en el árbol de la aplicación, así que el API debe subirse antes de poder migrar; mientras el sitio no tenga el cotizador encendido, nadie llama a `/api/quote`.
+3. Migrar con el cron de una sola vez (ver "Migraciones de base de datos (sin SSH)") y comprobar las tablas.
+4. Verificar: `curl -i https://dominio/api/quote` devuelve 405 y `https://dominio/api/app-root.php` y `https://dominio/api/config.php` no son accesibles (403/404). `guardia-app/` no debe existir dentro de la raíz web.
+5. Con la entrada de la política ya agregada a `policy_versions` en `config.php`, desplegar el sitio con `NEXT_PUBLIC_QUOTER_ENABLED=true` (ver "Regla de versiones de política").
+
+## Migraciones nuevas
+
+El despliegue NO aplica migraciones (no hay SSH). Si un commit agrega un archivo en `apps/api/migrations/`: desplegar el API y aplicar el archivo con el cron de una sola vez ANTES de la primera cotización posterior, y luego eliminar la tarea. Mientras tanto, una cotización puede fallar con 500 si el código ya espera la tabla o columna nueva.
+
+## Volver atrás
+
+Actions > Deploy API > Run workflow con `ref` de un commit anterior. Las migraciones solo van hacia adelante: volver atrás NUNCA revierte el esquema, así que una migración nueva debe ser compatible con el código anterior (solo agregar). Para apagar el cotizador sin tocar el API, ver `docs/launch-checklist-quoter.md`.
+
+Ver también `apps/api/README.md`, `ops/backup/README.md` y `docs/launch-checklist-quoter.md`.

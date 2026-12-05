@@ -23,8 +23,8 @@ Responsables: **dueños** (negocio y contenido) y **desarrollador** (técnico). 
 
 ## 3. Enlaces conocidos pendientes (no deben quedar rotos)
 
-- [ ] DECISIÓN PENDIENTE de los dueños: el pie enlaza `/politica-de-datos/`, que crea el plan 02. Con solo el sitio de presentación hoy sería un 404. Decidir: publicar sin esa página (y quitar el enlace) o esperar al plan 02. Verificar: `curl -I https://dominio/politica-de-datos/` devuelve 200, o el enlace no existe en el pie.
-- [ ] `/cotizar/` es provisional y lleva `noindex`; no está en el sitemap. Confirmar que el enlace a ella no apunta a un callejón sin salida para el visitante. Desarrollador + dueños.
+- [ ] Con el cotizador apagado (`NEXT_PUBLIC_QUOTER_ENABLED` sin definir), el sitio no genera `/politica-de-datos/`, el pie no la enlaza y el sitemap no lista `/cotizar/` ni la política; el flujo lo comprueba en el sitemap. Si se enciende el cotizador, seguir `docs/launch-checklist-quoter.md` (la política debe estar revisada por el abogado). Desarrollador. Verificar: `curl -I https://dominio/politica-de-datos/` devuelve 404 mientras esté apagado.
+- [ ] Con el cotizador apagado, `/cotizar/` es una página provisional con `noindex` y fuera del sitemap. Confirmar que los enlaces a ella (encabezado, inicio, contacto, productos) no dejan al visitante en un callejón sin salida. Desarrollador + dueños.
 
 ## 4. Verificación en producción (tras el despliegue)
 
