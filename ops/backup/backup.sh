@@ -10,9 +10,11 @@
 #   BACKUP_DIR              carpeta local de paso (se crea con permisos 0700)
 # La clave de la base va en MYSQL_PWD o en un archivo de opciones 0600 (MYSQL_DEFAULTS_FILE);
 # nunca como argumento. Opcionales: BACKUP_DB_PORT, MYSQLDUMP_BIN, AGE_BIN, RCLONE_BIN,
-# BACKUP_KEEP_DAILY (30), BACKUP_KEEP_MONTHLY (12), BACKUP_NOW (AAAAmmddTHHMMSSZ, solo pruebas).
+# BACKUP_KEEP_DAILY (30), BACKUP_KEEP_MONTHLY (12), BACKUP_NOW (AAAAmmddTHHMMSSZ, solo pruebas),
+# BACKUP_STATUS_FILE (latido; por defecto $BACKUP_DIR/backup.status, 0600).
 #
-# Uso: backup.sh [--dry-run]    (--dry-run no sube ni borra nada: solo imprime lo que haria)
+# Uso: backup.sh [--dry-run]    (--dry-run NO ejecuta mysqldump, no crea carpetas ni archivos, no sube ni borra:
+#                                solo imprime el plan; lista el remoto en modo lectura)
 set -euo pipefail
 umask 077
 
@@ -54,33 +56,17 @@ ts="${BACKUP_NOW:-$(date -u +%Y%m%dT%H%M%SZ)}"
 name="guardia-$ts.sql.age"
 name_re='^guardia-[0-9]{8}T[0-9]{6}Z\.sql\.age$'
 
-mkdir -p "$BACKUP_DIR"
-chmod 700 "$BACKUP_DIR"
-file="$BACKUP_DIR/$name"
-part="$file.part"
-cleanup() { rm -f "$part"; }
-trap cleanup EXIT
-
-dump_args=()
-[ -n "${MYSQL_DEFAULTS_FILE:-}" ] && dump_args+=("--defaults-extra-file=$MYSQL_DEFAULTS_FILE") # debe ir primero
-dump_args+=(--host="$BACKUP_DB_HOST" --user="$BACKUP_DB_USER" --single-transaction --no-tablespaces --routines=false)
-[ -n "${BACKUP_DB_PORT:-}" ] && dump_args+=(--port="$BACKUP_DB_PORT")
-dump_args+=("$BACKUP_DB_NAME") # sin --databases: el volcado no trae CREATE DATABASE ni USE, asi se restaura en cualquier base vacia
-
-echo "[1/5] volcado cifrado -> $name"
-# El volcado en claro solo existe en la tuberia; a disco solo llega el cifrado.
-"$mysqldump_bin" "${dump_args[@]}" | "$age_bin" -r "$BACKUP_AGE_RECIPIENT" -o "$part"
-
-[ -s "$part" ] || { echo "El respaldo quedo vacio; se aborta" >&2; exit 1; }
-if [ "$(head -c 21 "$part")" != "age-encryption.org/v1" ]; then
-  echo "La salida no tiene la cabecera de age; se aborta" >&2
-  exit 1
-fi
-mv "$part" "$file"
-
 # Lista los nombres validos de un prefijo remoto, orden cronologico por NOMBRE.
+# Si rclone falla, se aborta (no se omite la rotacion en silencio). Solo "no hay coincidencias" es normal.
 list_names() {
-  "$rclone_bin" lsf "$remote/$1/" --files-only 2>/dev/null | grep -E "$name_re" | sort || true
+  local out rc=0
+  out="$("$rclone_bin" lsf "$remote/$1/" --files-only 2>/dev/null)" || rc=$?
+  if [ "$rc" -eq 3 ]; then return 0; fi # rclone: directorio inexistente = vacio
+  if [ "$rc" -ne 0 ]; then
+    echo "Error: fallo al listar $1/ en el remoto (rclone lsf, codigo $rc); rotacion abortada" >&2
+    exit 1
+  fi
+  printf '%s\n' "$out" | grep -E "$name_re" | sort || true
 }
 
 rotate() { # prefijo, conservar
@@ -107,8 +93,49 @@ upload() { # prefijo
     echo "  (dry-run) subiria $name a $1/"
   else
     "$rclone_bin" copyto --immutable "$file" "$remote/$1/$name"
+    local want got
+    want="$(wc -c < "$file" | tr -d ' ')"
+    got="$("$rclone_bin" lsf --format sp --separator ';' --files-only "$remote/$1/" | awk -F';' -v n="$name" '$2 == n { print $1 }')" || { echo "Error: no se pudo verificar el objeto subido (rclone lsf)" >&2; exit 1; }
+    if [ "$got" != "$want" ]; then
+      echo "Error: el objeto subido a $1/ no existe o su tamano no coincide" >&2
+      exit 1
+    fi
   fi
 }
+
+if [ "$dry" -eq 1 ]; then
+  echo "(dry-run) no se ejecuta mysqldump ni se escribe nada; plan:"
+  echo "  generaria $name y lo subiria a daily/"
+  if [ "${ts:6:2}" = "01" ]; then echo "  dia 1: tambien a monthly/"; fi
+  echo "  rotacion (diarios: $keep_daily, mensuales: $keep_monthly):"
+  rotate daily "$keep_daily"
+  rotate monthly "$keep_monthly"
+  exit 0
+fi
+
+mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
+file="$BACKUP_DIR/$name"
+part="$file.part"
+cleanup() { rm -f "$part"; }
+trap cleanup EXIT
+
+dump_args=()
+[ -n "${MYSQL_DEFAULTS_FILE:-}" ] && dump_args+=("--defaults-extra-file=$MYSQL_DEFAULTS_FILE") # debe ir primero
+dump_args+=(--host="$BACKUP_DB_HOST" --user="$BACKUP_DB_USER" --single-transaction --no-tablespaces --routines=false)
+[ -n "${BACKUP_DB_PORT:-}" ] && dump_args+=(--port="$BACKUP_DB_PORT")
+dump_args+=("$BACKUP_DB_NAME") # sin --databases: el volcado no trae CREATE DATABASE ni USE, asi se restaura en cualquier base vacia
+
+echo "[1/5] volcado cifrado -> $name"
+# El volcado en claro solo existe en la tuberia; a disco solo llega el cifrado.
+"$mysqldump_bin" "${dump_args[@]}" | "$age_bin" -r "$BACKUP_AGE_RECIPIENT" -o "$part"
+
+[ -s "$part" ] || { echo "El respaldo quedo vacio; se aborta" >&2; exit 1; }
+if [ "$(head -c 21 "$part")" != "age-encryption.org/v1" ]; then
+  echo "La salida no tiene la cabecera de age; se aborta" >&2
+  exit 1
+fi
+mv "$part" "$file"
 
 echo "[2/5] subida a daily/"
 upload daily
@@ -122,10 +149,9 @@ echo "[4/5] rotacion (diarios: $keep_daily, mensuales: $keep_monthly)"
 rotate daily "$keep_daily"
 rotate monthly "$keep_monthly"
 
-echo "[5/5] limpieza local"
-if [ "$dry" -eq 1 ]; then
-  echo "  (dry-run) el archivo local se conserva para inspeccion: $file"
-else
-  rm -f "$file"
-  echo "Respaldo completado: $name"
-fi
+echo "[5/5] limpieza local y latido"
+rm -f "$file"
+status_file="${BACKUP_STATUS_FILE:-$BACKUP_DIR/backup.status}"
+printf 'ok %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$name" > "$status_file.tmp"
+mv "$status_file.tmp" "$status_file"
+echo "Respaldo completado: $name"
