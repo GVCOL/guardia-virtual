@@ -33,3 +33,4 @@ Reglas del proyecto para cualquier agente o colaborador.
 - Gestor de paquetes: pnpm (monorepo con workspaces).
 - Lint y formato: Biome (`pnpm lint`, `pnpm format`).
 - Node 24 (ver `.nvmrc`).
+- Cadena de suministro: `pnpm-workspace.yaml` exige `minimumReleaseAge: 1440` (1 día); saltarla requiere un `minimumReleaseAgeExclude` explícito y revisado.
