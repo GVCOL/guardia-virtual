@@ -34,7 +34,7 @@ Estado: CASI COMPLETO. Fecha: 2026-12-04. Fuentes: capturas de cPanel (inicio, P
 
 | Qué | Cómo | Si falla |
 |---|---|---|
-| Extensiones PHP `pdo_mysql`, `mbstring`, `curl`, `gd`, `zip`, `xml`, `sodium` | En PHP Selector, elegir 8.3 y revisar la lista | Pedirlas al proveedor |
+| Extensiones PHP `pdo_mysql`, `mbstring`, `openssl`, `ctype`, `filter`, `curl`, `gd`, `zip`, `xml`, `sodium` (`mbstring` y `openssl` los exige el envío de correo con PHPMailer) | En PHP Selector, elegir 8.3 y revisar la lista | Pedirlas al proveedor |
 | Límites de PHP (`memory_limit`, `max_execution_time`) | En PHP Selector, "Opciones" | Reducir el tamaño del PDF |
 | SPF, DKIM y DMARC del dominio | En cPanel, "Entregabilidad de email" | Configurarlos en el DNS |
 | Si el puerto 22 responde desde otra red o está restringido a una lista de IP | Preguntar al proveedor | Seguir con FTPS |
