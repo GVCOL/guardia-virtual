@@ -16,9 +16,11 @@ export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
   const reduced = useReducedMotion();
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
   const [armed, setArmed] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
+    setReady(true);
     if (!el || reduced) return;
     if (el.getBoundingClientRect().top < window.innerHeight) return;
     setArmed(true);
@@ -29,6 +31,7 @@ export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
     <div
       ref={ref}
       data-reveal=""
+      data-hydrated={ready ? '' : undefined}
       className={`transition duration-700 ease-out motion-reduce:transition-none ${
         hidden ? 'translate-y-5 opacity-0' : 'translate-y-0 opacity-100'
       } ${className}`}

@@ -6,11 +6,8 @@ function EyeRings() {
       className="relative mx-auto flex aspect-square w-full max-w-md items-center justify-center"
       aria-hidden="true"
     >
-      <svg
-        role="presentation"
-        viewBox="0 0 400 400"
-        className="absolute inset-0 h-full w-full"
-      >
+      {/* biome-ignore lint/a11y/noSvgWithoutTitle: decorative, parent is aria-hidden */}
+      <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full">
         <circle
           cx="200"
           cy="200"
@@ -69,7 +66,7 @@ export function Hero() {
           </h1>
           <p className="mt-5 max-w-xl text-body-lg text-on-surface-variant">
             Cámaras de seguridad e internet satelital con instalación incluida.
-            Usted habla directo con quienes lo instalan y le responden.
+            Usted habla directo con quienes lo instalan.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button href="/cotizar/">Cotizar ahora</Button>

@@ -6,7 +6,7 @@ const points = [
   {
     icon: <UsersIcon />,
     title: 'Sin terceros',
-    text: 'Trato directo con los dueños, de la cotización a la entrega.',
+    text: 'Trato directo con los dueños, de la cotización a la instalación.',
   },
   {
     icon: <WrenchIcon />,
@@ -16,12 +16,12 @@ const points = [
   {
     icon: <TagIcon />,
     title: 'Precios más bajos',
-    text: 'Nuestro compromiso: sin intermediarios, el mejor precio posible.',
+    text: 'Sin intermediarios, precios más bajos.',
   },
   {
     icon: <PinIcon />,
     title: 'Cobertura en Antioquia',
-    text: 'Atendemos en todo el departamento.',
+    text: 'Atendemos en Antioquia.',
   },
 ];
 

@@ -32,6 +32,10 @@ test.describe('reduced motion', () => {
 
   test('Reveal content is visible at once', async ({ page }) => {
     await page.goto('/');
+    // Wait for hydration so a (wrong) post-hydration hide could have happened.
+    await page.locator('[data-reveal][data-hydrated]').last().waitFor({
+      state: 'attached',
+    });
     const reveals = page.locator('[data-reveal]');
     expect(await reveals.count()).toBeGreaterThan(0);
     for (const el of await reveals.all()) {
@@ -39,6 +43,24 @@ test.describe('reduced motion', () => {
       await expect(el).toBeVisible();
     }
   });
+});
+
+test('below-the-fold Reveal hides after hydration, shows on scroll and stays', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const target = page.locator('#productos-destacados [data-reveal]');
+  await target.waitFor({ state: 'attached' });
+  await page.locator('[data-reveal][data-hydrated]').last().waitFor({
+    state: 'attached',
+  });
+  await expect(target).toHaveCSS('opacity', '0');
+  await target.scrollIntoViewIfNeeded();
+  await expect(target).toHaveCSS('opacity', '1');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(900);
+  await expect(target).toHaveCSS('opacity', '1');
 });
 
 test('Reveal content is in the server HTML and not hidden before JS', async ({

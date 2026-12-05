@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Button } from '../ui/Button';
 import { Reveal } from '../ui/Reveal';
 export function CtaBand() {
   return (
@@ -13,12 +13,9 @@ export function CtaBand() {
               Pocos pasos, instalación incluida y trato directo con los dueños.
             </p>
           </div>
-          <Link
-            href="/cotizar/"
-            className="inline-flex shrink-0 items-center justify-center rounded-full bg-surface-container-lowest px-8 py-3 text-label-md text-primary hover:bg-primary-fixed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary"
-          >
+          <Button href="/cotizar/" variant="light" className="shrink-0 px-8">
             Cotizar
-          </Link>
+          </Button>
         </Reveal>
       </div>
     </section>
