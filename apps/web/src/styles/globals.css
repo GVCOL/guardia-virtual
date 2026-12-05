@@ -11,3 +11,46 @@
     font-family: var(--font-sans);
   }
 }
+
+@keyframes hero-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+@keyframes hero-scan {
+  0%,
+  100% {
+    transform: translateY(-120px);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(120px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-ring {
+    transform-origin: 200px 200px;
+    animation: hero-pulse 4s ease-in-out infinite;
+  }
+  .hero-ring-2 {
+    animation-delay: 1.2s;
+  }
+  .hero-scan {
+    animation: hero-scan 6s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scan {
+    opacity: 0;
+  }
+}

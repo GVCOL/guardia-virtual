@@ -200,6 +200,9 @@ importers:
 
   apps/web:
     dependencies:
+      motion:
+        specifier: 15.0.0-alpha.0
+        version: 15.0.0-alpha.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: ^16.5.0
         version: 16.5.0(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1311,6 +1314,20 @@ packages:
       picomatch:
         optional: true
 
+  framer-motion@15.0.0-alpha.0:
+    resolution: {integrity: sha512-nnpbdiG5OSXB1EDFoF9q7YVMFt2aCNy1ZZFEAUchVHSlh+jNcYQzvMFntURpx14YB481k3Rhfrxla/oqbhdKbw==}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+      remix: ^3.1.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      remix:
+        optional: true
+
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
@@ -1480,6 +1497,26 @@ packages:
 
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
+
+  motion-dom@15.0.0-alpha.0:
+    resolution: {integrity: sha512-RoqmCGqrPxz/y8JPxI5Ab5TzuApePvpF2xdg21N4ugkEn5mCEL5w76O70epDl6CS9Szsthw/OgH7PPJc3dKjFA==}
+
+  motion-utils@15.0.0-alpha.0:
+    resolution: {integrity: sha512-JMIXLKUW8ZMP0x1wFE5dPdBGkpx+MoOHRvboC+0nwPFhvePkanAG0KoSuI2VHwROpSwVQ2zMkJCxNn5vX+C8AA==}
+
+  motion@15.0.0-alpha.0:
+    resolution: {integrity: sha512-DYKDiSvsA7OQS6IdRuoN0hHgCYsICkIchZ9MOl6/za2X+1FjbV8clSi1YWcrEv64pdzTaWZ43VoWmLtbp1K7tA==}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+      remix: ^3.1.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      remix:
+        optional: true
 
   ms@2.0.0:
     resolution: {integrity: sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==}
@@ -2648,6 +2685,14 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  framer-motion@15.0.0-alpha.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      motion-dom: 15.0.0-alpha.0
+      motion-utils: 15.0.0-alpha.0
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
   fsevents@2.3.3:
     optional: true
 
@@ -2762,6 +2807,19 @@ snapshots:
       brace-expansion: 1.1.22
 
   minimist@1.2.8: {}
+
+  motion-dom@15.0.0-alpha.0:
+    dependencies:
+      motion-utils: 15.0.0-alpha.0
+
+  motion-utils@15.0.0-alpha.0: {}
+
+  motion@15.0.0-alpha.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      framer-motion: 15.0.0-alpha.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   ms@2.0.0: {}
 
