@@ -41,9 +41,10 @@ export function serializeJsonLd(data: object): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
-// /cotizar/ is intentionally absent: it is provisional and noindex. Plan 02
-// re-adds it when the real quoter ships.
+// /cotizar/ is listed only when the quoter is enabled (QUOTER_ENABLED): the
+// provisional page is noindex and must stay out of the sitemap.
 const STATIC_BEFORE_PRODUCTS = ['/', '/productos/'];
+const QUOTER_ROUTE = '/cotizar/';
 const STATIC_AFTER_PRODUCTS = [
   '/servicios/',
   '/proyectos/',
@@ -60,15 +61,18 @@ const STATIC_AFTER_PRODUCTS = [
 export function buildSitemapEntries({
   baseUrl,
   products,
+  quoterEnabled = false,
 }: {
   baseUrl: string;
   products: { slug: string }[];
+  quoterEnabled?: boolean;
 }): MetadataRoute.Sitemap {
   const base = origin(baseUrl);
   if (!base) return [];
   return [
     ...STATIC_BEFORE_PRODUCTS,
     ...products.map((p) => `/productos/${p.slug}/`),
+    ...(quoterEnabled ? [QUOTER_ROUTE] : []),
     ...STATIC_AFTER_PRODUCTS,
   ].map((p) => ({ url: `${base}${p}` }));
 }

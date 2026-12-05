@@ -71,7 +71,7 @@ describe('buildSitemapEntries', () => {
     }
   });
 
-  it('never includes the placeholder, the provisional quote page or lastModified', () => {
+  it('by default never includes the placeholder, the quote page or lastModified', () => {
     const entries = buildSitemapEntries({
       baseUrl: 'https://example.test',
       products: [],
@@ -80,6 +80,22 @@ describe('buildSitemapEntries', () => {
     expect(urls.join()).not.toContain('sin-productos');
     expect(urls.join()).not.toContain('cotizar');
     for (const e of entries) expect(e).not.toHaveProperty('lastModified');
+  });
+
+  it('adds /cotizar/ only when the quoter is enabled', () => {
+    const off = buildSitemapEntries({
+      baseUrl: 'https://example.test',
+      products,
+      quoterEnabled: false,
+    }).map((e) => e.url);
+    expect(off).not.toContain('https://example.test/cotizar/');
+    const on = buildSitemapEntries({
+      baseUrl: 'https://example.test',
+      products,
+      quoterEnabled: true,
+    }).map((e) => e.url);
+    expect(on).toContain('https://example.test/cotizar/');
+    expect(on).toHaveLength(off.length + 1);
   });
 });
 

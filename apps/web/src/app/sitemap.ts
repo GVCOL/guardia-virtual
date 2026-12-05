@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getProducts } from '../content/load';
+import { QUOTER_ENABLED } from '../lib/quoter-flag';
 import { buildSitemapEntries } from '../lib/seo';
 import { siteConfig } from '../lib/site';
 
@@ -14,5 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return buildSitemapEntries({
     baseUrl: siteConfig.url,
     products: getProducts(),
+    quoterEnabled: QUOTER_ENABLED,
   });
 }
