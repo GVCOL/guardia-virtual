@@ -1,0 +1,110 @@
+[
+  {
+    "input": {
+      "property": "casa",
+      "zones": ["entrada"],
+      "cameras": 1,
+      "level": "basico"
+    },
+    "expectedTotalCop": 590000
+  },
+  {
+    "input": {
+      "property": "casa",
+      "zones": ["entrada", "patio"],
+      "cameras": 4,
+      "level": "estandar"
+    },
+    "expectedTotalCop": 1800000
+  },
+  {
+    "input": {
+      "property": "casa",
+      "zones": ["entrada", "patio", "parqueadero"],
+      "cameras": 16,
+      "level": "premium"
+    },
+    "expectedTotalCop": 8910000
+  },
+  {
+    "input": {
+      "property": "local",
+      "zones": ["caja"],
+      "cameras": 1,
+      "level": "basico"
+    },
+    "expectedTotalCop": 626000
+  },
+  {
+    "input": {
+      "property": "bodega",
+      "zones": ["bodega", "pasillo"],
+      "cameras": 8,
+      "level": "estandar"
+    },
+    "expectedTotalCop": 3780000
+  },
+  {
+    "input": {
+      "property": "edificio",
+      "zones": ["entrada", "pasillo", "parqueadero"],
+      "cameras": 16,
+      "level": "premium"
+    },
+    "expectedTotalCop": 12174000
+  },
+  {
+    "input": {
+      "property": "local",
+      "zones": ["caja", "entrada"],
+      "cameras": 3,
+      "level": "estandar"
+    },
+    "expectedTotalCop": 1619000
+  },
+  {
+    "input": {
+      "property": "bodega",
+      "zones": ["bodega"],
+      "cameras": 5,
+      "level": "premium"
+    },
+    "expectedTotalCop": 3938000
+  },
+  {
+    "input": {
+      "property": "edificio",
+      "zones": ["pasillo"],
+      "cameras": 16,
+      "level": "basico"
+    },
+    "expectedTotalCop": 5726000
+  },
+  {
+    "input": {
+      "property": "bodega",
+      "zones": ["bodega"],
+      "cameras": 1,
+      "level": "basico"
+    },
+    "expectedTotalCop": 650000
+  },
+  {
+    "input": {
+      "property": "local",
+      "zones": ["caja", "entrada"],
+      "cameras": 2,
+      "level": "premium"
+    },
+    "expectedTotalCop": 1923000
+  },
+  {
+    "input": {
+      "property": "edificio",
+      "zones": ["entrada"],
+      "cameras": 1,
+      "level": "estandar"
+    },
+    "expectedTotalCop": 942000
+  }
+]
