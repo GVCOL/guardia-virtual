@@ -92,8 +92,11 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
         with:
           php-version: "8.3"
-          extensions: pdo_mysql, curl, mbstring, openssl
+          extensions: pdo_mysql, curl, mbstring, openssl, sodium
           tools: composer:v2
 
       - run: composer install --no-interaction --prefer-dist
       - run: vendor/bin/phpunit --fail-on-skipped
+      - name: backup.sh (stubbed binaries)
+        working-directory: .
+        run: ops/backup/test/backup.test.sh
