@@ -30,7 +30,9 @@ final class QuotePdf
         private readonly CompanyContact $contact = new CompanyContact(),
         /** Solo pruebas: false incrusta la fuente completa (PDF pesado) para poder extraer el texto. */
         private readonly bool $subsetFonts = true,
+        private ?string $logoPath = null,
     ) {
+        $this->logoPath ??= $templateDir . '/assets/logo.jpg';
     }
 
     /**
@@ -39,20 +41,47 @@ final class QuotePdf
      */
     public function render(array $quote, array $estimate = []): string
     {
+        $level = ob_get_level();
+        ob_start();
+        try {
+            return $this->build($quote);
+        } catch (PdfRenderException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            // El mensaje original puede contener datos personales: solo se conserva la clase.
+            throw new PdfRenderException('pdf_render_failed', 0, new \RuntimeException(get_class($e)));
+        } finally {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
+    }
+
+    /** @param array<string, mixed> $quote */
+    private function build(array $quote): string
+    {
+        foreach (['name', 'municipio', 'property', 'level', 'cameras', 'estimate_cop', 'created_at'] as $k) {
+            if (!array_key_exists($k, $quote) || $quote[$k] === null || $quote[$k] === '') {
+                throw new PdfRenderException('pdf_missing_field');
+            }
+        }
+        if (!is_file($this->logoPath)) {
+            throw new PdfRenderException('pdf_logo_missing');
+        }
         $total = (int) $quote['estimate_cop'];
         $zones = $quote['zones'] ?? [];
         $zones = is_array($zones) ? $zones : array_filter(explode(',', (string) $zones), 'strlen');
 
         $rows = null;
         if (($quote['rules_version'] ?? null) === $this->rules['meta']['version']) {
-            $rows = $this->breakdown($quote, $zones, $estimate, $total);
+            $rows = $this->breakdown($quote, $zones, $total);
         }
 
         $created = $quote['created_at'] instanceof \DateTimeInterface
             ? \DateTimeImmutable::createFromInterface($quote['created_at'])
             : new \DateTimeImmutable((string) $quote['created_at'], new \DateTimeZone('UTC'));
         $v = [
-            'logo' => $this->templateDir . '/assets/logo.jpg',
+            'logo' => $this->logoPath,
             'name' => (string) $quote['name'],
             'municipio' => (string) $quote['municipio'],
             'property' => self::label(self::PROPERTY, $quote['property']),
@@ -68,31 +97,49 @@ final class QuotePdf
             'contact' => $this->contact,
         ];
 
-        $options = new Options();
-        $options->set('isRemoteEnabled', false);
-        $options->set('chroot', realpath($this->templateDir) ?: $this->templateDir);
-        $options->set('defaultFont', 'DejaVu Sans');
-        $options->set('isFontSubsettingEnabled', $this->subsetFonts);
-        $dompdf = new Dompdf($options);
+        $dompdf = new Dompdf($this->dompdfOptions());
         $dompdf->setPaper('letter', 'portrait');
         $dompdf->loadHtml($this->html($v), 'UTF-8');
         $dompdf->render();
-        return (string) $dompdf->output();
+        $out = $dompdf->output();
+        if (!is_string($out) || !str_starts_with($out, '%PDF-')) {
+            throw new PdfRenderException('pdf_invalid_output');
+        }
+        return $out;
+    }
+
+    public function dompdfOptions(): Options
+    {
+        $options = new Options();
+        $options->set('isRemoteEnabled', false);
+        $options->set('isPhpEnabled', false);
+        $options->setAllowedProtocols(['file://' => ['rules' => []]]);
+        $options->set('chroot', realpath($this->templateDir) ?: $this->templateDir);
+        $options->set('defaultFont', 'DejaVu Sans');
+        $options->set('isFontSubsettingEnabled', $this->subsetFonts);
+        return $options;
     }
 
     /** HTML de la plantilla (expuesto para pruebas del escapado). @param array<string, mixed> $v */
     public function html(array $v): string
     {
         $e = static fn (mixed $s): string => htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        return (static function (string $__file, array $v, \Closure $e): string {
-            ob_start();
-            require $__file;
-            return (string) ob_get_clean();
-        })($this->templateDir . '/quote-pdf.html.php', $v, $e);
+        $level = ob_get_level();
+        ob_start();
+        try {
+            (static function (string $__file, array $v, \Closure $e): void {
+                require $__file;
+            })($this->templateDir . '/quote-pdf.html.php', $v, $e);
+            return (string) ob_get_contents();
+        } finally {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
     }
 
     /** @return list<array{label: string, amount: string}>|null */
-    private function breakdown(array $quote, array $zones, array $estimate, int $total): ?array
+    private function breakdown(array $quote, array $zones, int $total): ?array
     {
         try {
             $calc = CameraEstimator::estimate([

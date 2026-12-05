@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Guardia\Api\Tests\Pdf;
 
+use Guardia\Api\Pdf\CompanyContact;
+use Guardia\Api\Pdf\PdfRenderException;
 use Guardia\Api\Pdf\QuotePdf;
 use Guardia\Api\Pricing\CameraEstimator;
 use Guardia\Api\Pricing\Rules;
@@ -120,5 +122,77 @@ final class QuotePdfTest extends TestCase
         $pages = preg_match_all('#/Type\s*/Page\b(?!s)#', $out);
         $this->assertContains($pages, [1, 2]);
         $this->assertLessThan(500 * 1024, strlen($out));
+    }
+
+    /** @return array<string, array{array<string, mixed>}> */
+    public static function badQuotes(): array
+    {
+        return [
+            'invalid created_at' => [['created_at' => 'no-es-fecha']],
+            'missing name' => [['name' => null]],
+            'unknown level' => [['level' => 'oro']],
+            'unknown property' => [['property' => 'castillo']],
+            'unknown zone' => [['zones' => 'azotea']],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('badQuotes')]
+    public function testFailuresSurfaceAsSingleExceptionWithoutLeaks(array $over): void
+    {
+        $q = $this->quote(['estimate_cop' => 1000]);
+        foreach ($over as $k => $v) {
+            $v === null ? $q[$k] = null : $q[$k] = $v;
+        }
+        $level = ob_get_level();
+        try {
+            $this->pdf()->render($q);
+            $this->fail('expected exception');
+        } catch (PdfRenderException $e) {
+            $this->assertStringNotContainsString('Ana', $e->getMessage() . ($e->getPrevious()?->getMessage() ?? ''));
+        }
+        $this->assertSame($level, ob_get_level());
+    }
+
+    public function testMissingKeyThrowsWithoutWarning(): void
+    {
+        $q = $this->quote();
+        unset($q['cameras']);
+        $this->expectException(PdfRenderException::class);
+        $this->pdf()->render($q);
+    }
+
+    public function testMissingLogoThrows(): void
+    {
+        $p = new QuotePdf($this->rules, __DIR__ . '/../../templates', new CompanyContact(), true, '/nonexistent/logo.jpg');
+        $this->expectException(PdfRenderException::class);
+        $this->expectExceptionMessage('pdf_logo_missing');
+        $p->render($this->quote());
+    }
+
+    public function testNoOutputLeaksEvenOnFailure(): void
+    {
+        ob_start();
+        $err = ini_set('display_errors', '1');
+        try {
+            try {
+                $this->pdf()->render($this->quote(['level' => 'oro', 'estimate_cop' => 1000]));
+            } catch (PdfRenderException) {
+            }
+            $this->pdf()->render($this->quote());
+            $leak = (string) ob_get_contents();
+        } finally {
+            ini_set('display_errors', (string) $err);
+            ob_end_clean();
+        }
+        $this->assertSame('', $leak);
+    }
+
+    public function testRemoteAndPhpAccessDisabled(): void
+    {
+        $o = $this->pdf()->dompdfOptions();
+        $this->assertFalse($o->getIsRemoteEnabled());
+        $this->assertFalse($o->getIsPhpEnabled());
+        $this->assertSame(['file://'], array_keys($o->getAllowedProtocols()));
+        $this->assertSame(realpath(__DIR__ . '/../../templates'), $o->getChroot()[0] ?? null);
     }
 }
