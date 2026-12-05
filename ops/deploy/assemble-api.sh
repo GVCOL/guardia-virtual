@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2015 # "A && B || die" is intended
 # Assembles the two API trees for deployment (no network, no composer):
-#   <out>/public -> <web root>/api/        (quote.php, .htaccess, generated app-root.php)
+#   <out>/public -> <web root>/api/        (quote.php, .htaccess, admin/, generated app-root.php)
 #   <out>/app    -> private app directory  (src, vendor, templates, migrations, bin, rules, data)
 # Usage: assemble-api.sh <api-dir> <pricing-dir> <out-dir> <app-relative-path>
 #   <api-dir>   apps/api with `composer install --no-dev` already done
@@ -22,6 +22,7 @@ re='^(\.\./)*[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$'
 [[ "$rel" =~ $re ]] || die "invalid app-relative path (allowed: optional leading ../ segments, then letters, digits, _ . - separated by /)"
 
 [ -f "$api/public/quote.php" ] || die "missing $api/public/quote.php"
+[ -f "$api/public/admin/index.php" ] || die "missing $api/public/admin/index.php"
 [ -f "$api/vendor/autoload.php" ] || die "missing vendor/autoload.php (run composer install --no-dev first)"
 [ -f "$pricing/rules/cameras.json" ] || die "missing $pricing/rules/cameras.json"
 [ -f "$pricing/data/antioquia-municipios.json" ] || die "missing $pricing/data/antioquia-municipios.json"
@@ -29,7 +30,7 @@ if [ -e "$out" ] && [ -n "$(ls -A "$out")" ]; then die "output dir $out is not e
 
 # Source guards.
 [ -z "$(find "$api/public" "$api/src" "$api/templates" "$api/migrations" "$api/vendor" "$api/bin" -type l)" ] || die "symlinks in the source tree"
-[ ! -e "$api/public/app-root.php" ] || die "app-root.php must not exist in the repository (it is generated)"
+[ ! -e "$api/public/app-root.php" ] && [ ! -e "$api/public/admin/app-root.php" ] || die "app-root.php must not exist in the repository (it is generated)"
 [ -z "$(find "$api/public" "$api/src" "$api/templates" "$api/migrations" -name 'config.php')" ] || die "config.php found in the source tree"
 [ ! -e "$api/vendor/bin/phpunit" ] && [ ! -e "$api/vendor/phpunit" ] || die "dev packages in vendor (use composer install --no-dev)"
 
@@ -37,7 +38,7 @@ mkdir -p "$out/public" "$out/app"
 cp -R "$api/public/." "$out/public/"
 for d in src vendor templates migrations; do cp -R "$api/$d" "$out/app/$d"; done
 mkdir "$out/app/bin"
-for f in migrate.php purge.php backup-dump.php dump-sql.php; do cp "$api/bin/$f" "$out/app/bin/$f"; done
+for f in migrate.php purge.php backup-dump.php dump-sql.php create-admin.php; do cp "$api/bin/$f" "$out/app/bin/$f"; done
 for f in composer.json composer.lock; do [ ! -f "$api/$f" ] || cp "$api/$f" "$out/app/$f"; done
 mkdir "$out/app/rules" "$out/app/data"
 cp "$pricing/rules/cameras.json" "$out/app/rules/cameras.json"

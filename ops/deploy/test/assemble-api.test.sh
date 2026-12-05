@@ -17,14 +17,17 @@ check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
 
 # --- arbol falso de origen ---
 api="$work/api"; pricing="$work/pricing"
-mkdir -p "$api/public" "$api/src/Http" "$api/templates" "$api/migrations" "$api/bin" "$api/tests" \
+mkdir -p "$api/public/admin" "$api/src/Http" "$api/templates" "$api/migrations" "$api/bin" "$api/tests" \
   "$api/vendor/bin" "$api/vendor/phpmailer/phpmailer/src" "$api/rules" "$api/data" "$pricing/rules" "$pricing/data"
 echo '<?php // quote' > "$api/public/quote.php"
 echo 'Options -Indexes' > "$api/public/.htaccess"
+echo '<?php // admin' > "$api/public/admin/index.php"
+echo 'Options -Indexes' > "$api/public/admin/.htaccess"
+echo 'body{}' > "$api/public/admin/admin.css"
 echo '<?php // src' > "$api/src/Http/A.php"
 echo 'tpl' > "$api/templates/a.php"
 echo 'select 1;' > "$api/migrations/001_a.sql"
-for f in migrate.php purge.php backup-dump.php dump-sql.php dev-serve.php dev test-db; do echo x > "$api/bin/$f"; done
+for f in migrate.php purge.php backup-dump.php dump-sql.php create-admin.php dev-serve.php dev test-db; do echo x > "$api/bin/$f"; done
 echo '<?php // test' > "$api/tests/ATest.php"
 echo '<?php // config' > "$api/config.example.php"
 echo x > "$api/Containerfile"; echo x > "$api/phpunit.xml"; echo x > "$api/.phpunit.result.cache"
@@ -41,9 +44,9 @@ out="$work/out"
 check "assemble produced the public tree" '[ -f "$out/public/quote.php" ]'
 pub="$out/public"; app="$out/app"
 
-for f in quote.php .htaccess app-root.php; do check "public has $f" '[ -f "$pub/$f" ]'; done
+for f in quote.php .htaccess app-root.php admin/index.php admin/.htaccess admin/admin.css; do check "public has $f" '[ -f "$pub/$f" ]'; done
 for f in src/Http/A.php vendor/autoload.php vendor/phpmailer/phpmailer/src/PHPMailer.php templates/a.php \
-  migrations/001_a.sql bin/migrate.php bin/purge.php bin/backup-dump.php bin/dump-sql.php \
+  migrations/001_a.sql bin/migrate.php bin/purge.php bin/backup-dump.php bin/dump-sql.php bin/create-admin.php \
   rules/cameras.json data/antioquia-municipios.json composer.json composer.lock; do
   check "app has $f" '[ -f "$app/$f" ]'
 done
@@ -56,7 +59,8 @@ for f in tests phpunit.xml .phpunit.result.cache config.php config.example.php C
   check "public lacks $f" '[ ! -e "$pub/$f" ]'
 done
 check "no config.php anywhere" '[ -z "$(find "$out" -name config.php)" ]'
-check "no dotfiles except public/.htaccess" '[ -z "$(find "$out" -name ".*" ! -name . ! -path "$pub/.htaccess")" ]'
+check "no dotfiles except the two .htaccess" '[ -z "$(find "$out" -name ".*" ! -name . ! -path "$pub/.htaccess" ! -path "$pub/admin/.htaccess")" ]'
+check "admin has no app-root.php" '[ ! -e "$pub/admin/app-root.php" ]'
 check "no symlinks" '[ -z "$(find "$out" -type l)" ]'
 check "no group/world writable" '[ -z "$(find "$out" -perm /022)" ]'
 check "files 644 and dirs 755" '[ -z "$(find "$out" -type f ! -perm 644)" ] && [ -z "$(find "$out" -type d ! -perm 755)" ]'
@@ -83,6 +87,9 @@ rm "$api/src/link"
 echo x > "$api/public/app-root.php"
 fails_with "rejects a committed app-root.php" '"$assemble" "$api" "$pricing" "$work/o10" "../../a"'
 rm "$api/public/app-root.php"
+rm "$api/public/admin/index.php"
+fails_with "rejects a source without admin/index.php" '"$assemble" "$api" "$pricing" "$work/o11" "../../a"'
+echo '<?php // admin' > "$api/public/admin/index.php"
 
 
 # --- guardia de salida, sola, sobre una copia del arbol ensamblado ---
@@ -105,6 +112,11 @@ inject "a dotfile in vendor" 'touch "$work/t/app/vendor/.gitignore"'
 inject "a .git directory" 'mkdir "$work/t/app/.git"'
 inject "vendor/bin/phpunit" 'touch "$work/t/app/vendor/bin/phpunit"'
 inject "missing app-root.php" 'rm "$work/t/public/app-root.php"'
+inject "missing admin/.htaccess" 'rm "$work/t/public/admin/.htaccess"'
+inject "missing admin/index.php" 'rm "$work/t/public/admin/index.php"'
+inject "missing bin/create-admin.php" 'rm "$work/t/app/bin/create-admin.php"'
+inject "a dotfile in public/admin" 'touch "$work/t/public/admin/.user.ini"'
+inject "app-root.php in public/admin" 'touch "$work/t/public/admin/app-root.php"'
 check "tree guard allows .sql in migrations" 'rm -rf "$work/t"; cp -a "$out" "$work/t"; touch "$work/t/app/migrations/002_b.sql"; "$tree" "$work/t" > /dev/null'
 
 # --- guardia de variables ---
