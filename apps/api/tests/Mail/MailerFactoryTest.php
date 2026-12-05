@@ -35,6 +35,33 @@ final class MailerFactoryTest extends TestCase
         MailerFactory::fromConfig($this->config('https://guardiavirtual.example', []), new Logger(fn () => null));
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function lookalikeOrigins(): array
+    {
+        return [
+            'localhost subdomain of evil' => ['https://localhost.evil.com', 'config_missing_smtp'],
+            'ip subdomain of evil' => ['http://127.0.0.1.evil.com', 'config_missing_smtp'],
+            // Config rejects userinfo before the factory is reached.
+            'userinfo trick' => ['http://localhost@evil.com', 'config_invalid_site_origin'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('lookalikeOrigins')]
+    public function testLookalikeLocalhostOriginsFailClosed(string $origin, string $error): void
+    {
+        $this->expectException(ConfigException::class);
+        $this->expectExceptionMessage($error);
+        MailerFactory::fromConfig($this->config($origin, []), new Logger(fn () => null));
+    }
+
+    public function testUppercaseLocalhostOriginBehavior(): void
+    {
+        $m = MailerFactory::fromConfig($this->config('HTTP://LOCALHOST', []), new Logger(fn () => null));
+        $this->assertInstanceOf(NullMailer::class, $m);
+    }
+
     public function testLocalhostWithoutSmtpGetsNullMailerThatReportsFailure(): void
     {
         $logs = [];
