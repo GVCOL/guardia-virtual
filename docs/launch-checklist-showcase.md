@@ -13,11 +13,11 @@ Responsables: **dueños** (negocio y contenido) y **desarrollador** (técnico). 
 
 ## 2. Contenido que falta (bloquea el lanzamiento)
 
-- [ ] Textos reales de `/nosotros/`. Dueños entregan, desarrollador carga. Hoy la página lleva el marcador `{{pendiente}}` a propósito y la verificación de producción lo detecta. Verificar: `grep -r '{{' apps/web/out` sin resultados tras `pnpm build`.
+- [ ] Textos reales de `/nosotros/`. Dueños entregan, desarrollador carga. Hoy la página lleva el marcador `{{pendiente}}` a propósito y la verificación de producción lo detecta. Verificar: `grep -r --include='*.html' '{{' apps/web/out` sin resultados tras `pnpm build`.
 - [ ] Fotos reales y productos publicados. Dueños entregan, desarrollador carga. Los productos son archivos en `apps/web/content/products/` con `draft: false` y sus imágenes; las fotos van en `apps/web/images-src/` con nombres en kebab-case, sin tildes, mayúsculas ni puntos extra (por ejemplo `casco-azul-frente.jpg`). Verificar: `/productos/` lista los productos y no aparece `/productos/sin-productos/` en el sitemap.
 - [ ] Servicios y proyectos publicados (`apps/web/content/services/` y `apps/web/content/projects/`, `draft: false`). Dueños + desarrollador. Verificar: `/servicios/` y `/proyectos/` muestran contenido real.
 - [ ] Número de WhatsApp y correo configurados como variables de build (`NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CONTACT_EMAIL`). Dueños entregan, desarrollador configura. Verificar: `/contacto/` muestra ambos canales.
-- [ ] Logos finales. Dueños entregan. Hoy se usa `logo-ojo-rojo-sin-eslogan.jpg` suave, y el `og:image` es un JPEG de 1600x1366 que las redes pueden recortar. Pedir una versión nítida del logo y una imagen de 1200x630. Verificar: compartir el enlace en WhatsApp y ver la vista previa.
+- [ ] Logos finales. Dueños entregan. Hoy se usa `logo-ojo-rojo-sin-eslogan.jpg` poco nítido, y el `og:image` es un JPEG de 1600x1366 que las redes pueden recortar. Pedir una versión nítida del logo y una imagen de 1200x630. Verificar: compartir el enlace en WhatsApp y ver la vista previa.
 - [ ] Revisión visual en celular real (inicio, productos, contacto, 404). Dueños. Verificar: sin textos cortados, botones usables, imágenes nítidas.
 - [ ] Revisión de los textos de marketing por los dueños. Por ejemplo, "Precios más bajos" es una afirmación comparativa sin cifras: confirmarla o reemplazarla. Dueños.
 

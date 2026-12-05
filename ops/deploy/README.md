@@ -25,6 +25,8 @@ El job `build` no usa el entorno `production` (no tiene secretos), así que esta
 - `NEXT_PUBLIC_WHATSAPP_NUMBER`: número de WhatsApp (solo dígitos con prefijo de país).
 - `NEXT_PUBLIC_CONTACT_EMAIL`: correo de contacto.
 
+`NEXT_PUBLIC_SITE_URL` (repositorio) y `SITE_URL` (entorno `production`) deben tener EXACTAMENTE el mismo valor, y ser un origen sin ruta (`https://dominio`). `verify-site.sh` falla si el origen del sitemap difiere del de `SITE_URL`; `ALLOW_HTTP=1` y `ALLOW_ORIGIN_MISMATCH=1` son solo para pruebas locales y el flujo no los define.
+
 Solo el paso `pnpm build` las recibe (no `pnpm test` ni `ci.yml`). Orden: 1) crear las tres variables de repositorio; 2) cargar secretos y variables del entorno `production`; 3) hacer push a `main` o correr el flujo a mano. Tras la prueba de humo, `ops/deploy/verify-site.sh` recorre el sitemap publicado; hoy es no bloqueante por el marcador `{{pendiente}}` de `/nosotros/` (ver `docs/launch-checklist-showcase.md`).
 
 ## Seguridad
