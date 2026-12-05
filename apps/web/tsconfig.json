@@ -14,7 +14,7 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
-      "#quoter-entry": ["./src/components/quoter/entry-on.tsx"],
+      "#quoter-entry": ["./src/components/quoter/entry-off.tsx"],
       "#policy-meta": ["./src/generated/policy-meta.ts"],
       "#policy-text": ["./src/generated/policy-text.ts"]
     },

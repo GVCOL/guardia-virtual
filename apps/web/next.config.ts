@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   // Build-time gate: only the enabled build resolves to the real quoter.
+  // tsconfig.json maps #quoter-entry to entry-off.tsx on purpose: any resolver
+  // that falls back to tsconfig paths (webpack, tooling) must default to the
+  // disabled entry, never bundle the quoter by accident. Both export QuoterEntry.
   turbopack: {
     resolveAlias: {
       '#quoter-entry': quoterEntry,
