@@ -84,7 +84,7 @@ Respuestas: 201 `{ok, quoteId, estimate, notified}`; 422 `{ok:false, errors:{cam
 
 Solo `public/` es accesible por web: se despliega en `<web root>/api/` (`quote.php` y `.htaccess`). Fuera del web root van `src/`, `vendor/`, `migrations/`, `rules/cameras.json`, `data/antioquia-municipios.json` y la config (`~/guardia-config/config.php`, ver `config.example.php`; `guardia-config.htaccess.example` es una red de seguridad por si ese directorio se expusiera por error; permisos 700/600).
 
-`public/quote.php` ubica la raíz de la aplicación con una sola constante, `GUARDIA_APP_ROOT` (por defecto `__DIR__ . '/..'`, correcto en este repositorio). En producción hay que apuntarla al directorio privado (por ejemplo `dirname(__DIR__, 2) . '/guardia-api'`); la tarea 9 define el despliegue final. Si falta config, reglas o datos, responde 500 genérico y registra solo un código.
+`public/quote.php` ubica la raíz de la aplicación con una sola constante, `GUARDIA_APP_ROOT` (por defecto `__DIR__ . '/..'`, correcto en este repositorio). En producción, `ops/deploy/assemble-api.sh` genera `app-root.php` junto a `quote.php` con la ruta relativa al directorio privado de la aplicación (ver `ops/deploy/README.md`). Si falta config, reglas o datos, responde 500 genérico y registra solo un código.
 
 ### Servidor local
 

@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 // Application root: the directory that holds src/, vendor/, migrations/, rules/ and data/.
-// Development layout: apps/api/public/quote.php -> apps/api (this default).
-// Production layout: only public/ is web-reachable (deployed to <web root>/api/), so the deploy
-// (task 9) points this constant at the private app directory, e.g. dirname(__DIR__, 2) . '/guardia-api'.
-const GUARDIA_APP_ROOT = __DIR__ . '/..';
+// Development layout: apps/api/public/quote.php -> apps/api (the default below).
+// Production layout: only public/ is web-reachable (deployed to <web root>/api/); ops/deploy/assemble-api.sh
+// generates app-root.php next to this file, returning the path of the private app directory relative to it.
+// app-root.php never exists in the repository, so development and tests keep the default.
+define('GUARDIA_APP_ROOT', is_file(__DIR__ . '/app-root.php') ? require __DIR__ . '/app-root.php' : __DIR__ . '/..');
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
