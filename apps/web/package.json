@@ -8,6 +8,7 @@
     "build": "node scripts/build-policy.mjs && next build",
     "typecheck": "node scripts/build-policy.mjs && tsc --noEmit",
     "check:policy": "node scripts/build-policy.mjs --check",
+    "check:quoter-excluded": "node scripts/check-quoter-excluded.mjs",
     "policy:entry": "node scripts/build-policy.mjs --entry",
     "test": "vitest run",
     "e2e": "playwright test"
