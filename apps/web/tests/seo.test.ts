@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildLocalBusinessJsonLd,
+  buildRobots,
+  buildSitemapEntries,
+  pageMetadata,
+} from '../src/lib/seo';
+
+const products = [{ slug: 'camara-a' }, { slug: 'grabador-b' }];
+
+describe('buildLocalBusinessJsonLd', () => {
+  it('is a LocalBusiness covering Antioquia, with no personal or review data', () => {
+    const ld = buildLocalBusinessJsonLd({}) as Record<string, unknown>;
+    expect(ld['@context']).toBe('https://schema.org');
+    expect(ld['@type']).toBe('LocalBusiness');
+    expect(ld.name).toBe('Guardia Virtual');
+    expect(ld.areaServed).toBe('Antioquia');
+    for (const key of [
+      'aggregateRating',
+      'review',
+      'priceRange',
+      'openingHours',
+      'openingHoursSpecification',
+      'telephone',
+      'email',
+      'url',
+      'image',
+    ]) {
+      expect(ld).not.toHaveProperty(key);
+    }
+  });
+
+  it('adds telephone, email, url and absolute image only when configured', () => {
+    const ld = buildLocalBusinessJsonLd({
+      url: 'https://example.test',
+      whatsappNumber: '573001234567',
+      email: 'contacto@example.com',
+    }) as Record<string, unknown>;
+    expect(ld.telephone).toBe('+573001234567');
+    expect(ld.email).toBe('contacto@example.com');
+    expect(ld.url).toBe('https://example.test');
+    expect(ld.image).toBe(
+      'https://example.test/brand/logo-ojo-rojo-con-eslogan.jpg',
+    );
+  });
+});
+
+describe('buildSitemapEntries', () => {
+  it('is empty without a base url', () => {
+    expect(buildSitemapEntries({ baseUrl: '', products })).toEqual([]);
+  });
+
+  it('lists static routes and published products with trailing slashes', () => {
+    const urls = buildSitemapEntries({
+      baseUrl: 'https://example.test/',
+      products,
+    }).map((e) => e.url);
+    expect(urls).toEqual([
+      'https://example.test/',
+      'https://example.test/productos/',
+      'https://example.test/productos/camara-a/',
+      'https://example.test/productos/grabador-b/',
+      'https://example.test/servicios/',
+      'https://example.test/proyectos/',
+      'https://example.test/nosotros/',
+      'https://example.test/contacto/',
+    ]);
+    for (const u of urls) {
+      expect(u).not.toContain('?');
+      expect(u.endsWith('/')).toBe(true);
+    }
+  });
+
+  it('never includes the placeholder, the provisional quote page or lastModified', () => {
+    const entries = buildSitemapEntries({
+      baseUrl: 'https://example.test',
+      products: [],
+    });
+    const urls = entries.map((e) => e.url);
+    expect(urls.join()).not.toContain('sin-productos');
+    expect(urls.join()).not.toContain('cotizar');
+    for (const e of entries) expect(e).not.toHaveProperty('lastModified');
+  });
+});
+
+describe('buildRobots', () => {
+  it('allows all, blocks the placeholder, and omits Sitemap without a url', () => {
+    const r = buildRobots('');
+    expect(r.rules).toEqual({
+      userAgent: '*',
+      allow: '/',
+      disallow: '/productos/sin-productos/',
+    });
+    expect(r).not.toHaveProperty('sitemap');
+  });
+
+  it('points to sitemap.xml when the url is configured', () => {
+    expect(buildRobots('https://example.test/').sitemap).toBe(
+      'https://example.test/sitemap.xml',
+    );
+  });
+});
+
+describe('pageMetadata', () => {
+  it('builds canonical, open graph and twitter data only with a url', () => {
+    const m = pageMetadata({
+      title: 'Nosotros',
+      description: 'Desc',
+      path: '/nosotros/',
+      siteUrl: 'https://example.test',
+    });
+    expect(m.alternates?.canonical).toBe('/nosotros/');
+    expect(m.openGraph).toMatchObject({
+      title: 'Nosotros | Guardia Virtual',
+      locale: 'es_CO',
+      siteName: 'Guardia Virtual',
+      type: 'website',
+    });
+    expect(m.twitter).toMatchObject({ card: 'summary_large_image' });
+    const bare = pageMetadata({
+      title: 'Nosotros',
+      description: 'Desc',
+      path: '/nosotros/',
+      siteUrl: '',
+    });
+    expect(bare.alternates).toBeUndefined();
+  });
+});

@@ -11,6 +11,7 @@ const imgOut = path.join(root, '.configured-img');
 const distDir = 'out-configured';
 const env = {
   ...process.env,
+  NEXT_PUBLIC_SITE_URL: 'https://example.test',
   NEXT_PUBLIC_WHATSAPP_NUMBER: '573001234567',
   NEXT_PUBLIC_CONTACT_EMAIL: 'contacto@example.com',
   IMAGES_OUT_DIR: imgOut,

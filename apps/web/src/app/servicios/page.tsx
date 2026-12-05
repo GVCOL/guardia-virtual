@@ -6,12 +6,14 @@ import { Picture } from '../../components/ui/Picture';
 import { Reveal } from '../../components/ui/Reveal';
 import { Section } from '../../components/ui/Section';
 import { getServices } from '../../content/load';
+import { pageMetadata } from '../../lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Servicios de seguridad e internet satelital | Guardia Virtual',
+export const metadata: Metadata = pageMetadata({
+  title: 'Servicios de seguridad e internet satelital',
   description:
     'Venta e instalación de cámaras de seguridad e instalación de internet satelital en Antioquia.',
-};
+  path: '/servicios/',
+});
 
 // Generic and true to the business: owners install, installation is included.
 const genericSteps = [

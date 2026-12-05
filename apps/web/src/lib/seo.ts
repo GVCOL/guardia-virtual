@@ -1,0 +1,125 @@
+import type { Metadata, MetadataRoute } from 'next';
+import { siteConfig } from './site';
+
+export const LOGO_PATH = '/brand/logo-ojo-rojo-con-eslogan.jpg';
+const PLACEHOLDER_PRODUCT_PATH = '/productos/sin-productos/';
+
+type SeoConfig = {
+  url?: string;
+  whatsappNumber?: string;
+  email?: string;
+};
+
+function origin(url: string | undefined): string {
+  return (url ?? '').replace(/\/+$/, '');
+}
+
+/**
+ * schema.org LocalBusiness. Contact fields and absolute URLs are included only
+ * when configured; never ratings, reviews, hours or price ranges.
+ */
+export function buildLocalBusinessJsonLd(
+  config: SeoConfig = siteConfig,
+): object {
+  const base = origin(config.url);
+  const digits = config.whatsappNumber?.replace(/\D/g, '');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: siteConfig.name,
+    description:
+      'Venta e instalación de cámaras de seguridad e internet satelital en Antioquia.',
+    areaServed: siteConfig.coverage,
+    ...(base && { url: base, image: `${base}${LOGO_PATH}` }),
+    ...(digits && { telephone: `+${digits}` }),
+    ...(config.email && { email: config.email }),
+  };
+}
+
+/** Serialises JSON-LD safely for an inline script tag. */
+export function serializeJsonLd(data: object): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+// /cotizar/ is intentionally absent: it is provisional and noindex. Plan 02
+// re-adds it when the real quoter ships.
+const STATIC_BEFORE_PRODUCTS = ['/', '/productos/'];
+const STATIC_AFTER_PRODUCTS = [
+  '/servicios/',
+  '/proyectos/',
+  '/nosotros/',
+  '/contacto/',
+];
+
+/**
+ * Pure sitemap builder. `products` must be the published products (from
+ * getProducts()), never generateStaticParams, which may hold a placeholder.
+ * Without a base URL the list is empty: sitemap URLs cannot be relative.
+ * No lastModified: there is no reliable per-page modification date.
+ */
+export function buildSitemapEntries({
+  baseUrl,
+  products,
+}: {
+  baseUrl: string;
+  products: { slug: string }[];
+}): MetadataRoute.Sitemap {
+  const base = origin(baseUrl);
+  if (!base) return [];
+  return [
+    ...STATIC_BEFORE_PRODUCTS,
+    ...products.map((p) => `/productos/${p.slug}/`),
+    ...STATIC_AFTER_PRODUCTS,
+  ].map((p) => ({ url: `${base}${p}` }));
+}
+
+export function buildRobots(baseUrl: string): MetadataRoute.Robots {
+  const base = origin(baseUrl);
+  return {
+    rules: { userAgent: '*', allow: '/', disallow: PLACEHOLDER_PRODUCT_PATH },
+    ...(base && { sitemap: `${base}/sitemap.xml` }),
+  };
+}
+
+/**
+ * Per-page metadata. Canonical and Open Graph images need an absolute origin,
+ * so they are emitted only when NEXT_PUBLIC_SITE_URL is configured.
+ * `title` is the short title; the layout template appends the site name.
+ */
+export function pageMetadata({
+  title,
+  description,
+  path,
+  siteUrl = siteConfig.url,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  siteUrl?: string;
+}): Metadata {
+  const configured = origin(siteUrl) !== '';
+  const fullTitle = `${title} | ${siteConfig.name}`;
+  const images = configured
+    ? [{ url: LOGO_PATH, width: 1600, height: 1366, alt: siteConfig.name }]
+    : undefined;
+  return {
+    title,
+    description,
+    ...(configured && { alternates: { canonical: path } }),
+    openGraph: {
+      title: fullTitle,
+      description,
+      type: 'website',
+      locale: 'es_CO',
+      siteName: siteConfig.name,
+      ...(configured && { url: path }),
+      ...(images && { images }),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description,
+      ...(images && { images: [LOGO_PATH] }),
+    },
+  };
+}

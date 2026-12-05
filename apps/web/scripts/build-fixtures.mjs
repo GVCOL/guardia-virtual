@@ -10,6 +10,7 @@ const imgOut = path.join(root, '.fixtures-img');
 const distDir = 'out-fixtures';
 const env = {
   ...process.env,
+  NEXT_PUBLIC_SITE_URL: 'https://example.test',
   CONTENT_DIR: path.join(root, 'tests', 'fixtures', 'content'),
   IMAGES_SRC_DIR: path.join(root, 'tests', 'fixtures', 'images-src'),
   IMAGES_OUT_DIR: imgOut,

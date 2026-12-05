@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import { CtaBand } from '../../components/home/CtaBand';
 import { PinIcon, UsersIcon, WrenchIcon } from '../../components/home/Icons';
 import { Section } from '../../components/ui/Section';
+import { pageMetadata } from '../../lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Nosotros | Guardia Virtual',
+export const metadata: Metadata = pageMetadata({
+  title: 'Nosotros',
   description:
     'Guardia Virtual: venta, instalación y soporte hechos directamente por sus dueños, con cobertura en Antioquia.',
-};
+  path: '/nosotros/',
+});
 
 const points = [
   {

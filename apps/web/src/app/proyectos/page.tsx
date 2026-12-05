@@ -4,12 +4,14 @@ import { ProjectCard } from '../../components/projects/ProjectCard';
 import { ComingSoonBanner } from '../../components/ui/ComingSoonBanner';
 import { Section } from '../../components/ui/Section';
 import { getProjects } from '../../content/load';
+import { pageMetadata } from '../../lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Proyectos de instalación en Antioquia | Guardia Virtual',
+export const metadata: Metadata = pageMetadata({
+  title: 'Proyectos de instalación en Antioquia',
   description:
     'Instalaciones de seguridad y conectividad realizadas por Guardia Virtual en municipios de Antioquia.',
-};
+  path: '/proyectos/',
+});
 
 export default function ProjectsPage() {
   const projects = getProjects();

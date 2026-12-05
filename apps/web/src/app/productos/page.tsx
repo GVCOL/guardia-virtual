@@ -8,12 +8,14 @@ import {
 import { ComingSoonBanner } from '../../components/ui/ComingSoonBanner';
 import { Section } from '../../components/ui/Section';
 import { getProducts } from '../../content/load';
+import { pageMetadata } from '../../lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Productos de seguridad electrónica | Guardia Virtual',
+export const metadata: Metadata = pageMetadata({
+  title: 'Productos de seguridad electrónica',
   description:
     'Cámaras, grabadores y accesorios de videovigilancia para su hogar o negocio en Antioquia.',
-};
+  path: '/productos/',
+});
 
 export default function ProductsPage() {
   const products = getProducts();

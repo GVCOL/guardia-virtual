@@ -1,3 +1,12 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Página no encontrada',
+  description:
+    'La página que busca no existe. Vuelva al inicio de Guardia Virtual para ver productos y servicios.',
+  robots: { index: false },
+};
+
 export default function NotFound() {
   return (
     <main className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-margin text-center">

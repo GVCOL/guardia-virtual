@@ -18,13 +18,13 @@ export default defineConfig({
     {
       // Built from tests/fixtures (published products), served on its own port.
       name: 'fixtures',
-      testMatch: ['products.spec.ts', 'sections.spec.ts'],
+      testMatch: ['products.spec.ts', 'sections.spec.ts', 'seo.spec.ts'],
       use: { baseURL: `http://localhost:${fixturesPort}` },
     },
     {
       // Real content built with fake WhatsApp/email env vars (contact.spec.ts).
       name: 'configured',
-      testMatch: ['contact.spec.ts'],
+      testMatch: ['contact.spec.ts', 'seo.spec.ts'],
       use: { baseURL: `http://localhost:${configuredPort}` },
     },
   ],

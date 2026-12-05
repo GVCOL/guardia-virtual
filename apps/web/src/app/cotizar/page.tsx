@@ -2,14 +2,18 @@ import type { Metadata } from 'next';
 import { WhatsAppLink } from '../../components/contact/WhatsAppLink';
 import { Button } from '../../components/ui/Button';
 import { Section } from '../../components/ui/Section';
+import { pageMetadata } from '../../lib/seo';
 import { buildWhatsAppUrl, siteConfig } from '../../lib/site';
 
 // TODO(plan 02): replace this provisional page with the quoter and remove the
 // `robots` noindex below so the real quote page can be indexed.
 export const metadata: Metadata = {
-  title: 'Cotizar | Guardia Virtual',
-  description:
-    'Cotice su instalación de seguridad electrónica con Guardia Virtual. Instalación siempre incluida, cobertura en Antioquia.',
+  ...pageMetadata({
+    title: 'Cotizar',
+    description:
+      'Cotice su instalación de seguridad electrónica con Guardia Virtual. Instalación siempre incluida, cobertura en Antioquia.',
+    path: '/cotizar/',
+  }),
   robots: { index: false, follow: true },
 };
 

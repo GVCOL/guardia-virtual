@@ -4,13 +4,15 @@ import { PinIcon } from '../../components/home/Icons';
 import { Button } from '../../components/ui/Button';
 import { ComingSoonBanner } from '../../components/ui/ComingSoonBanner';
 import { Section } from '../../components/ui/Section';
+import { pageMetadata } from '../../lib/seo';
 import { buildWhatsAppUrl, siteConfig } from '../../lib/site';
 
-export const metadata: Metadata = {
-  title: 'Contacto | Guardia Virtual',
+export const metadata: Metadata = pageMetadata({
+  title: 'Contacto',
   description:
     'Cómo contactar a Guardia Virtual: canales directos con los dueños y cobertura en Antioquia. Las cotizaciones se piden en la página de cotización.',
-};
+  path: '/contacto/',
+});
 
 const card =
   'rounded-lg border border-outline-variant bg-surface-container-lowest p-6';

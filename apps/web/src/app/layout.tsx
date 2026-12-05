@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Footer } from '../components/layout/Footer';
 import { Header } from '../components/layout/Header';
 import { WhatsAppButton } from '../components/layout/WhatsAppButton';
+import { siteConfig } from '../lib/site';
 import '../styles/globals.css';
 
 const inter = Inter({
@@ -13,7 +14,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Guardia Virtual',
+  ...(siteConfig.url && { metadataBase: new URL(siteConfig.url) }),
+  title: { default: 'Guardia Virtual', template: '%s | Guardia Virtual' },
   description: 'Seguridad electrónica en Antioquia.',
 };
 

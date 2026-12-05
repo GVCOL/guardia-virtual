@@ -7,6 +7,7 @@ import { Picture } from '../../../components/ui/Picture';
 import { Section } from '../../../components/ui/Section';
 import { getProduct, getProducts } from '../../../content/load';
 import { categoryLabel } from '../../../lib/categories';
+import { pageMetadata } from '../../../lib/seo';
 
 export const dynamicParams = false;
 
@@ -32,10 +33,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const product = getProduct((await params).slug);
   if (!product) return { robots: { index: false } };
-  return {
-    title: `${product.name} | Guardia Virtual`,
+  return pageMetadata({
+    title: product.name,
     description: product.summary,
-  };
+    path: `/productos/${product.slug}/`,
+  });
 }
 
 export default async function ProductPage({
