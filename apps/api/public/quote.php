@@ -22,6 +22,10 @@ use Guardia\Api\Http\PublicIdGenerator;
 use Guardia\Api\Http\QuoteController;
 use Guardia\Api\Http\RateLimiter;
 use Guardia\Api\Log\Logger;
+use Guardia\Api\Mail\MailQuoteNotifier;
+use Guardia\Api\Mail\NullMailer;
+use Guardia\Api\Mail\QuoteMailBuilder;
+use Guardia\Api\Mail\SmtpMailer;
 use Guardia\Api\Pricing\CameraEstimator;
 use Guardia\Api\Pricing\Rules;
 
@@ -109,6 +113,17 @@ try {
     guardia_fail('bootstrap_failed ' . preg_replace('/[^A-Za-z0-9_\\\\]/', '', get_class($e)));
 }
 
+$logger = new Logger();
+$mailer = $config->smtp !== [] ? new SmtpMailer($config->smtp) : new NullMailer($logger);
+$mailBuilder = new QuoteMailBuilder(
+    $config->siteOrigin,
+    $config->companyName,
+    $config->privacyContactEmail,
+    $config->ownersEmails,
+    $config->ownersEmails[0], // the client's replies go to the first owner
+    GUARDIA_APP_ROOT . '/templates',
+);
+
 $controller = new QuoteController(
     pdo: $pdo,
     estimator: CameraEstimator::estimate(...),
@@ -120,7 +135,8 @@ $controller = new QuoteController(
     idGenerator: Closure::fromCallable(new PublicIdGenerator()),
     policyVersions: $config->policyVersions,
     ipHashSecret: $config->ipHashSecret,
-    logger: new Logger(),
+    logger: $logger,
+    notifier: new MailQuoteNotifier($mailer, $mailBuilder, $logger),
 );
 
 // REMOTE_ADDR only: forwarded-for headers are client-controlled and are never trusted.

@@ -35,6 +35,17 @@ apps/api/bin/test-db stop
 
 El usuario de pruebas necesita permiso para crear bases (en el helper es `root` del contenedor). Nunca apuntar estas variables a la base de producción. En CI, el trabajo `api` levanta un servicio `mariadb:11.4`.
 
+## Correo (PHPMailer)
+
+Tras guardar la cotización, `MailQuoteNotifier` envía dos correos independientes (cliente y dueños; HTML + texto). El estado pasa a `notified` solo si ambos salieron; si no, `mail_failed`. La respuesta sigue siendo 201 con `notified: true|false`. El log solo recibe códigos (`mail_client_failed`, `mail_owner_failed`) y el id público, nunca correos, nombres ni teléfonos.
+
+- Extensiones PHP requeridas (también en el hosting): `mbstring`, `openssl`, `ctype`, `filter`, `hash`, además de `pdo_mysql` y `curl`.
+- Config `smtp` vacío (`[]`) usa `NullMailer` (no envía nada; solo para desarrollo). Con claves, todas son obligatorias: `host`, `port`, `secure` (`ssl` = SMTPS 465, `tls` = STARTTLS 587), `user`, `pass`, `from_email`, `from_name`. Timeouts de 10 s, verificación del certificado siempre activa.
+- Claves opcionales: `company_name` (por defecto `Guardia Virtual`) y `privacy_contact_email` (si falta, no se muestra en el correo).
+- El correo al cliente usa como Reply-To el primer correo de `owners_emails`; el de los dueños, el correo del cliente.
+- Las plantillas están en `templates/` (se despliegan con la app, fuera del web root) y todo valor pasa por `$e()`/`$t()`.
+- PHPMailer 7.4.0 está fijado por excepción de seguridad (ver `docs/security-notes.md`).
+
 ## Migraciones
 
 Archivos SQL en `migrations/`, solo hacia adelante (sin `DROP` ni `TRUNCATE`) y con una sentencia por archivo. `Guardia\Api\Db\Migrator::run` los aplica en orden de nombre, registra nombre, sha256 y fecha en `schema_migrations` solo si el archivo terminó bien, y se niega a continuar si un archivo ya aplicado cambió. No editar migraciones aplicadas: agregar una nueva.

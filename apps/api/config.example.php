@@ -8,8 +8,18 @@ return [
         'user' => 'CUENTA_usuario',
         'pass' => 'CAMBIAR',
     ],
-    // Aceptado pero sin uso hasta la tarea 5 (correo).
+    // Vacío = no se envía correo (solo desarrollo). En producción, todas las claves son obligatorias.
+    // secure: 'ssl' (puerto 465, SMTPS) o 'tls' (puerto 587, STARTTLS). Siempre con verificación del certificado.
     'smtp' => [],
+    // 'smtp' => [
+    //     'host' => 'mail.example.com', 'port' => 465, 'secure' => 'ssl',
+    //     'user' => 'cotizaciones@example.com', 'pass' => 'CAMBIAR',
+    //     'from_email' => 'cotizaciones@example.com', 'from_name' => 'Guardia Virtual',
+    // ],
+    // Responsable del tratamiento que se muestra en el correo al cliente (opcional, por defecto 'Guardia Virtual').
+    'company_name' => 'Guardia Virtual',
+    // Correo para ejercer derechos sobre los datos (opcional; si falta, no se muestra en el correo).
+    'privacy_contact_email' => 'privacidad@example.com',
     'turnstile_secret' => 'CAMBIAR',
     // Al menos 32 caracteres aleatorios, p. ej. `openssl rand -hex 32`. Si se cambia, los ip_hash previos dejan de coincidir.
     'ip_hash_secret' => 'CAMBIAR_MINIMO_32_CARACTERES_ALEATORIOS',

@@ -83,4 +83,12 @@ final class QuoteRepository
             throw new RuntimeException('quote_store_failed');
         }
     }
+
+    /** Guarded: only a freshly received quote can move to notified/mail_failed. */
+    public function markMailStatus(string $publicId, bool $notified): bool
+    {
+        $stmt = $this->pdo->prepare("UPDATE quotes SET status = ? WHERE public_id = ? AND status = 'received'");
+        $stmt->execute([$notified ? 'notified' : 'mail_failed', $publicId]);
+        return $stmt->rowCount() === 1;
+    }
 }

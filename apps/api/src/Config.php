@@ -12,6 +12,7 @@ final class Config
     private const KEYS = [
         'db', 'smtp', 'turnstile_secret', 'ip_hash_secret', 'owners_emails',
         'policy_versions', 'site_origin', 'allow_missing_origin', 'turnstile_dev_bypass',
+        'company_name', 'privacy_contact_email',
     ];
 
     /**
@@ -29,6 +30,8 @@ final class Config
         public readonly string $siteOrigin,
         public readonly bool $allowMissingOrigin,
         public readonly bool $turnstileDevBypass,
+        public readonly string $companyName = 'Guardia Virtual',
+        public readonly ?string $privacyContactEmail = null,
     ) {
     }
 
@@ -63,6 +66,17 @@ final class Config
         $smtp = $c['smtp'] ?? [];
         if (!is_array($smtp)) {
             throw new ConfigException('config_invalid_smtp');
+        }
+        if ($smtp !== []) {
+            \Guardia\Api\Mail\SmtpMailer::validate($smtp);
+        }
+        $company = $c['company_name'] ?? 'Guardia Virtual';
+        if (!is_string($company) || $company === '' || strlen($company) > 120 || preg_match('/[\x00-\x1F\x7F]/', $company) === 1) {
+            throw new ConfigException('config_invalid_company_name');
+        }
+        $privacy = $c['privacy_contact_email'] ?? null;
+        if ($privacy !== null && (!is_string($privacy) || filter_var($privacy, FILTER_VALIDATE_EMAIL) === false)) {
+            throw new ConfigException('config_invalid_privacy_contact_email');
         }
         $bypass = $c['turnstile_dev_bypass'] ?? false;
         $allowMissing = $c['allow_missing_origin'] ?? false;
@@ -110,6 +124,6 @@ final class Config
                 throw new ConfigException('config_dev_bypass_refused');
             }
         }
-        return new self($db, $smtp, $secret, $hashSecret, $owners, $normalized, $origin, $allowMissing, $bypass);
+        return new self($db, $smtp, $secret, $hashSecret, $owners, $normalized, $origin, $allowMissing, $bypass, $company, $privacy);
     }
 }

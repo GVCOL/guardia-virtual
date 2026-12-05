@@ -14,7 +14,7 @@ final class ConfigTest extends TestCase
     {
         return array_replace([
             'db' => ['dsn' => 'mysql:host=localhost;dbname=x', 'user' => 'u', 'pass' => 'p'],
-            'smtp' => ['host' => 'h'],
+            'smtp' => [],
             'turnstile_secret' => 'sekret',
             'ip_hash_secret' => str_repeat('k', 32),
             'owners_emails' => ['owner@example.com'],
@@ -29,6 +29,27 @@ final class ConfigTest extends TestCase
         $this->assertFalse($c->allowMissingOrigin);
         $this->assertFalse($c->turnstileDevBypass);
         $this->assertSame('https://guardiavirtual.example', $c->siteOrigin);
+    }
+
+    public function testSmtpAndMailKeys(): void
+    {
+        $smtp = ['host' => 'mail.example.com', 'port' => 465, 'secure' => 'ssl', 'user' => 'u@example.com',
+            'pass' => 'p', 'from_email' => 'u@example.com', 'from_name' => 'GV'];
+        $c = Config::fromArray($this->valid(['smtp' => $smtp, 'company_name' => 'GV SAS', 'privacy_contact_email' => 'p@example.com']));
+        $this->assertSame($smtp, $c->smtp);
+        $this->assertSame('GV SAS', $c->companyName);
+        $this->assertSame('p@example.com', $c->privacyContactEmail);
+        $d = Config::fromArray($this->valid());
+        $this->assertSame('Guardia Virtual', $d->companyName);
+        $this->assertNull($d->privacyContactEmail);
+        foreach ([['smtp' => ['host' => 'h']], ['company_name' => ''], ['privacy_contact_email' => 'x']] as $bad) {
+            try {
+                Config::fromArray($this->valid($bad));
+                $this->fail('expected ConfigException');
+            } catch (\Guardia\Api\ConfigException) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 
     public function testSiteOriginIsLowercased(): void

@@ -7,6 +7,7 @@ namespace Guardia\Api\Http;
 use Closure;
 use DateTimeImmutable;
 use Guardia\Api\Log\Logger;
+use Guardia\Api\Mail\QuoteNotifier;
 use Guardia\Api\Repo\QuoteRepository;
 use PDO;
 use Throwable;
@@ -35,6 +36,7 @@ final class QuoteController
         private readonly array $policyVersions,
         private readonly string $ipHashSecret,
         private readonly Logger $logger,
+        private readonly ?QuoteNotifier $notifier = null,
     ) {
         $this->validator = new Validator($rules, $municipios, $policyVersions, $estimator);
         $this->repo = new QuoteRepository($pdo);
@@ -97,8 +99,23 @@ final class QuoteController
             return ['status' => 500, 'body' => ['ok' => false, 'error' => 'server_error']];
         }
 
-        // Hook point for the owner notification (MailNotifier, task 5).
+        // Saved first, mailed after: a mail failure never loses the quote or turns the 201 into an error.
         $notified = false;
+        if ($this->notifier !== null) {
+            try {
+                $notified = $this->notifier->notify(
+                    $d + ['publicId' => $quoteId, 'createdAt' => $now],
+                    $estimate,
+                );
+            } catch (Throwable) {
+                $this->logger->event('mail_notify_failed', $quoteId);
+            }
+            try {
+                $this->repo->markMailStatus($quoteId, $notified);
+            } catch (Throwable) {
+                $this->logger->event('quote_status_update_failed', $quoteId);
+            }
+        }
 
         return ['status' => 201, 'body' => [
             'ok' => true, 'quoteId' => $quoteId, 'estimate' => $estimate, 'notified' => $notified,
