@@ -1,0 +1,8 @@
+CREATE TABLE consents (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  created_at DATETIME NOT NULL,
+  policy_version VARCHAR(16) NOT NULL,
+  policy_sha256 CHAR(64) NOT NULL,
+  ip_hash CHAR(64) NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

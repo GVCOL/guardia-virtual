@@ -75,3 +75,14 @@ Actions > Deploy web > Run workflow, e indicar en `ref` un commit, etiqueta o ra
 ## Acciones de GitHub fijadas por SHA
 
 Las acciones de `.github/workflows/` se fijan por SHA de commit completo con el tag en un comentario `# vX.Y.Z`. Para actualizar, use Dependabot o resuelva el SHA a mano con `git ls-remote https://github.com/<owner>/<repo>.git "refs/tags/<tag>" "refs/tags/<tag>^{}"` (en tags anotados, el SHA de `^{}`).
+
+## Migraciones de base de datos (sin SSH)
+
+El hosting no tiene SSH utilizable (ver `docs/hosting-capabilities.md`). Opciones:
+
+1. Cron de una sola vez (preferida):
+   1. Subir `apps/api/` y crear `~/guardia-config/config.php` (fuera de `public_html`) a partir de `apps/api/config.example.php`.
+   2. En cPanel > Cron jobs, crear una tarea que corra en el próximo minuto: `/usr/local/bin/ea-php83 /home/CUENTA/RUTA/apps/api/bin/migrate.php > /home/CUENTA/migrate.log 2>&1`.
+   3. Revisar `migrate.log` (debe decir `Migrations applied: N`) y ELIMINAR la tarea de cron.
+   - El script se niega a correr fuera de CLI, así que no es accesible por web.
+2. phpMyAdmin (alternativa): generar un solo archivo con `apps/api/bin/dev php bin/dump-sql.php > migrations-all.sql` (o `cat apps/api/migrations/*.sql`), importarlo en la base y registrar a mano los nombres en `schema_migrations` si luego se usará el cron. Usarlo solo en una base vacía.
