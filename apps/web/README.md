@@ -42,4 +42,8 @@ node scripts/build-configured.mjs
 ## Pruebas
 
 - `pnpm test`: pruebas unitarias (vitest).
-- `pnpm e2e`: Playwright con tres proyectos. `default` sirve `out/` (contenido real, todo en borrador) en el puerto 4173 y ejecuta todas las specs; `fixtures` reconstruye siempre `out-fixtures/`, lo sirve en el puerto 4174 y ejecuta `products`, `sections` y `seo`. Por último, `configured` reconstruye siempre `out-configured/` (ver arriba), lo sirve en el puerto 4175 y ejecuta `contact` y `seo` (el proyecto `default` también la ejecuta, sin número ni correo).
+- `pnpm e2e`: Playwright con tres proyectos. `default` reconstruye siempre `out/` (`pnpm build`, nunca sirve una exportación vieja) y lo sirve (contenido real, todo en borrador) en el puerto 4173 y ejecuta todas las specs; `fixtures` reconstruye siempre `out-fixtures/`, lo sirve en el puerto 4174 y ejecuta `products`, `sections`, `seo` y `a11y`. Por último, `configured` reconstruye siempre `out-configured/` (ver arriba), lo sirve en el puerto 4175 y ejecuta `contact`, `seo` y `a11y` (el proyecto `default` también la ejecuta, sin número ni correo).
+
+## Lighthouse CI
+
+`lighthouserc.json` (raíz) audita `/`, `/productos/` y `/nosotros/` en móvil (3 corridas) sobre `apps/web/out` con umbrales de rendimiento >= 0.85, accesibilidad >= 0.95, SEO >= 0.95 y buenas prácticas >= 0.9. Los resultados quedan en `.lighthouseci/` (ignorado por git); no se sube nada a terceros. Localmente: `pnpm build` y luego `CHROME_PATH=$(cd apps/web && pnpm exec node -e "console.log(require('@playwright/test').chromium.executablePath())") pnpm exec lhci autorun` (requiere `pnpm exec playwright install chromium`).
