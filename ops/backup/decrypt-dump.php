@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Se ejecuta en la maquina del dueno (nunca en el hosting). Requiere PHP 8.x con libsodium.
 //
 //   php decrypt-dump.php keygen                     genera un par de claves (base64) en stdout
+//   php decrypt-dump.php --verify ARCHIVO.sql.gvbk   autentica TODO el archivo; imprime OK: N bytes; no escribe texto plano
 //   php decrypt-dump.php decrypt ARCHIVO.sql.gvbk [SALIDA.sql]
 //
 // La clave privada se lee del archivo indicado en GVBK_SECRET_KEY_FILE (base64, una linea),
@@ -25,8 +26,8 @@ if ($cmd === 'keygen') {
     fwrite(STDERR, "Guarde SECRET_KEY solo en su gestor de claves y offline. PUBLIC_KEY va en la config del hosting.\n");
     exit(0);
 }
-if ($cmd !== 'decrypt' || !isset($argv[2])) {
-    fwrite(STDERR, "Uso: php decrypt-dump.php keygen | decrypt ARCHIVO.sql.gvbk [SALIDA.sql]\n");
+if (!in_array($cmd, ['decrypt', '--verify'], true) || !isset($argv[2])) {
+    fwrite(STDERR, "Uso: php decrypt-dump.php keygen | --verify ARCHIVO | decrypt ARCHIVO.sql.gvbk [SALIDA.sql]\n");
     exit(2);
 }
 $keyFile = getenv('GVBK_SECRET_KEY_FILE');
@@ -41,13 +42,45 @@ if ($secret === false || strlen($secret) !== SODIUM_CRYPTO_BOX_SECRETKEYBYTES) {
 }
 $pair = sodium_crypto_box_keypair_from_secretkey_and_publickey($secret, sodium_crypto_scalarmult_base($secret));
 $in = fopen($argv[2], 'rb');
-$out = isset($argv[3]) ? fopen($argv[3], 'xb') : STDOUT;
-if ($in === false || $out === false) {
-    fwrite(STDERR, "No se pudo abrir entrada o salida (la salida no se sobrescribe)\n");
+if ($in === false) {
+    fwrite(STDERR, "No se pudo abrir la entrada\n");
     exit(2);
 }
 try {
-    $n = SealedStream::decrypt($in, $out, $pair);
+    // Primero se autentica el archivo completo (sin escribir nada): un archivo truncado,
+    // alterado o con datos extra nunca emite ni un byte de SQL.
+    $n = SealedStream::decrypt($in, null, $pair);
+    if ($cmd === '--verify') {
+        fwrite(STDERR, "OK: $n bytes\n");
+        exit(0);
+    }
+    rewind($in);
+    $dest = $argv[3] ?? null;
+    $tmp = $dest === null ? null : $dest . '.part';
+    if ($dest !== null && file_exists($dest)) {
+        throw new RuntimeException('La salida ya existe; no se sobrescribe');
+    }
+    $old = umask(0077);
+    $out = $tmp === null ? STDOUT : fopen($tmp, 'xb');
+    umask($old);
+    if ($out === false) {
+        throw new RuntimeException('No se pudo abrir la salida');
+    }
+    try {
+        SealedStream::decrypt($in, $out, $pair);
+        if ($tmp !== null) {
+            fclose($out);
+            if (!rename($tmp, $dest)) {
+                throw new RuntimeException('No se pudo finalizar la salida');
+            }
+        }
+    } catch (Throwable $e) {
+        if ($tmp !== null) {
+            is_resource($out) && fclose($out);
+            @unlink($tmp);
+        }
+        throw $e;
+    }
 } catch (Throwable $e) {
     fwrite(STDERR, 'Error: ' . $e->getMessage() . "\n");
     exit(1);

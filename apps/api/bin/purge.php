@@ -16,6 +16,10 @@ if (PHP_SAPI !== 'cli') {
     exit(1);
 }
 
+if (function_exists('set_time_limit')) {
+    @set_time_limit(0);
+}
+
 $configPath = getenv('GUARDIA_CONFIG') ?: (rtrim((string) getenv('HOME'), '/') . '/guardia-config/config.php');
 if (!is_file($configPath)) {
     fwrite(STDERR, "purge_error: config_not_found\n");

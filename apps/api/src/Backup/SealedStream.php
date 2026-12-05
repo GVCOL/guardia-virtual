@@ -90,8 +90,8 @@ final class SealedStream
 
     /**
      * @param resource $in
-     * @param resource $out
-     * @return int plaintext bytes written
+     * @param resource|null $out null = verify only (authenticate the whole stream, write nothing)
+     * @return int plaintext bytes
      */
     public static function decrypt($in, $out, string $keypair): int
     {
@@ -119,9 +119,15 @@ final class SealedStream
                 throw new RuntimeException('Corrupt or tampered backup');
             }
             [$plain, $tag] = $r;
-            self::write($out, $plain);
+            if ($out !== null) {
+                self::write($out, $plain);
+            }
             $total += strlen($plain);
             if ($tag === SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL) {
+                $extra = fread($in, 1);
+                if ($extra !== '' && $extra !== false) {
+                    throw new RuntimeException('Trailing data after the final chunk');
+                }
                 return $total;
             }
         }

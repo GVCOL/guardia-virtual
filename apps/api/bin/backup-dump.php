@@ -22,6 +22,10 @@ $fail = static function (string $code): never {
     fwrite(STDERR, "backup_error: $code\n");
     exit(1);
 };
+if (function_exists('set_time_limit')) {
+    @set_time_limit(0);
+}
+
 $configPath = getenv('GUARDIA_CONFIG') ?: (rtrim((string) getenv('HOME'), '/') . '/guardia-config/config.php');
 if (!is_file($configPath)) {
     $fail('config_not_found');

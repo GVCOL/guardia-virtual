@@ -150,6 +150,18 @@ final class EncryptedBackupTest extends DbTestCase
         unlink($bad);
     }
 
+    public function testTrailingBytesAfterFinalChunkAreRejectedAndVerifyWritesNothing(): void
+    {
+        $this->seed(1);
+        $file = EncryptedBackup::create($this->pdo, $this->dir, $this->pub, $this->now());
+        $in = fopen($file, 'rb');
+        self::assertGreaterThan(0, SealedStream::decrypt($in, null, $this->pair));
+        $extra = $this->dir . '/extra.bin';
+        file_put_contents($extra, (string) file_get_contents($file) . 'x');
+        $this->expectOutcome(fn () => SealedStream::decrypt(fopen($extra, 'rb'), null, $this->pair));
+        unlink($extra);
+    }
+
     private function expectOutcome(callable $fn): void
     {
         try {
