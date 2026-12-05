@@ -113,7 +113,9 @@ final class Config
             }
             foreach (self::CONTACT_KEYS as $k) {
                 $v = $contact[$k];
-                if (!is_string($v) || $v === '' || strlen($v) > 120 || preg_match('/[\x00-\x1F\x7F]/', $v) === 1) {
+                if (!is_string($v) || $v === '' || strlen($v) > 120 || preg_match('/[\x00-\x1F\x7F]/', $v) === 1
+                    || stripos($v, 'CAMBIAR') !== false || str_ends_with(strtolower($v), '@example.com')) {
+                    // Placeholders from config.example.php must never reach a customer PDF.
                     throw new ConfigException('config_invalid_company_contact');
                 }
             }

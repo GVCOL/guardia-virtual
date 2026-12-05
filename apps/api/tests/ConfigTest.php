@@ -144,7 +144,7 @@ final class ConfigTest extends TestCase
     public function testCompanyContactOptionalAndValidated(): void
     {
         $this->assertNull(Config::fromArray($this->valid())->companyContact);
-        $ok = ['phone' => '+57 300 111 2233', 'whatsapp' => '+57 300 111 2233', 'email' => 'c@example.com'];
+        $ok = ['phone' => '+57 300 111 2233', 'whatsapp' => '+57 300 111 2233', 'email' => 'c@guardiavirtual.co'];
         $this->assertSame($ok, Config::fromArray($this->valid(['company_contact' => $ok]))->companyContact);
         $bad = [
             array_merge($ok, ['email' => 'not-an-email']),
@@ -154,6 +154,9 @@ final class ConfigTest extends TestCase
             array_merge($ok, ['phone' => "3\n00"]),
             array_merge($ok, ['whatsapp' => str_repeat('9', 121)]),
             array_merge($ok, ['phone' => 3001112233]),
+            array_merge($ok, ['phone' => 'CAMBIAR_TELEFONO']),
+            array_merge($ok, ['whatsapp' => 'cambiar_whatsapp']),
+            array_merge($ok, ['email' => 'contacto@example.com']),
             'x',
         ];
         foreach ($bad as $b) {
@@ -180,6 +183,13 @@ final class ConfigTest extends TestCase
     {
         $example = require __DIR__ . '/../config.example.php';
         // The only rejection of the raw example is an intended placeholder (the backup public key).
+        try {
+            Config::fromArray($example);
+            $this->fail('placeholder accepted');
+        } catch (ConfigException $e) {
+            $this->assertSame('config_invalid_company_contact', $e->getMessage());
+        }
+        $example['company_contact'] = ['phone' => '+57 300 111 2233', 'whatsapp' => '+57 300 111 2233', 'email' => 'c@guardiavirtual.co'];
         try {
             Config::fromArray($example);
             $this->fail('placeholder accepted');
