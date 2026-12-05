@@ -23,8 +23,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" className={inter.variable}>
       <body className="flex min-h-screen flex-col font-sans antialiased">
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary focus:outline-2 focus:outline-offset-2 focus:outline-on-surface"
+        >
+          Saltar al contenido
+        </a>
         <Header />
-        <div className="flex-1">{children}</div>
+        <main id="contenido" className="flex-1">
+          {children}
+        </main>
         <Footer />
         <WhatsAppButton />
       </body>

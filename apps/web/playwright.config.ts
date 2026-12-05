@@ -18,21 +18,27 @@ export default defineConfig({
     {
       // Built from tests/fixtures (published products), served on its own port.
       name: 'fixtures',
-      testMatch: ['products.spec.ts', 'sections.spec.ts', 'seo.spec.ts'],
+      testMatch: [
+        'products.spec.ts',
+        'sections.spec.ts',
+        'seo.spec.ts',
+        'a11y.spec.ts',
+      ],
       use: { baseURL: `http://localhost:${fixturesPort}` },
     },
     {
       // Real content built with fake WhatsApp/email env vars (contact.spec.ts).
       name: 'configured',
-      testMatch: ['contact.spec.ts', 'seo.spec.ts'],
+      testMatch: ['contact.spec.ts', 'seo.spec.ts', 'a11y.spec.ts'],
       use: { baseURL: `http://localhost:${configuredPort}` },
     },
   ],
   webServer: [
     {
-      command: `sh -c "[ -f out/index.html ] || pnpm build; pnpm exec serve out -l ${port} -c ../serve.json"`,
+      // Always rebuilds: never serves a stale export.
+      command: `sh -c "pnpm build && pnpm exec serve out -l ${port} -c ../serve.json"`,
       url: `http://localhost:${port}`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 240_000,
     },
     {

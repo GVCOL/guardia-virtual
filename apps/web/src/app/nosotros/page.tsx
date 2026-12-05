@@ -31,7 +31,7 @@ const points = [
 
 export default function AboutPage() {
   return (
-    <main>
+    <div>
       <Section className="pb-0 md:pb-0">
         <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
           Nosotros
@@ -64,6 +64,6 @@ export default function AboutPage() {
         </ul>
       </Section>
       <CtaBand />
-    </main>
+    </div>
   );
 }

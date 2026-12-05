@@ -25,7 +25,7 @@ const genericSteps = [
 export default function ServicesPage() {
   const services = getServices();
   return (
-    <main>
+    <div>
       <Section className="pb-0 md:pb-0">
         <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
           Servicios
@@ -98,6 +98,6 @@ export default function ServicesPage() {
       <div className="mt-16 md:mt-24">
         <CtaBand />
       </div>
-    </main>
+    </div>
   );
 }

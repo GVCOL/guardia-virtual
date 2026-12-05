@@ -50,7 +50,7 @@ export default async function ProductPage({
   const link =
     'text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
   return (
-    <main>
+    <div>
       <Section>
         <nav aria-label="Ruta de navegación" className="mb-8">
           <ol className="flex flex-wrap items-center gap-2 text-label-md text-on-surface-variant">
@@ -138,6 +138,6 @@ export default async function ProductPage({
           </div>
         </div>
       </Section>
-    </main>
+    </div>
   );
 }

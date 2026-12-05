@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
 export default function ProjectsPage() {
   const projects = getProjects();
   return (
-    <main>
+    <div>
       <Section className="pb-0 md:pb-0">
         <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
           Proyectos
@@ -42,6 +42,6 @@ export default function ProjectsPage() {
         )}
       </Section>
       {projects.length > 0 && <CtaBand />}
-    </main>
+    </div>
   );
 }

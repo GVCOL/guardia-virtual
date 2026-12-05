@@ -21,7 +21,7 @@ export default function QuotePage() {
   const whatsappUrl = buildWhatsAppUrl('Hola, quiero cotizar');
 
   return (
-    <main>
+    <div>
       <Section>
         <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
           Cotizar
@@ -52,6 +52,6 @@ export default function QuotePage() {
           </Button>
         </div>
       </Section>
-    </main>
+    </div>
   );
 }

@@ -25,7 +25,7 @@ export default function ProductsPage() {
     card: <ProductCard product={p} />,
   }));
   return (
-    <main>
+    <div>
       <Section className="pb-0 md:pb-0">
         <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
           Productos
@@ -47,6 +47,6 @@ export default function ProductsPage() {
           </Suspense>
         )}
       </Section>
-    </main>
+    </div>
   );
 }

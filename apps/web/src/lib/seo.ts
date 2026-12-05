@@ -98,7 +98,9 @@ export function pageMetadata({
   siteUrl?: string;
 }): Metadata {
   const configured = origin(siteUrl) !== '';
-  const fullTitle = `${title} | ${siteConfig.name}`;
+  const fullTitle = title.includes(siteConfig.name)
+    ? title
+    : `${title} | ${siteConfig.name}`;
   const images = configured
     ? [{ url: LOGO_PATH, width: 1600, height: 1366, alt: siteConfig.name }]
     : undefined;

@@ -117,6 +117,16 @@ test.describe('with a configured site url', () => {
         'href',
         `${FAKE_ORIGIN}${route}`,
       );
+      for (const sel of [
+        'meta[property="og:title"]',
+        'meta[name="twitter:title"]',
+      ]) {
+        const og = (await page.locator(sel).getAttribute('content')) ?? '';
+        expect(og, `${route} ${sel}`).not.toMatch(
+          /Guardia Virtual \| .*Guardia Virtual/,
+        );
+        expect(og, `${route} ${sel}`).toContain('Guardia Virtual');
+      }
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
         'content',
         `${FAKE_ORIGIN}/brand/logo-ojo-rojo-con-eslogan.jpg`,

@@ -10,19 +10,21 @@ import {
   serializeJsonLd,
 } from '../lib/seo';
 
+const homeTitle = 'Guardia Virtual | Seguridad electrónica en Antioquia';
+
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: 'Guardia Virtual',
+    title: homeTitle,
     description:
       'Cámaras de seguridad e internet satelital en Antioquia: venta, instalación y soporte hechos directamente por sus dueños.',
     path: '/',
   }),
-  title: { absolute: 'Guardia Virtual | Seguridad electrónica en Antioquia' },
+  title: { absolute: homeTitle },
 };
 
 export default function Home() {
   return (
-    <main>
+    <div>
       <script
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: inline JSON-LD data, not executable; `<` is escaped by serializeJsonLd and the content is built from static config.
@@ -35,6 +37,6 @@ export default function Home() {
       <ServicesPreview />
       <FeaturedProducts />
       <CtaBand />
-    </main>
+    </div>
   );
 }

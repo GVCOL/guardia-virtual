@@ -23,7 +23,7 @@ export default function ContactPage() {
   const hasChannels = Boolean(whatsappUrl || email);
 
   return (
-    <main>
+    <div>
       <Section className="pb-0 md:pb-0">
         <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
           Contacto
@@ -89,6 +89,6 @@ export default function ContactPage() {
           </li>
         </ul>
       </Section>
-    </main>
+    </div>
   );
 }
