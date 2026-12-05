@@ -15,7 +15,7 @@ Responsables: **dueños** (negocio, precios, correo) y **desarrollador** (técni
 ## 2. Hosting y `config.php`
 
 - [ ] PHP 8.3 fijado en PHP Selector (no "native") con las extensiones activadas: `pdo_mysql`, `mbstring`, `openssl`, `curl`, `sodium`, `ctype`, `filter`, `hash`. Desarrollador. Verificar: cPanel > PHP Selector muestra 8.3 con esas casillas marcadas; `/usr/local/bin/ea-php83 -m` (por cron de una vez) las lista.
-- [ ] `max_execution_time` >= 60 s (un envío con dos correos puede tardar unos 30 s). Desarrollador. Verificar: PHP Selector > Opciones.
+- [ ] `max_execution_time` >= 60 s (un envío con dos correos suele tardar unos 30 s en el peor caso, solo como estimación: DNS, TLS, AUTH y un servidor detenido a mitad de DATA no tienen tope). Desarrollador. Verificar: PHP Selector > Opciones.
 - [ ] `config.php` creado FUERA de la carpeta pública (`~/guardia-config/config.php`), directorio 700 y archivo 0600, con todas las claves de `apps/api/config.example.php`. Desarrollador. Verificar: `ls -l` en File Manager y revisar cada clave:
   - `db` (`dsn`, `user`, `pass`) de la base real.
   - `site_origin` EXACTO (esquema + host, sin barra final), igual a `NEXT_PUBLIC_SITE_URL`.

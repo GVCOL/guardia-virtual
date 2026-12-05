@@ -42,6 +42,6 @@ Estado: CASI COMPLETO. Fecha: 2026-12-04. Fuentes: capturas de cPanel (inicio, P
 
 ## Consecuencias para el diseño
 
-- **Correo y tiempo de ejecución:** la petición de cotización envía dos correos por SMTP en la misma petición (conexión única, 8 s de espera por paso; no se intenta el segundo correo si el primero falla por conexión o tarda más de 12 s). La espera máxima aceptada es de unos 30 s, por lo que `max_execution_time` del hosting debe ser mayor (pedir 60 s).
+- **Correo y tiempo de ejecución:** la petición de cotización envía dos correos por SMTP en la misma petición (conexión única, 8 s de espera por paso; no se intenta el segundo correo si el primero falla por conexión o tarda más de 12 s). La espera típica en el peor caso es de unos 30 s, pero es una ESTIMACIÓN, no un tope: no están acotados la resolución DNS, el handshake TLS ni los pasos AUTH (hasta 8 s cada uno antes de la comprobación de 12 s), ni un servidor que se detenga a mitad de DATA. `max_execution_time` del hosting debe ser >= 60 s (pedir 60 s).
 - **Transferencia internacional de datos:** los datos de las cotizaciones quedan en Alemania. La política de tratamiento y la casilla de autorización deben informarlo. Pregunta para el abogado (en `docs/legal/preguntas-para-abogado.md`).
 - **Backups del proveedor:** JetBackup 5 ayuda, pero no reemplaza el respaldo propio cifrado fuera del hosting que pide el diseño.

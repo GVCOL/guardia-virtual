@@ -12,6 +12,7 @@ apps/api/bin/dev phpunit
 apps/api/bin/dev php -v
 ```
 
+- Ejecutar siempre primero `apps/api/bin/dev composer install` y solo después `phpunit` (sin `vendor/` no hay PHPUnit). Lo mismo aplica a la ejecución equivalente a CI.
 - Subcomandos: `composer`, `php`, `phpunit`, `serve`.
 - Usar siempre `composer install` (nunca `update`) para respetar `composer.lock`.
 - Las dependencias están fijadas a versiones exactas con al menos 7 días de publicadas.
@@ -27,6 +28,7 @@ La imagen local de PHP se define en `Containerfile` (PHP 8.3 con `pdo_mysql`); `
 Las pruebas de base de datos (`tests/Db`) leen `TEST_DB_DSN`, `TEST_DB_USER` y `TEST_DB_PASS`. Sin ellas se reportan como OMITIDAS (no verdes en silencio). Cada prueba crea y borra su propia base `guardia_test_<aleatorio>`; se niega a usar un DSN con otro nombre de base.
 
 ```bash
+apps/api/bin/dev composer install --no-interaction --prefer-dist   # primero, si no hay vendor/
 apps/api/bin/test-db start        # MariaDB 11.4 desechable en 127.0.0.1:33306, clave aleatoria
 eval "$(apps/api/bin/test-db env)" # exporta TEST_DB_DSN, TEST_DB_USER, TEST_DB_PASS
 apps/api/bin/dev phpunit
@@ -46,7 +48,7 @@ Tras guardar la cotización, `MailQuoteNotifier` envía dos correos independient
 
 - Extensiones PHP requeridas (también en el hosting): `mbstring`, `openssl`, `ctype`, `filter`, `hash`, además de `pdo_mysql` y `curl`.
 - `MailerFactory::fromConfig`: con `smtp` vacío (`[]`) solo se acepta si `site_origin` es `localhost`/`127.0.0.1` (usa `NullMailer`, que no envía nada, devuelve `false` y registra `mail_null_mailer`: las cotizaciones de desarrollo quedan `mail_failed`, `notified:false`). En cualquier otro origen falla cerrado con `config_missing_smtp` (500 genérico). Con claves, todas son obligatorias: `host`, `port`, `secure` (`ssl` = SMTPS 465, `tls` = STARTTLS 587), `user`, `pass`, `from_email`, `from_name`. Verificación del certificado siempre activa.
-- Tiempos: una sola conexión SMTP para ambos correos (keep-alive), conexión y lectura con 8 s y espera por respuesta de comando de 8 s. Primero se envía el correo a los dueños y luego el del cliente; si el primero falla por pérdida de conexión o tardó más de 12 s, no se intenta el segundo (`mail_deadline_exceeded`). Espera máxima aceptada: unos 30 s (12 s hasta decidir más un envío completo); `max_execution_time` del hosting debe ser mayor (pedir 60 s).
+- Tiempos: una sola conexión SMTP para ambos correos (keep-alive), conexión y lectura con 8 s y espera por respuesta de comando de 8 s. Primero se envía el correo a los dueños y luego el del cliente; si el primero falla por pérdida de conexión o tardó más de 12 s, no se intenta el segundo (`mail_deadline_exceeded`). Espera típica en el peor caso medido: unos 30 s (12 s hasta decidir más un envío completo). Es una ESTIMACIÓN, no un tope: no están acotados la resolución DNS, el handshake TLS ni los pasos AUTH (hasta 8 s cada uno antes de la comprobación de 12 s), ni un servidor que se detenga a mitad de DATA. `max_execution_time` del hosting debe ser >= 60 s (pedir 60 s).
 - Claves opcionales: `company_name` (por defecto `Guardia Virtual`) y `privacy_contact_email` (si falta, no se muestra en el correo).
 - El correo al cliente usa como Reply-To el primer correo de `owners_emails`; el de los dueños, el correo del cliente.
 - Las plantillas están en `templates/` (se despliegan con la app, fuera del web root) y todo valor pasa por `$e()`/`$t()`.
