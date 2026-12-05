@@ -9,6 +9,7 @@ Responsables: **dueños** (negocio, precios, correo) y **desarrollador** (técni
 - [ ] Política de tratamiento de datos revisada por el abogado y publicada: sin marcadores `BORRADOR`, `{{` ni `[VALIDAR CON ABOGADO`. Abogado + dueños. Verificar: `pnpm --filter @guardia/web check:policy` en verde.
 - [ ] Entrada de la política agregada a `policy_versions` en `config.php` ANTES de desplegar el sitio. Desarrollador. Verificar: `POLICY_EFFECTIVE_DATE=AAAA-MM-DD pnpm --filter @guardia/web policy:entry` imprime la línea y esa línea está en `config.php`; si falta, el API responde 422 (`policyVersion`).
 - [ ] Variable de repositorio `POLICY_EFFECTIVE_DATE` (`AAAA-MM-DD`) igual a la vigencia de la política. Desarrollador. Verificar: el paso "Check data policy is ready" del flujo del sitio pasa.
+- [ ] La política nombra a Cloudflare como encargado del tratamiento (Turnstile recibe la IP del visitante y un desafío del navegador) y menciona la transmisión internacional de datos. Dueños + abogado. Verificar: leer el texto publicado en `/politica-de-datos/` y encontrar a Cloudflare y la transferencia internacional.
 - [ ] Datos de municipios contrastados con DANE (hoy salen de Wikipedia, `packages/pricing/data/antioquia-municipios.json`). Desarrollador. Verificar: lista comparada con la divipola de DANE, diferencias corregidas.
 
 ## 2. Hosting y `config.php`
@@ -39,8 +40,8 @@ Responsables: **dueños** (negocio, precios, correo) y **desarrollador** (técni
 ## 4. Base de datos y despliegue del API
 
 - [ ] Variables `DEPLOY_API_PUBLIC_DIR`, `DEPLOY_API_APP_DIR` y `DEPLOY_API_APP_RELATIVE_PATH` creadas (la última como variable de REPOSITORIO), según `ops/deploy/README.md`. Desarrollador. Verificar: el paso "Check API deploy configuration" del flujo pasa.
-- [ ] Cuenta FTP que alcanza la raíz web y la carpeta privada de la aplicación. Desarrollador. Verificar: conectar por FTPS y ver ambas.
-- [ ] API desplegado con Actions > Deploy API. Desarrollador. Verificar: flujo en verde y `guardia-app/` presente fuera de `public_html/`.
+- [ ] Cuenta FTP que alcanza la raíz web y la carpeta privada de la aplicación. La cuenta actual está restringida a la carpeta del sitio (según `ops/deploy/README.md`), así que probablemente haga falta una cuenta FTP NUEVA con raíz en el inicio de cPanel. `DEPLOY_USER` y `DEPLOY_PASSWORD` son compartidos por el despliegue del sitio y el del API; cambiar de cuenta cambia el inicio FTP, por lo que `DEPLOY_WEB_DIR` debe rebasarse (por ejemplo `public_html/`), el estado de sincronización del sitio parecerá nuevo y el primer despliegue del sitio volverá a subir todo: entonces la prueba del centinela de la sección 5 es OBLIGATORIA. Desarrollador. Verificar: conectar por FTPS y ver ambas carpetas.
+- [ ] API desplegado con Actions > Deploy API, vigilando la primera ejecución real (el `composer install --no-dev` y el ensamblado nunca corrieron fuera de pruebas). Desarrollador. Verificar: flujo en verde y `guardia-app/` presente fuera de `public_html/`; ANTES de migrar, descargar y revisar el artefacto `api-deploy`: sin `tests/`, sin `phpunit`, sin `config*.php`, `public/app-root.php` coincide con `DEPLOY_API_APP_RELATIVE_PATH` y `app/vendor` sin paquetes de desarrollo.
 - [ ] Migraciones aplicadas con un cron de un solo uso, que luego se ELIMINA. Desarrollador. Verificar: `migrate.log` dice `Migrations applied: N`; en phpMyAdmin existen `schema_migrations`, `consents`, `quotes` y `rate_limits` y la tabla de migraciones lista 001 a 003; la tarea de cron ya no existe.
 - [ ] Rutas protegidas. Desarrollador. Verificar: `curl -i https://dominio/api/quote` (GET) devuelve 405 con `Allow: POST`; `https://dominio/api/app-root.php`, `https://dominio/api/config.php` y `https://dominio/api/../src/` (y `vendor/`) devuelven 403 o 404; no existe `public_html/guardia-app/`.
 
@@ -48,6 +49,7 @@ Responsables: **dueños** (negocio, precios, correo) y **desarrollador** (técni
 
 - [ ] Variables de repositorio `NEXT_PUBLIC_QUOTER_ENABLED=true`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `POLICY_EFFECTIVE_DATE` creadas en GitHub. Desarrollador. Verificar: Settings > Secrets and variables > Actions.
 - [ ] Sitio desplegado (`deploy-web.yml`) con los pasos `check:pricing-ready` y `check:policy` en verde. Desarrollador. Verificar: el flujo termina en verde; si falla, no se publica nada.
+- [ ] Prueba del centinela: el despliegue del sitio no borra el API. Antes del primer despliegue del sitio con el API ya en su sitio, crear a mano `<raíz web>/api/sentinel.txt` en File Manager. Después del despliegue: siguen existiendo `api/sentinel.txt`, `api/quote.php` y `api/.ftp-deploy-sync-state.json`; `curl -i -X GET https://dominio/api/quote` sigue devolviendo 405; el `.ftp-deploy-sync-state.json` de la raíz web no lista rutas `api/`. Borrar el centinela. Repetir tras cualquier cambio de cuenta FTP o de `DEPLOY_WEB_DIR`. Desarrollador.
 - [ ] Comprobaciones del sitio. Desarrollador. Verificar: `curl -I https://dominio/cotizar/` devuelve 200 y su HTML no contiene `noindex`; `curl -I https://dominio/politica-de-datos/` devuelve 200; `curl -s https://dominio/sitemap.xml` lista ambas; `curl -s https://dominio/robots.txt` correcto.
 
 ## 6. Respaldos y retención
