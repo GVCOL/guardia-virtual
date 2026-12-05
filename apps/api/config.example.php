@@ -25,6 +25,9 @@ return [
     'ip_hash_secret' => 'CAMBIAR_MINIMO_32_CARACTERES_ALEATORIOS',
     'owners_emails' => ['dueno@example.com'],
     // versión de la política => sha256 del texto publicado en esa versión.
+    // Agregue la entrada ANTES de desplegar el sitio con la política nueva;
+    // `pnpm --filter @guardia/web policy:entry` imprime la línea exacta.
+    // Los valores de abajo son de ejemplo, no son reales.
     'policy_versions' => [
         '2026-12' => '0000000000000000000000000000000000000000000000000000000000000000',
     ],

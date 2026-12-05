@@ -46,6 +46,14 @@ node scripts/build-configured.mjs
 
 `scripts/build-quoter.mjs` construye con `NEXT_PUBLIC_QUOTER_ENABLED=true`, la clave de PRUEBA de Turnstile de Cloudflare (`1x00000000000000000000AA`) y valores ficticios de sitio y WhatsApp, a `out-quoter/` (`.quoter-img/`, ignorados por git). Las pruebas interceptan el script de Turnstile y `/api/quote`: nunca hay red real.
 
+## Política de datos
+
+`/politica-de-datos/` existe solo con `NEXT_PUBLIC_QUOTER_ENABLED=true` (con el cotizador apagado ni la ruta, ni el enlace del pie, ni la entrada del sitemap existen: el archivo `page.policy.tsx` solo es página si `next.config.ts` habilita la extensión `policy.tsx`). `scripts/build-policy.mjs` (corre en `build`, `dev` y `typecheck`) lee `POLICY_SOURCE` (por defecto `docs/legal/politica-tratamiento-datos.md`), normaliza CRLF a LF, calcula el sha256 y la versión `YYYY-MM-DD-<8 hex>` (fecha de `POLICY_EFFECTIVE_DATE` o del último commit del archivo; en clones superficiales es obligatoria la variable) y genera `src/generated/` (ignorado por git; cada build usa su `POLICY_GENERATED_DIR`). Con el cotizador activo el script falla si el texto contiene `BORRADOR`, `{{`, `[VALIDAR CON ABOGADO` o `Estado: BORRADOR`, indicando marcador y línea.
+
+- `pnpm --filter @guardia/web check:policy`: solo valida (estricto siempre).
+- `pnpm --filter @guardia/web policy:entry`: imprime la línea para `policy_versions` del API (ver `apps/api/README.md`).
+- `build-quoter.mjs` usa el texto de PRUEBA `tests/fixtures/policy/politica-de-datos.md` con `POLICY_EFFECTIVE_DATE=2026-12-01`; ese build nunca se despliega, y el flujo de despliegue valida el texto real, no el de prueba.
+
 ## Pruebas
 
 - `pnpm test`: pruebas unitarias (vitest).

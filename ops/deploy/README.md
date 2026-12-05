@@ -25,6 +25,9 @@ El job `build` no usa el entorno `production` (no tiene secretos), así que esta
 - `NEXT_PUBLIC_WHATSAPP_NUMBER`: número de WhatsApp (solo dígitos con prefijo de país).
 - `NEXT_PUBLIC_CONTACT_EMAIL`: correo de contacto.
 - `NEXT_PUBLIC_QUOTER_ENABLED` (opcional): con `true` el build activa el cotizador y el flujo exige `check:pricing-ready` (falla si las reglas son de relleno); con otro valor o vacía, el cotizador queda apagado y el chequeo se omite.
+- `POLICY_EFFECTIVE_DATE` (obligatoria si el cotizador está activo): fecha de vigencia de la política de datos, `YYYY-MM-DD`. El clon del flujo es superficial y no da una fecha de git confiable. Con el cotizador activo el flujo ejecuta `pnpm --filter @guardia/web check:policy` (junto a `check:pricing-ready`) y falla si `docs/legal/politica-tratamiento-datos.md` aún tiene `BORRADOR`, `{{` o `[VALIDAR CON ABOGADO`. La versión publicada es `YYYY-MM-DD-<8 primeros hex del sha256>`.
+
+**Regla de versiones de política:** antes de desplegar una versión nueva de la política, agregue su entrada a `policy_versions` en la configuración del API (`pnpm --filter @guardia/web policy:entry` imprime la línea exacta) y solo después despliegue el sitio. Si no, el API rechaza el consentimiento con 422 (`policyVersion`).
 
 `NEXT_PUBLIC_SITE_URL` (repositorio) y `SITE_URL` (entorno `production`) deben tener EXACTAMENTE el mismo valor, y ser un origen sin ruta (`https://dominio`). `verify-site.sh` falla si el origen del sitemap difiere del de `SITE_URL`; `ALLOW_HTTP=1` y `ALLOW_ORIGIN_MISMATCH=1` son solo para pruebas locales y el flujo no los define.
 

@@ -57,11 +57,22 @@ jobs:
           NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
           NEXT_PUBLIC_QUOTER_ENABLED: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+          # Required (YYYY-MM-DD) when the quoter is on: shallow clones have no
+          # reliable git date for the policy. Never set POLICY_SOURCE here.
+          POLICY_EFFECTIVE_DATE: ${{ vars.POLICY_EFFECTIVE_DATE }}
 
       # Only when the quoter is on: placeholder prices must never go live.
       - name: Check pricing rules are ready
         if: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED == 'true' }}
         run: pnpm --filter @guardia/pricing check:pricing-ready
+
+      # Only when the quoter is on: the draft policy and the e2e test fixture
+      # must never go live. Uses the real docs/legal text (no POLICY_SOURCE).
+      - name: Check data policy is ready
+        if: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED == 'true' }}
+        env:
+          POLICY_EFFECTIVE_DATE: ${{ vars.POLICY_EFFECTIVE_DATE }}
+        run: pnpm --filter @guardia/web check:policy
 
       - name: Require NEXT_PUBLIC_SITE_URL
         env:
@@ -84,8 +95,9 @@ jobs:
           fi
           if [ "$QUOTER_ENABLED" = "true" ]; then
             grep -q '/cotizar/' "$f" || { echo "$f must list /cotizar/ when the quoter is enabled" >&2; exit 1; }
-          elif grep -q '/cotizar/' "$f"; then
-            echo "$f must not contain /cotizar/ while the quoter is disabled" >&2
+            grep -q '/politica-de-datos/' "$f" || { echo "$f must list /politica-de-datos/ when the quoter is enabled" >&2; exit 1; }
+          elif grep -q '/cotizar/' "$f" || grep -q '/politica-de-datos/' "$f"; then
+            echo "$f must not contain /cotizar/ or /politica-de-datos/ while the quoter is disabled" >&2
             exit 1
           fi
 

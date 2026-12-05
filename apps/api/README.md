@@ -69,6 +69,8 @@ Entrada: JSON de máximo 16 KiB (`Content-Type: application/json`):
 }
 ```
 
+`policyVersion` debe estar en `policy_versions` de la configuración (versión => sha256 del texto de la política); el API guarda ese sha256 con cada consentimiento. Regla: antes de desplegar una versión nueva de la política, agregue su entrada a `policy_versions` y solo después despliegue el sitio. La línea exacta (`'<versión>' => '<sha256>',`) la imprime `pnpm --filter @guardia/web policy:entry` (con `POLICY_EFFECTIVE_DATE=YYYY-MM-DD` si el repositorio es superficial). Deje las versiones anteriores en el mapa mientras haya páginas en caché que las envíen.
+
 `website` es el campo trampa y debe ir vacío. `estimate` se acepta pero se ignora: el precio siempre lo calcula el servidor. `contact` lleva exactamente `name`, `email` y `phone`; los campos planos `name`/`email`/`phone` en el nivel superior ya no se aceptan. Cualquier otra clave (también dentro de `details`, `contact` y `consent`) da 422. En los 422 las claves de error son planas: `kind`, `property`, `zones`, `cameras`, `level`, `municipio`, `name`, `email`, `phone`, `consent`, `policyVersion`, `turnstileToken`, y además `details`/`contact` si el objeto no es válido y `body` para claves desconocidas. Las IPv6 se agrupan por prefijo /64 (y las IPv4 mapeadas como IPv4) antes de calcular `ip_hash`.
 
 Respuestas: 201 `{ok, quoteId, estimate, notified}`; 422 `{ok:false, errors:{campo: mensaje}}`; 429 `{ok:false, error:'rate_limited'}` (5 peticiones por hora por `ip_hash`; la sexta falla); 200 `{ok:true}` sin `quoteId` para el campo trampa (no guarda nada); 403 origen distinto de `site_origin`; 405 (con `Allow: POST`), 413, 415 y 500 genéricos. No hay cabeceras CORS: solo mismo origen.
