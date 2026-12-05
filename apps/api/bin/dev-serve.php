@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Db/Migrator.php';
+require __DIR__ . '/../vendor/autoload.php';
 
+use Guardia\Api\Admin\Auth;
 use Guardia\Api\Db\Migrator;
 
 // Dev-only: prepares a throwaway database + runtime config (nothing secret is committed) and
@@ -28,6 +29,9 @@ $admin->exec("DROP DATABASE IF EXISTS `$name`");
 $admin->exec("CREATE DATABASE `$name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 $pdo = new PDO("$serverDsn;dbname=$name", $user, $pass, $opts);
 Migrator::run($pdo, $root . '/migrations');
+// Throwaway dev owner for /api/admin/ (random password, printed once; this database is dropped on every start).
+$devAdminPassword = bin2hex(random_bytes(8));
+Auth::createAdmin($pdo, 'owner@example.com', $devAdminPassword, new DateTimeImmutable('now', new DateTimeZone('UTC')));
 
 // Task 9 copies these at deploy; for dev they are copied here (git-ignored).
 foreach ([
@@ -56,7 +60,10 @@ file_put_contents("$tmp/config.php", '<?php return ' . var_export($config, true)
 chmod("$tmp/config.php", 0600);
 file_put_contents("$tmp/router.php", '<?php $p = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);'
     . ' if ($p === "/api/quote" || $p === "/api/quote/" || $p === "/quote.php") { require ' . var_export($root . '/public/quote.php', true) . '; return true; }'
+    . ' if ($p === "/api/admin/" || $p === "/api/admin/index.php") { require ' . var_export($root . '/public/admin/index.php', true) . '; return true; }'
+    . ' if ($p === "/api/admin/admin.css") { header("Content-Type: text/css"); readfile(' . var_export($root . '/public/admin/admin.css', true) . '); return true; }'
     . ' http_response_code(404); return true;');
 putenv("GUARDIA_CONFIG=$tmp/config.php");
 fwrite(STDERR, "Dev server on http://127.0.0.1:$port (POST /api/quote, token 'dev-ok')\n");
+fwrite(STDERR, "Owners view: http://127.0.0.1:$port/api/admin/ (owner@example.com / $devAdminPassword)\n");
 passthru(sprintf('php -S 127.0.0.1:%s -t %s %s', escapeshellarg($port), escapeshellarg($root . '/public'), escapeshellarg("$tmp/router.php")));

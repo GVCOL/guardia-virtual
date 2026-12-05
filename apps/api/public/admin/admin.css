@@ -1,0 +1,51 @@
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #222;
+  font-size: 15px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: #f2f2f2;
+}
+main {
+  padding: 16px;
+}
+.narrow {
+  max-width: 360px;
+  margin: 40px auto;
+}
+label {
+  display: block;
+  margin: 0 0 12px;
+}
+input {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.search label {
+  display: inline-block;
+  width: 320px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  border-bottom: 1px solid #ddd;
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+}
+.error {
+  color: #a00000;
+}
+.pager a {
+  margin-right: 12px;
+}
