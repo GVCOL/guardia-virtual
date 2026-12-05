@@ -23,3 +23,7 @@ apps/web/.configured-img
 
 # lighthouse ci output
 .lighthouseci
+
+# phpunit
+.phpunit.result.cache
+.phpunit.cache
