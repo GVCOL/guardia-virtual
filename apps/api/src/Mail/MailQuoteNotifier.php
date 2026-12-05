@@ -16,13 +16,16 @@ final class MailQuoteNotifier implements QuoteNotifier
     /** @var \Closure(): float monotonic seconds */
     private readonly \Closure $clock;
 
-    /** @param (\Closure(): float)|null $clock */
+    /**
+     * @param (\Closure(): float)|null $clock
+     * @param QuotePdf|(\Closure(array, array): string)|null $pdf renderer; the closure form is a test seam
+     */
     public function __construct(
         private readonly Mailer $mailer,
         private readonly QuoteMailBuilder $builder,
         private readonly Logger $logger,
         ?\Closure $clock = null,
-        private readonly ?QuotePdf $pdf = null,
+        private readonly QuotePdf|\Closure|null $pdf = null,
     ) {
         $this->clock = $clock ?? static fn (): float => hrtime(true) / 1e9;
     }
@@ -58,7 +61,8 @@ final class MailQuoteNotifier implements QuoteNotifier
             return null;
         }
         try {
-            return $this->pdf->render([
+            $render = $this->pdf instanceof QuotePdf ? $this->pdf->render(...) : $this->pdf;
+            return $render([
                 'public_id' => $id,
                 'created_at' => $quote['createdAt'] ?? null,
                 'name' => $quote['name'] ?? null,

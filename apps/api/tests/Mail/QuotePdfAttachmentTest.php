@@ -35,7 +35,7 @@ final class QuotePdfAttachmentTest extends TestCase
             'property' => 'casa', 'zones' => ['patio', 'entrada'], 'cameras' => 3, 'level' => 'estandar'];
     }
 
-    private function notify(FakeMailer $mailer, ?QuotePdf $pdf): bool
+    private function notify(FakeMailer $mailer, QuotePdf|\Closure|null $pdf): bool
     {
         $this->logs = [];
         $logger = new Logger(function (string $l): void {
@@ -87,6 +87,31 @@ final class QuotePdfAttachmentTest extends TestCase
         $this->assertStringContainsString('Total estimado', $client->html);
         $this->assertStringNotContainsString('Adjuntamos', $client->html);
         $this->assertStringNotContainsString('Adjuntamos', $client->text);
+        $this->assertSame(['guardia: pdf_render_failed id=ABCDEFGH2345'], $this->logs);
+        $dump = implode("\n", $this->logs);
+        foreach (['ana@example.com', 'owner@example.com', '3001234567', 'Ana', 'Pérez'] as $pii) {
+            $this->assertStringNotContainsString($pii, $dump);
+        }
+    }
+
+    public static function nonPdfFailures(): array
+    {
+        return [
+            'TypeError' => [static fn (): \Throwable => new \TypeError('ana@example.com 3001234567')],
+            'RuntimeException' => [static fn (): \Throwable => new \RuntimeException('Ana Pérez')],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('nonPdfFailures')]
+    public function testAnyThrowableFromRendererIsContained(\Closure $make): void
+    {
+        $m = new FakeMailer();
+        $this->assertTrue($this->notify($m, static function (array $q, array $e) use ($make): string {
+            throw $make();
+        }));
+        [$owners, $client] = $this->split($m);
+        $this->assertSame([], $client->attachments);
+        $this->assertSame([], $owners->attachments);
         $this->assertSame(['guardia: pdf_render_failed id=ABCDEFGH2345'], $this->logs);
         $dump = implode("\n", $this->logs);
         foreach (['ana@example.com', 'owner@example.com', '3001234567', 'Ana', 'Pérez'] as $pii) {
