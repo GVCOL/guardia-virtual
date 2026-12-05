@@ -1,0 +1,101 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  getProduct,
+  getProducts,
+  getProjects,
+  getServices,
+} from '../src/content/load';
+
+const fixtures = join(__dirname, 'fixtures');
+let dir: string;
+
+const product = (o: Record<string, unknown> = {}) => ({
+  slug: 'cam-a',
+  name: 'Camara A',
+  category: 'camara',
+  summary: 'Resumen',
+  specs: [],
+  images: ['/img/a.jpg'],
+  draft: false,
+  ...o,
+});
+
+function write(sub: string, file: string, data: unknown) {
+  mkdirSync(join(dir, sub), { recursive: true });
+  writeFileSync(join(dir, sub, file), JSON.stringify(data));
+}
+
+beforeEach(() => {
+  mkdirSync(fixtures, { recursive: true });
+  dir = mkdtempSync(join(fixtures, 'tmp-'));
+});
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+describe('content loaders', () => {
+  it('excludes drafts and products without images, sorts by name', () => {
+    write('products', 'b.json', product({ slug: 'b', name: 'Zeta' }));
+    write('products', 'a.json', product({ slug: 'a', name: 'Alfa' }));
+    write('products', 'd.json', product({ slug: 'd', draft: true }));
+    write('products', 'n.json', product({ slug: 'n', images: [] }));
+    expect(getProducts(dir).map((p) => p.slug)).toEqual(['a', 'b']);
+    expect(getProduct('b', dir)?.name).toBe('Zeta');
+    expect(getProduct('d', dir)).toBeUndefined();
+  });
+
+  it('throws on duplicate slug naming both files', () => {
+    write('products', 'one.json', product());
+    write('products', 'two.json', product());
+    expect(() => getProducts(dir)).toThrow(/one\.json[\s\S]*two\.json/);
+  });
+
+  it('reports file path and field for a missing name, even in drafts', () => {
+    const { name: _n, ...rest } = product({ draft: true });
+    write('products', 'bad.json', rest);
+    expect(() => getProducts(dir)).toThrow(/bad\.json/);
+    expect(() => getProducts(dir)).toThrow(/name/);
+  });
+
+  it.each([0, -5])('rejects priceFromCop %s', (price) => {
+    write('products', 'p.json', product({ priceFromCop: price }));
+    expect(() => getProducts(dir)).toThrow(/priceFromCop/);
+  });
+
+  it('rejects non url-safe slugs', () => {
+    write('products', 'p.json', product({ slug: 'Bad Slug' }));
+    expect(() => getProducts(dir)).toThrow(/slug/);
+  });
+
+  it('returns empty lists for empty or missing folders', () => {
+    mkdirSync(join(dir, 'services'));
+    expect(getServices(dir)).toEqual([]);
+    expect(getProjects(dir)).toEqual([]);
+    expect(getProducts(dir)).toEqual([]);
+  });
+
+  it('filters services by draft and projects by draft and images', () => {
+    const svc = {
+      slug: 's',
+      name: 'S',
+      summary: 'x',
+      steps: ['a'],
+      draft: false,
+    };
+    write('services', 's.json', svc);
+    write('services', 'd.json', { ...svc, slug: 'd', draft: true });
+    const prj = {
+      slug: 'p',
+      title: 'P',
+      municipio: 'M',
+      summary: 'x',
+      images: ['/i.jpg'],
+      year: 2025,
+      draft: false,
+    };
+    write('projects', 'p.json', prj);
+    write('projects', 'q.json', { ...prj, slug: 'q', images: [] });
+    expect(getServices(dir).map((s) => s.slug)).toEqual(['s']);
+    expect(getProjects(dir).map((p) => p.slug)).toEqual(['p']);
+  });
+});

@@ -1,0 +1,11 @@
+{
+  "slug": "mantenimiento",
+  "name": "Mantenimiento de sistemas de seguridad",
+  "summary": "Revisión y mantenimiento de sistemas de videovigilancia ya instalados.",
+  "steps": [
+    "Revisión del sistema",
+    "Ajustes y reparaciones",
+    "Informe al cliente"
+  ],
+  "draft": true
+}
