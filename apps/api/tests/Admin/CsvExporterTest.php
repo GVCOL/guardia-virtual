@@ -78,4 +78,18 @@ final class CsvExporterTest extends TestCase
     {
         $this->assertCount(1, $this->parse(CsvExporter::toCsv([])));
     }
+
+    public function testHiddenAndFullwidthFormulaStartsAreNeutralized(): void
+    {
+        foreach (["\nx", ' =1+1', "\u{00A0}=1", "\u{FEFF}@x", "  \u{00A0}-2", "\u{FF1D}SUM(A1)", "\u{FF0B}1", "\u{FF0D}1", "\u{FF20}x", "\u{200B}=1", "\xFF=bad utf8"] as $bad) {
+            $this->assertSame("'" . $bad, CsvExporter::neutralize($bad), bin2hex($bad));
+        }
+        foreach (['Ana', ' Ana', "\u{00A0}Medellín", 'a-b', 'x@example.com', 'Ｍedellín'] as $fine) {
+            $this->assertSame($fine, CsvExporter::neutralize($fine));
+        }
+        $csv = CsvExporter::toCsv([$this->row(['name' => ' =1', 'cameras' => 2, 'estimate_cop' => -7])]);
+        $this->assertSame("' =1", $this->parse($csv)[1][2]);
+        $this->assertStringContainsString(',2,', $csv);
+        $this->assertStringContainsString(',-7,', $csv);
+    }
 }

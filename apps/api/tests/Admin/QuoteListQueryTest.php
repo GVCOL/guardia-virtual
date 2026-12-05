@@ -41,16 +41,34 @@ final class QuoteListQueryTest extends DbTestCase
 
     public function testLikeWildcardsAreLiteral(): void
     {
+        $this->assertLiteralSearch();
+    }
+
+    public function testLikeWildcardsAreLiteralUnderNoBackslashEscapes(): void
+    {
+        $this->pdo->exec("SET SESSION sql_mode = CONCAT(@@sql_mode, ',NO_BACKSLASH_ESCAPES')");
+        $this->assertLiteralSearch();
+    }
+
+    private function assertLiteralSearch(): void
+    {
         QuoteFixtures::insert($this->pdo, ['email' => 'abc@example.com']);
         QuoteFixtures::insert($this->pdo, ['email' => 'a_c%x@example.com']);
         QuoteFixtures::insert($this->pdo, ['email' => 'back\\slash@example.com']);
+        QuoteFixtures::insert($this->pdo, ['email' => 'bang!@example.com']);
         $q = new QuoteListQuery($this->pdo);
         $this->assertSame(1, $q->page(1, '%')['total'], 'only the row with a literal %');
+        $this->assertSame(1, $q->page(1, '_')['total']);
         $this->assertSame(1, $q->page(1, 'a_c')['total']);
         $this->assertSame(1, $q->page(1, 'c%x')['total']);
         $this->assertSame(0, $q->page(1, 'a%@')['total']);
         $this->assertSame(1, $q->page(1, 'k\\s')['total']);
+        $this->assertSame(1, $q->page(1, '\\')['total']);
         $this->assertSame(0, $q->page(1, '\\%')['total']);
+        $this->assertSame(1, $q->page(1, '!')['total']);
+        $this->assertSame(1, $q->page(1, 'g!@')['total']);
+        $this->assertSame(0, $q->page(1, '!%')['total']);
+        $this->assertSame(0, $q->page(1, '!_')['total']);
         $this->assertSame(0, $q->page(1, "' OR 1=1 -- ")['total']);
     }
 

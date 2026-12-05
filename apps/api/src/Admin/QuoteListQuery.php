@@ -56,7 +56,7 @@ final class QuoteListQuery
 
     public static function escapeLike(string $s): string
     {
-        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $s);
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $s);
     }
 
     /** @return array{0: string, 1: list<string>} */
@@ -67,8 +67,8 @@ final class QuoteListQuery
             return ['', []];
         }
         $like = '%' . self::escapeLike(mb_substr($search, 0, self::MAX_SEARCH_CHARS, 'UTF-8')) . '%';
-        // SQL literal '\\' is one backslash (default sql_mode, without NO_BACKSLASH_ESCAPES).
-        $esc = " ESCAPE '\\\\'";
+        // '!' as escape character: unlike '\\' it means the same with and without NO_BACKSLASH_ESCAPES.
+        $esc = " ESCAPE '!'";
         return [
             ' WHERE email LIKE ?' . $esc . ' OR name LIKE ?' . $esc . ' OR municipio LIKE ?' . $esc,
             [$like, $like, $like],

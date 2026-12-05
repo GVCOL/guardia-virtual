@@ -66,13 +66,21 @@ final class Auth
         $ipHash = hash_hmac('sha256', IpKey::of($ip), $this->ipHashSecret);
         $this->purgeOld($now);
 
+        // Atomic limit without locks: the attempt is recorded BEFORE counting, so concurrent
+        // requests each see the others' in-flight rows and at most MAX_FAILURES can proceed to
+        // password_verify. The row is removed again when the attempt turns out blocked or valid,
+        // so only real failures remain counted.
+        $ins = $this->pdo->prepare('INSERT INTO admin_login_attempts (ip_hash, created_at) VALUES (?, ?)');
+        $ins->execute([$ipHash, $now->format('Y-m-d H:i:s')]);
+        $attemptId = (int) $this->pdo->lastInsertId();
         $count = $this->pdo->prepare(
-            'SELECT COUNT(*) FROM admin_login_attempts WHERE ip_hash = ? AND created_at > ?'
+            'SELECT COUNT(*) FROM admin_login_attempts WHERE ip_hash = ? AND created_at > ? AND id <= ?'
         );
-        $count->execute([$ipHash, $now->modify('-' . self::WINDOW_MINUTES . ' minutes')->format('Y-m-d H:i:s')]);
-        if ((int) $count->fetchColumn() >= self::MAX_FAILURES) {
+        $count->execute([$ipHash, $now->modify('-' . self::WINDOW_MINUTES . ' minutes')->format('Y-m-d H:i:s'), $attemptId]);
+        if ((int) $count->fetchColumn() > self::MAX_FAILURES) {
             // Checked before the password: the answer cannot depend on whether it was right.
-            // Blocked attempts are not recorded, so the lock ends WINDOW_MINUTES after the 5th failure.
+            // Blocked attempts are not kept, so the lock ends WINDOW_MINUTES after the 5th failure.
+            $this->deleteAttempt($attemptId);
             $this->logger->event('admin.login_blocked');
             return self::BLOCKED;
         }
@@ -90,8 +98,6 @@ final class Auth
         $valid = password_verify($pass, $hash) && is_array($row) && $pass !== '';
 
         if (!$valid) {
-            $ins = $this->pdo->prepare('INSERT INTO admin_login_attempts (ip_hash, created_at) VALUES (?, ?)');
-            $ins->execute([$ipHash, $now->format('Y-m-d H:i:s')]);
             $this->logger->event('admin.login_failed');
             return self::FAILED;
         }
@@ -99,7 +105,8 @@ final class Auth
         // Failures are deliberately NOT cleared on success: clearing would let someone holding one
         // valid account interleave a success every 4 guesses and brute-force other accounts (or
         // keep guessing after a stolen password) from the same IP without ever being blocked.
-        // The failures simply expire after WINDOW_MINUTES.
+        // The failures simply expire after WINDOW_MINUTES. Only this attempt's own row is removed.
+        $this->deleteAttempt($attemptId);
         if (password_needs_rehash($hash, self::algorithm())) {
             $up = $this->pdo->prepare('UPDATE admins SET password_hash = ? WHERE id = ?');
             $up->execute([password_hash($pass, self::algorithm()), (int) $row['id']]);
@@ -159,6 +166,11 @@ final class Auth
     {
         static $hash = null;
         return $hash ??= password_hash(bin2hex(random_bytes(16)), self::algorithm());
+    }
+
+    private function deleteAttempt(int $id): void
+    {
+        $this->pdo->prepare('DELETE FROM admin_login_attempts WHERE id = ?')->execute([$id]);
     }
 
     private function purgeOld(DateTimeImmutable $now): void

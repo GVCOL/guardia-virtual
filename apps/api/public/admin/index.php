@@ -16,6 +16,7 @@ use Guardia\Api\Admin\AdminApp;
 use Guardia\Api\Admin\Auth;
 use Guardia\Api\Admin\PhpSessionStore;
 use Guardia\Api\Admin\QuoteListQuery;
+use Guardia\Api\Admin\SecurityHeaders;
 use Guardia\Api\Admin\View;
 use Guardia\Api\Config;
 use Guardia\Api\Log\Logger;
@@ -23,12 +24,26 @@ use Guardia\Api\Log\Logger;
 function guardia_admin_fail(string $code): never
 {
     error_log('guardia: admin ' . $code);
+    if (!class_exists(SecurityHeaders::class)) {
+        // Autoloader unavailable: load the dependency-free header helper directly when present.
+        foreach (['Response', 'SecurityHeaders'] as $f) {
+            if (is_file(GUARDIA_APP_ROOT . '/src/Admin/' . $f . '.php')) {
+                require_once GUARDIA_APP_ROOT . '/src/Admin/' . $f . '.php';
+            }
+        }
+    }
+    if (class_exists(SecurityHeaders::class)) {
+        SecurityHeaders::emit(SecurityHeaders::serverError());
+        exit;
+    }
+    // App tree missing entirely: deny framing and caching anyway.
     http_response_code(500);
-    header('Content-Type: text/plain; charset=utf-8');
     header('Cache-Control: no-store');
+    header('X-Frame-Options: DENY');
+    header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
+    header('Referrer-Policy: no-referrer');
     header('X-Robots-Tag: noindex, nofollow');
     header('X-Content-Type-Options: nosniff');
-    echo 'Error del servidor.';
     exit;
 }
 
@@ -68,9 +83,4 @@ $response = $app->handle(
     $_POST,
     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
 );
-header_remove('X-Powered-By');
-http_response_code($response->status);
-foreach ($response->headers as $name => $value) {
-    header($name . ': ' . $value);
-}
-echo $response->body;
+SecurityHeaders::emit($response);

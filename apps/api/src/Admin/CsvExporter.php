@@ -6,7 +6,8 @@ namespace Guardia\Api\Admin;
 
 /**
  * RFC 4180 CSV (CRLF, UTF-8 with BOM for Excel) with a fixed header. Text cells that a
- * spreadsheet could read as a formula (leading = + - @ TAB CR, OWASP) get a leading quote.
+ * spreadsheet could read as a formula (leading = + - @ TAB CR LF, OWASP, also fullwidth and after
+ * leading spaces/NBSP/BOM) get a leading quote.
  * Integer columns are written as plain integers and never altered.
  */
 final class CsvExporter
@@ -48,7 +49,14 @@ final class CsvExporter
 
     public static function neutralize(string $s): string
     {
-        return $s !== '' && strpbrk($s[0], "=+-@\t\r") !== false ? "'" . $s : $s;
+        if ($s === '') {
+            return $s;
+        }
+        // Leading spaces, no-break spaces and BOM/zero-width characters are skipped before looking at
+        // the first real character; fullwidth = + - @ are treated like their ASCII forms. Invalid
+        // UTF-8 (preg_match returns false) is neutralized too.
+        $m = preg_match('/^[ \x{00A0}\x{FEFF}\x{200B}-\x{200D}\x{2060}]*[=+\-@\t\r\n\x{FF1D}\x{FF0B}\x{FF0D}\x{FF20}]/u', $s);
+        return $m === 0 ? $s : "'" . $s;
     }
 
     private static function quote(string $s): string

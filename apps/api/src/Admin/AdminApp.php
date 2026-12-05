@@ -20,14 +20,7 @@ final class AdminApp
     public const IDLE_SECONDS = 1800;     // 30 minutes
     public const ABSOLUTE_SECONDS = 28800; // 8 hours
 
-    public const SECURITY_HEADERS = [
-        'X-Robots-Tag' => 'noindex, nofollow',
-        'Cache-Control' => 'no-store',
-        'Referrer-Policy' => 'no-referrer',
-        'X-Frame-Options' => 'DENY',
-        'X-Content-Type-Options' => 'nosniff',
-        'Content-Security-Policy' => "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
-    ];
+    public const SECURITY_HEADERS = SecurityHeaders::ALL;
 
     /** @param Closure(): DateTimeImmutable $clock */
     public function __construct(

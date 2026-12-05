@@ -142,4 +142,24 @@ final class AuthTest extends DbTestCase
         $auth->login('owner@example.com', self::PASS, '203.0.113.5');
         $this->assertSame(0, $this->rows('admin_login_attempts'));
     }
+
+    public function testInFlightAttemptsCountTowardsTheLimit(): void
+    {
+        $hash = hash_hmac('sha256', '203.0.113.5', self::SECRET);
+        $ins = $this->pdo->prepare('INSERT INTO admin_login_attempts (ip_hash, created_at) VALUES (?, ?)');
+        // 4 recorded failures + 1 row of a concurrent attempt still verifying its password.
+        for ($i = 0; $i < 5; $i++) {
+            $ins->execute([$hash, $this->now->format('Y-m-d H:i:s')]);
+        }
+        $this->assertSame(Auth::BLOCKED, $this->auth()->login('owner@example.com', self::PASS, '203.0.113.5'));
+        $this->assertSame(5, $this->rows('admin_login_attempts'), 'blocked attempt leaves no row');
+        // With 4 rows the attempt proceeds; a success removes only its own in-flight row.
+        $this->pdo->exec('DELETE FROM admin_login_attempts ORDER BY id DESC LIMIT 1');
+        $this->assertTrue($this->auth()->attempt('owner@example.com', self::PASS, '203.0.113.5'));
+        $this->assertSame(4, $this->rows('admin_login_attempts'));
+        // Fifth failure is recorded, then the sixth attempt is blocked.
+        $this->assertSame(Auth::FAILED, $this->auth()->login('owner@example.com', 'nope nope nope', '203.0.113.5'));
+        $this->assertSame(5, $this->rows('admin_login_attempts'));
+        $this->assertSame(Auth::BLOCKED, $this->auth()->login('owner@example.com', self::PASS, '203.0.113.5'));
+    }
 }
