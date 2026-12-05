@@ -109,7 +109,7 @@ final class QuoteMailBuilderTest extends TestCase
     public function testTemplatesOnlyOutputThroughEscapeHelpers(): void
     {
         $files = glob(__DIR__ . '/../../templates/*.php');
-        $this->assertCount(4, $files);
+        $this->assertCount(5, $files);
         foreach ($files as $f) {
             $src = (string) file_get_contents($f);
             $this->assertDoesNotMatchRegularExpression('/\becho\b|\bprint\b/', $src, $f);

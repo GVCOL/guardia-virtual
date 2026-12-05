@@ -102,3 +102,7 @@ apps/api/bin/dev serve   # http://127.0.0.1:8080/api/quote, token de Turnstile d
 - La IP nunca se guarda ni se registra en claro: solo `HMAC-SHA256(ip, ip_hash_secret)` en `consents.ip_hash` y `rate_limits.key_hash`. Se usa `REMOTE_ADDR`; las cabeceras `X-Forwarded-For` no se confían.
 - La IP real sí se envía a Cloudflare Turnstile (`remoteip`) junto con el token para verificarlo; debe constar en la política de privacidad.
 - Los registros de error (`error_log`) solo contienen códigos e identificadores, nunca datos personales.
+
+### PDF de la cotización
+
+`Guardia\Api\Pdf\QuotePdf::render($fila, $estimado)` devuelve los bytes del PDF (carta) con Dompdf. Recalcula el desglose con `CameraEstimator` solo si `rules_version` de la fila coincide con las reglas vigentes (y suma el total guardado); si no, imprime solo el total. Vigencia: `QuotePdf::VALIDITY_DAYS` (15) desde `created_at`. Los datos de contacto salen de `CompanyContact`; mientras no existan los reales se imprime `{{pendiente}}` (reemplazar antes del lanzamiento). El logo es `templates/assets/logo.jpg` (reducido a 700 px de ancho, 17 KB; el original pesa 144 KB).
