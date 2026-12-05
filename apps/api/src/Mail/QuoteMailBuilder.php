@@ -36,7 +36,7 @@ final class QuoteMailBuilder
         ];
         return new Message(
             [(string) $q['email']],
-            'Tu cotización de cámaras de seguridad - Guardia Virtual',
+            'Tu cotización de cámaras de seguridad - ' . Message::headerText($this->companyName),
             $this->render('quote-client.html.php', $v),
             $this->render('quote-client.txt.php', $v),
             $this->clientReplyTo,
@@ -49,7 +49,7 @@ final class QuoteMailBuilder
     {
         $name = self::cleanName((string) $q['name']);
         $first = self::firstName($name);
-        $phone = (string) $q['phone'];
+        $phone = (string) preg_replace('/\D/', '', (string) $q['phone']);
         $text = 'Hola' . ($first !== '' ? ' ' . $first : '') . ', te escribimos de ' . Message::headerText($this->companyName)
             . ' sobre tu cotización de cámaras de seguridad.';
         $v = $this->vars($q, $estimate) + [
@@ -57,7 +57,7 @@ final class QuoteMailBuilder
             'phone' => '+57 ' . substr($phone, 0, 3) . ' ' . substr($phone, 3, 3) . ' ' . substr($phone, 6),
             'publicId' => (string) $q['publicId'],
             'created' => $q['createdAt'] instanceof DateTimeImmutable ? $q['createdAt']->format('Y-m-d H:i') . ' UTC' : '',
-            'wa' => 'https://wa.me/57' . preg_replace('/\D/', '', $phone) . '?text=' . rawurlencode($text),
+            'wa' => 'https://wa.me/57' . $phone . '?text=' . rawurlencode($text),
         ];
         return new Message(
             $this->ownersEmails,
@@ -81,16 +81,25 @@ final class QuoteMailBuilder
             'name' => $name,
             'firstName' => self::firstName($name),
             'municipio' => (string) $q['municipio'],
-            'property' => self::PROPERTY[$q['property']] ?? ucfirst((string) $q['property']),
-            'level' => self::LEVEL[$q['level']] ?? ucfirst((string) $q['level']),
+            'property' => self::label(self::PROPERTY, $q['property']),
+            'level' => self::label(self::LEVEL, $q['level']),
             'zones' => implode(', ', array_map(
-                static fn ($z): string => self::ZONE[$z] ?? ucfirst((string) $z),
+                static fn ($z): string => self::label(self::ZONE, $z),
                 (array) $q['zones']
             )),
             'cameras' => (string) (int) $q['cameras'],
             'rows' => $rows,
             'total' => Money::cop((int) $estimate['totalCop']),
         ];
+    }
+
+    /** @param array<string, string> $map */
+    private static function label(array $map, mixed $key): string
+    {
+        if (!is_string($key) || !isset($map[$key])) {
+            throw new \InvalidArgumentException('mail_unknown_label');
+        }
+        return $map[$key];
     }
 
     private static function cleanName(string $n): string

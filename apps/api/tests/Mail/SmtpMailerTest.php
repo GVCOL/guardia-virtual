@@ -76,7 +76,11 @@ final class SmtpMailerTest extends TestCase
         $this->assertSame(PHPMailer::ENCRYPTION_SMTPS, $captured->SMTPSecure);
         $this->assertTrue($captured->SMTPAuth);
         $this->assertSame(0, $captured->SMTPDebug);
-        $this->assertSame(10, $captured->Timeout);
+        $this->assertSame(8, $captured->Timeout);
+        $this->assertSame(8, $captured->getSMTPInstance()->Timelimit);
+        $this->assertTrue($captured->SMTPKeepAlive);
+        $this->assertStringNotContainsString('PHPMailer', $mime0 = $captured->getSentMIMEMessage());
+        $this->assertDoesNotMatchRegularExpression('/^X-Mailer:/mi', $mime0);
         $this->assertTrue($captured->SMTPAutoTLS);
         $this->assertSame([], $captured->SMTPOptions);
         $this->assertSame(PHPMailer::CHARSET_UTF8, $captured->CharSet);
@@ -87,6 +91,26 @@ final class SmtpMailerTest extends TestCase
         $this->assertStringContainsString('multipart/alternative', $mime);
         $this->assertStringContainsString('text/plain', $mime);
         $this->assertStringContainsString('text/html', $mime);
+    }
+
+    public function testOneInstanceServesBothSendsAndRecipientsDoNotLeak(): void
+    {
+        $made = 0;
+        $captured = null;
+        $mailer = new SmtpMailer($this->cfg(), function () use (&$made, &$captured): PHPMailer {
+            $made++;
+            return $captured = new OfflinePhpMailer(true);
+        });
+        $mailer->send(new Message(['a@example.com'], 's1', 'h', 't', 'r@example.com'));
+        $mailer->send(new Message(['b@example.com'], 's2', 'h', 't'));
+        $this->assertSame(1, $made);
+        $mime = $captured->getSentMIMEMessage();
+        $this->assertStringContainsString('To: b@example.com', $mime);
+        $this->assertStringNotContainsString('a@example.com', $mime);
+        $this->assertStringNotContainsString('Reply-To:', $mime);
+        $mailer->close();
+        $mailer->send(new Message(['c@example.com'], 's3', 'h', 't'));
+        $this->assertSame(2, $made);
     }
 
     public function testStarttlsMapping(): void

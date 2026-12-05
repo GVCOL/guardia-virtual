@@ -47,7 +47,7 @@ final class QuoteMailBuilderTest extends TestCase
     {
         $m = $this->builder()->forClient($this->quote(), $this->estimate());
         $this->assertSame(['ana@example.com'], $m->to);
-        $this->assertSame('Tu cotización de cámaras de seguridad - Guardia Virtual', $m->subject);
+        $this->assertSame('Tu cotización de cámaras de seguridad - Guardia Virtual SAS', $m->subject);
         $this->assertSame('owner1@example.com', $m->replyTo);
         foreach ([$m->html, $m->text] as $body) {
             foreach (['Ana', '$1.850.000', 'Cámaras y equipos', '$800.000', 'Instalación (incluida)', 'Grabador',
@@ -126,6 +126,25 @@ final class QuoteMailBuilderTest extends TestCase
         $m = $this->builder()->forOwners($this->quote(['name' => "Eve\r\nBcc: x@evil.com"]), $this->estimate());
         $this->assertDoesNotMatchRegularExpression('/[\r\n]/', $m->subject);
         $this->assertDoesNotMatchRegularExpression('/[\r\n]/', $m->replyToName);
+    }
+
+    public function testUnknownLabelsThrow(): void
+    {
+        foreach (['property' => 'castillo', 'level' => 'dios', 'zones' => ['azotea']] as $k => $v) {
+            try {
+                $this->builder()->forOwners($this->quote([$k => $v]), $this->estimate());
+                $this->fail("expected exception for $k");
+            } catch (\InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testPhoneIsNormalizedOnceForDisplayAndWhatsapp(): void
+    {
+        $m = $this->builder()->forOwners($this->quote(['phone' => '300 123-4567']), $this->estimate());
+        $this->assertStringContainsString('+57 300 123 4567', $m->text);
+        $this->assertStringContainsString('https://wa.me/573001234567?', $m->text);
     }
 
     public function testHostileClientEmailIsRejected(): void

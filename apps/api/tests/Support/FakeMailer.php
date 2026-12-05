@@ -8,7 +8,7 @@ use Guardia\Api\Mail\Mailer;
 use Guardia\Api\Mail\Message;
 
 /** Records every message; returns the scripted result (or throws) per call. */
-final class FakeMailer implements Mailer
+final class FakeMailer implements Mailer, \Guardia\Api\Mail\ReportsConnectionFailure
 {
     /** @var list<Message> */
     public array $sent = [];
@@ -16,6 +16,19 @@ final class FakeMailer implements Mailer
     /** @param list<bool> $results consumed in order; the last one repeats */
     public function __construct(private array $results = [true], private bool $throw = false)
     {
+    }
+
+    public bool $connectionFailure = false;
+    public int $closed = 0;
+
+    public function lastFailureWasConnection(): bool
+    {
+        return $this->connectionFailure;
+    }
+
+    public function close(): void
+    {
+        $this->closed++;
     }
 
     public function send(Message $m): bool

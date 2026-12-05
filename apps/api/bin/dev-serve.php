@@ -43,7 +43,7 @@ $tmp = sys_get_temp_dir() . '/guardia-dev-' . bin2hex(random_bytes(4));
 mkdir($tmp, 0700);
 $config = [
     'db' => ['dsn' => "$serverDsn;dbname=$name", 'user' => $user, 'pass' => $pass],
-    'smtp' => [],
+    'smtp' => [], // localhost: NullMailer (quotes end as mail_failed)
     'turnstile_secret' => '',
     'ip_hash_secret' => bin2hex(random_bytes(32)),
     'owners_emails' => ['owner@example.com'],

@@ -23,9 +23,8 @@ use Guardia\Api\Http\QuoteController;
 use Guardia\Api\Http\RateLimiter;
 use Guardia\Api\Log\Logger;
 use Guardia\Api\Mail\MailQuoteNotifier;
-use Guardia\Api\Mail\NullMailer;
+use Guardia\Api\Mail\MailerFactory;
 use Guardia\Api\Mail\QuoteMailBuilder;
-use Guardia\Api\Mail\SmtpMailer;
 use Guardia\Api\Pricing\CameraEstimator;
 use Guardia\Api\Pricing\Rules;
 
@@ -114,7 +113,11 @@ try {
 }
 
 $logger = new Logger();
-$mailer = $config->smtp !== [] ? new SmtpMailer($config->smtp) : new NullMailer($logger);
+try {
+    $mailer = MailerFactory::fromConfig($config, $logger);
+} catch (ConfigException $e) {
+    guardia_fail($e->getMessage());
+}
 $mailBuilder = new QuoteMailBuilder(
     $config->siteOrigin,
     $config->companyName,

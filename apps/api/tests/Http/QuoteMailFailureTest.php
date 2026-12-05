@@ -25,7 +25,7 @@ final class QuoteMailFailureTest extends DbTestCase
     /** @var list<string> */
     private array $logs = [];
 
-    private function dispatch(FakeMailer $mailer): array
+    private function dispatch(FakeMailer $mailer, ?\Closure $clock = null): array
     {
         $this->logs = [];
         $logger = new Logger(function (string $l): void {
@@ -45,7 +45,7 @@ final class QuoteMailFailureTest extends DbTestCase
             policyVersions: ['2026-12' => self::SHA],
             ipHashSecret: 'test-secret-test-secret-test-secret-123',
             logger: $logger,
-            notifier: new MailQuoteNotifier($mailer, $builder, $logger),
+            notifier: new MailQuoteNotifier($mailer, $builder, $logger, $clock),
         );
         return $controller->handle([
             'kind' => 'cameras',
@@ -79,8 +79,9 @@ final class QuoteMailFailureTest extends DbTestCase
         $this->assertTrue($r['body']['notified']);
         $this->assertSame('notified', $this->quoteStatus());
         $this->assertCount(2, $mailer->sent);
-        $this->assertSame(['ana@example.com'], $mailer->sent[0]->to);
-        $this->assertSame(['owner@example.com'], $mailer->sent[1]->to);
+        $this->assertSame(['owner@example.com'], $mailer->sent[0]->to);
+        $this->assertSame(['ana@example.com'], $mailer->sent[1]->to);
+        $this->assertSame(1, $mailer->closed);
     }
 
     public function testAllFailMarksMailFailedAndLogsOnlyCodes(): void
@@ -91,28 +92,61 @@ final class QuoteMailFailureTest extends DbTestCase
         $this->assertFalse($r['body']['notified']);
         $this->assertSame('mail_failed', $this->quoteStatus());
         $this->assertCount(2, $mailer->sent);
-        $this->assertContains('guardia: mail_client_failed id=ABCDEFGH2345', $this->logs);
-        $this->assertContains('guardia: mail_owner_failed id=ABCDEFGH2345', $this->logs);
+        $this->assertSame(['guardia: mail_owner_failed id=ABCDEFGH2345', 'guardia: mail_client_failed id=ABCDEFGH2345'], $this->logs);
         $this->assertLogsClean();
     }
 
     public function testOwnerFailureStillAttemptsBothAndMarksFailed(): void
     {
-        $mailer = new FakeMailer([true, false]);
+        $mailer = new FakeMailer([false, true]);
         $r = $this->dispatch($mailer);
         $this->assertFalse($r['body']['notified']);
         $this->assertSame('mail_failed', $this->quoteStatus());
         $this->assertCount(2, $mailer->sent);
         $this->assertSame(['guardia: mail_owner_failed id=ABCDEFGH2345'], $this->logs);
+        $this->assertLogsClean();
     }
 
-    public function testClientFailureStillSendsOwners(): void
+    public function testClientFailureAfterOwnersSentMarksFailed(): void
     {
-        $mailer = new FakeMailer([false, true]);
+        $mailer = new FakeMailer([true, false]);
         $r = $this->dispatch($mailer);
         $this->assertFalse($r['body']['notified']);
         $this->assertCount(2, $mailer->sent);
         $this->assertSame('mail_failed', $this->quoteStatus());
+    }
+
+    public function testConnectionFailureSkipsSecondAttempt(): void
+    {
+        $mailer = new FakeMailer([false]);
+        $mailer->connectionFailure = true;
+        $r = $this->dispatch($mailer);
+        $this->assertSame(201, $r['status']);
+        $this->assertFalse($r['body']['notified']);
+        $this->assertSame('mail_failed', $this->quoteStatus());
+        $this->assertCount(1, $mailer->sent);
+        $this->assertContains('guardia: mail_deadline_exceeded id=ABCDEFGH2345', $this->logs);
+        $this->assertContains('guardia: mail_client_failed id=ABCDEFGH2345', $this->logs);
+        $this->assertLogsClean();
+    }
+
+    public function testSlowFirstFailureSkipsSecondAttempt(): void
+    {
+        $t = [0.0, 13.0];
+        $mailer = new FakeMailer([false]);
+        $r = $this->dispatch($mailer, static function () use (&$t): float {
+            return count($t) > 1 ? array_shift($t) : $t[0];
+        });
+        $this->assertFalse($r['body']['notified']);
+        $this->assertCount(1, $mailer->sent);
+        $this->assertContains('guardia: mail_deadline_exceeded id=ABCDEFGH2345', $this->logs);
+    }
+
+    public function testFastRejectionStillAttemptsBothMails(): void
+    {
+        $mailer = new FakeMailer([false, true]);
+        $this->dispatch($mailer, static fn (): float => 1.0);
+        $this->assertCount(2, $mailer->sent);
     }
 
     public function testMailerExceptionIs201NotAnd500(): void
