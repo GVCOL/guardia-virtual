@@ -36,10 +36,26 @@ export async function optimizeImages({
 } = {}) {
   await mkdir(outDir, { recursive: true });
   const manifest = {};
+  const sources = {};
   for (const file of await walk(srcDir)) {
     const rel = path.relative(srcDir, file).split(path.sep).join('/');
     const name = rel.slice(0, rel.length - path.extname(rel).length);
-    const { width, height } = await sharp(file).metadata();
+    if (!/^[a-z0-9/_-]+$/.test(name)) {
+      throw new Error(
+        `optimize-images: "${rel}" has an unsafe name; rename it using only a-z, 0-9, "-", "_" and "/" (no spaces, uppercase or non-ASCII).`,
+      );
+    }
+    if (sources[name]) {
+      throw new Error(
+        `optimize-images: duplicate image name "${name}" from "${sources[name]}" and "${rel}". Rename one of them.`,
+      );
+    }
+    sources[name] = rel;
+    const meta = await sharp(file).metadata();
+    // EXIF orientation 5-8 swaps the axes; outputs are produced with rotate().
+    const swap = (meta.orientation ?? 1) >= 5;
+    const width = swap ? meta.height : meta.width;
+    const height = swap ? meta.width : meta.height;
     const target = path.join(outDir, name);
     await mkdir(path.dirname(target), { recursive: true });
     for (const w of imageWidths(width)) {

@@ -83,6 +83,50 @@ describe('optimizeImages', () => {
     expect(manifest['team/narrow']).toMatchObject({ width: 400, height: 300 });
   });
 
+  it('uses the EXIF-oriented size in the manifest', async () => {
+    const dir = tmp();
+    const srcDir = path.join(dir, 'src');
+    const outDir = path.join(dir, 'out');
+    mkdirSync(srcDir, { recursive: true });
+    await sharp({
+      create: { width: 1000, height: 600, channels: 3, background: '#aa3366' },
+    })
+      .jpeg()
+      .withMetadata({ orientation: 6 })
+      .toFile(path.join(srcDir, 'portrait.jpg'));
+    await optimizeImages({ srcDir, outDir });
+    const manifest = JSON.parse(
+      readFileSync(path.join(outDir, 'manifest.json'), 'utf8'),
+    );
+    expect(manifest.portrait).toMatchObject({ width: 600, height: 1000 });
+    const meta = await sharp(path.join(outDir, 'portrait-480.webp')).metadata();
+    expect(meta.width).toBe(480);
+    expect(meta.height).toBe(800);
+  });
+
+  it('throws on duplicate names naming both files', async () => {
+    const dir = tmp();
+    const srcDir = path.join(dir, 'src');
+    await makeJpg(path.join(srcDir, 'a.jpg'), 100, 100);
+    await sharp({
+      create: { width: 100, height: 100, channels: 3, background: '#fff' },
+    })
+      .png()
+      .toFile(path.join(srcDir, 'a.png'));
+    await expect(
+      optimizeImages({ srcDir, outDir: path.join(dir, 'out') }),
+    ).rejects.toThrow(/a\.jpg.*a\.png|a\.png.*a\.jpg/s);
+  });
+
+  it('rejects unsafe source names', async () => {
+    const dir = tmp();
+    const srcDir = path.join(dir, 'src');
+    await makeJpg(path.join(srcDir, 'My Photo.JPG'), 100, 100);
+    await expect(
+      optimizeImages({ srcDir, outDir: path.join(dir, 'out') }),
+    ).rejects.toThrow(/My Photo\.JPG.*rename/s);
+  });
+
   it('keeps imageWidths in sync with the optimizer', () => {
     for (const w of [2000, 700, 400])
       expect(imageWidths(w)).toEqual(scriptWidths(w));
