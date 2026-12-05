@@ -28,6 +28,7 @@ const env = {
     'politica-de-datos.md',
   ),
   POLICY_EFFECTIVE_DATE: '2026-12-01',
+  GUARDIA_E2E: '1',
   POLICY_GENERATED_DIR: '.quoter-policy',
 };
 const run = (cmd, args) =>

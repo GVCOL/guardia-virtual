@@ -1,16 +1,18 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   apiEntryLine,
+  assertSourceAllowed,
   computePolicy,
   findForbiddenMarker,
   isIsoDate,
   normalizePolicy,
   policySha256,
   policyVersion,
+  resolveEffectiveDate,
 } from '../scripts/lib/policy-core.mjs';
 
 const root = path.resolve(__dirname, '..');
@@ -90,11 +92,53 @@ describe('build-policy.mjs', () => {
     POLICY_EFFECTIVE_DATE: '2026-12-01',
   };
 
-  it('fails on the real draft when the quoter is enabled, naming marker and line', () => {
-    const r = runScript([], { ...base, NEXT_PUBLIC_QUOTER_ENABLED: 'true' });
+  const tmp = mkdtempSync(path.join(tmpdir(), 'policy-src-'));
+  const withText = (name: string, text: string) => {
+    const f = path.join(tmp, name);
+    writeFileSync(f, text);
+    return f;
+  };
+  const on = { ...base, NEXT_PUBLIC_QUOTER_ENABLED: 'true' };
+
+  it('fails on the real draft when the quoter is enabled', () => {
+    const r = runScript([], on);
     expect(r.code).not.toBe(0);
     expect(r.stderr).toContain('Estado: BORRADOR');
-    expect(r.stderr).toContain('line 2');
+  });
+
+  it.each([
+    ['Estado: BORRADOR', 'ok\nEstado: BORRADOR\n', 'line 2'],
+    ['{{', 'a\nb\nc {{x}}', 'line 3'],
+    ['[VALIDAR CON ABOGADO', 'x [VALIDAR CON ABOGADO: y]', 'line 1'],
+    ['BORRADOR', 'ok\n\nun borrador', 'line 3'],
+  ])('check:policy fails for %s with the line', (marker, text, line) => {
+    const f = withText('p.md', text);
+    const r = runScript(['--check'], {
+      ...base,
+      POLICY_SOURCE: f,
+      GUARDIA_E2E: '1',
+    });
+    expect(r.code).not.toBe(0);
+    expect(r.stderr).toContain(marker);
+    expect(r.stderr).toContain(line);
+  });
+
+  it('refuses POLICY_SOURCE on CI and fixtures outside the e2e build', () => {
+    const f = withText('ci.md', 'texto limpio');
+    expect(
+      runScript(['--check'], { ...base, CI: 'true', POLICY_SOURCE: f }).code,
+    ).not.toBe(0);
+    expect(
+      runScript(['--check'], { ...base, POLICY_SOURCE: fixture }).code,
+    ).not.toBe(0);
+    expect(
+      runScript(['--check'], {
+        ...base,
+        CI: 'true',
+        POLICY_SOURCE: fixture,
+        GUARDIA_E2E: '1',
+      }).code,
+    ).toBe(0);
   });
 
   it('does not fail on the draft when the quoter is disabled', () => {
@@ -114,6 +158,7 @@ describe('build-policy.mjs', () => {
       ...base,
       NEXT_PUBLIC_QUOTER_ENABLED: 'true',
       POLICY_SOURCE: fixture,
+      GUARDIA_E2E: '1',
     });
     expect(r.code).toBe(0);
     const meta = readFileSync(path.join(gen, 'policy-meta.ts'), 'utf8');
@@ -122,7 +167,11 @@ describe('build-policy.mjs', () => {
   });
 
   it('--entry prints the PHP line for the API config', () => {
-    const r = runScript(['--entry'], { ...base, POLICY_SOURCE: fixture });
+    const r = runScript(['--entry'], {
+      ...base,
+      POLICY_SOURCE: fixture,
+      GUARDIA_E2E: '1',
+    });
     expect(r.stdout.trim()).toBe(
       `'2026-12-01-${FIXTURE_SHA.slice(0, 8)}' => '${FIXTURE_SHA}',`,
     );
@@ -133,8 +182,73 @@ describe('build-policy.mjs', () => {
       ...base,
       POLICY_EFFECTIVE_DATE: '2026-1-1',
       POLICY_SOURCE: fixture,
+      GUARDIA_E2E: '1',
     });
     expect(r.code).not.toBe(0);
     expect(r.stderr).toContain('POLICY_EFFECTIVE_DATE');
+  });
+});
+
+describe('guards', () => {
+  const resolved = '/repo/docs/legal/politica.md';
+  it('source guard', () => {
+    expect(() =>
+      assertSourceAllowed({ ci: 'true', policySource: 'x', resolved }),
+    ).toThrow();
+    expect(() =>
+      assertSourceAllowed({
+        ci: 'true',
+        e2e: '1',
+        policySource: 'x',
+        resolved,
+      }),
+    ).not.toThrow();
+    expect(() =>
+      assertSourceAllowed({
+        resolved: '/r/apps/web/tests/fixtures/policy/a.md',
+      }),
+    ).toThrow();
+    expect(() =>
+      assertSourceAllowed({
+        e2e: '1',
+        resolved: '/r/tests/fixtures/policy/a.md',
+      }),
+    ).not.toThrow();
+    expect(() => assertSourceAllowed({ resolved })).not.toThrow();
+  });
+
+  it('effective date: env, git, shallow, no git, untracked', () => {
+    const f = '/x/p.md';
+    expect(
+      resolveEffectiveDate({ envDate: '2026-12-01', file: f, git: () => '' }),
+    ).toBe('2026-12-01');
+    expect(() =>
+      resolveEffectiveDate({ envDate: '2026-1-1', file: f, git: () => '' }),
+    ).toThrow('POLICY_EFFECTIVE_DATE');
+    const git = (shallow: string, date: string) => (a: string[]) =>
+      a[0] === 'rev-parse' ? shallow : date;
+    expect(
+      resolveEffectiveDate({ file: f, git: git('false', '2026-11-30') }),
+    ).toBe('2026-11-30');
+    expect(() =>
+      resolveEffectiveDate({ file: f, git: git('true', '2026-11-30') }),
+    ).toThrow('shallow');
+    expect(() =>
+      resolveEffectiveDate({ file: f, git: git('false', '') }),
+    ).toThrow('file not tracked');
+    expect(() =>
+      resolveEffectiveDate({
+        file: f,
+        git: () => {
+          throw new Error('no git');
+        },
+      }),
+    ).toThrow('git is not available');
+  });
+
+  it('markers are case-insensitive for borrador and [VALIDAR', () => {
+    expect(findForbiddenMarker('Borrador')?.marker).toBe('BORRADOR');
+    expect(findForbiddenMarker('[validar con abogado]')?.line).toBe(1);
+    expect(findForbiddenMarker('estado: borrador')?.marker).toBe('BORRADOR');
   });
 });

@@ -3,11 +3,12 @@
 import { createHash } from 'node:crypto';
 
 // Most specific first: the first match on a line is the one reported.
+// Case-insensitive except the two exact markers.
 export const FORBIDDEN_MARKERS = [
-  'Estado: BORRADOR',
-  '[VALIDAR CON ABOGADO',
-  '{{',
-  'BORRADOR',
+  { label: 'Estado: BORRADOR', test: (l) => l.includes('Estado: BORRADOR') },
+  { label: '[VALIDAR CON ABOGADO', test: (l) => /\[validar/i.test(l) },
+  { label: '{{', test: (l) => l.includes('{{') },
+  { label: 'BORRADOR', test: (l) => /borrador/i.test(l) },
 ];
 
 /** CRLF and lone CR become LF, so the hash does not depend on the checkout. */
@@ -26,8 +27,8 @@ export function policySha256(text) {
 export function findForbiddenMarker(text) {
   const lines = normalizePolicy(text).split('\n');
   for (let i = 0; i < lines.length; i += 1) {
-    const marker = FORBIDDEN_MARKERS.find((m) => lines[i].includes(m));
-    if (marker) return { marker, line: i + 1 };
+    const hit = FORBIDDEN_MARKERS.find((m) => m.test(lines[i]));
+    if (hit) return { marker: hit.label, line: i + 1 };
   }
   return null;
 }
@@ -87,4 +88,53 @@ export function renderModules(policy) {
       `export const POLICY_EFFECTIVE_DATE = ${JSON.stringify(p.effectiveDate)};\n`,
     text: `${header}export const POLICY_MARKDOWN = ${JSON.stringify(p.text)};\n`,
   };
+}
+
+/**
+ * Hard guard: the e2e test fixture must never be built on CI or outside the
+ * e2e build (GUARDIA_E2E=1, set only by scripts/build-quoter.mjs).
+ */
+export function assertSourceAllowed({ ci, e2e, policySource, resolved }) {
+  if (e2e === '1') return;
+  if (ci && policySource) {
+    throw new Error(
+      'POLICY_SOURCE is not allowed on CI builds: the deployed policy is always docs/legal/politica-tratamiento-datos.md',
+    );
+  }
+  if (/[\\/]tests[\\/]fixtures[\\/]/.test(resolved)) {
+    throw new Error(
+      `${resolved} is a test fixture and can only be used by the e2e build (GUARDIA_E2E=1)`,
+    );
+  }
+}
+
+/**
+ * Effective date: env, else git date of the file's last change. `git(args)`
+ * runs git in the file's directory and returns trimmed stdout or throws.
+ */
+export function resolveEffectiveDate({ envDate, file, git }) {
+  if (envDate) {
+    if (!isIsoDate(envDate)) {
+      throw new Error(`POLICY_EFFECTIVE_DATE "${envDate}" is not YYYY-MM-DD`);
+    }
+    return envDate;
+  }
+  const need = 'set POLICY_EFFECTIVE_DATE (YYYY-MM-DD) explicitly';
+  let shallow;
+  let date;
+  try {
+    shallow = git(['rev-parse', '--is-shallow-repository']);
+    if (shallow !== 'true') {
+      date = git(['log', '-1', '--format=%cs', '--', file]);
+    }
+  } catch {
+    throw new Error(`git is not available for ${file}: ${need}`);
+  }
+  if (shallow === 'true') {
+    throw new Error(`shallow git clone cannot give the policy date: ${need}`);
+  }
+  if (!isIsoDate(date)) {
+    throw new Error(`file not tracked by git (${file}): ${need}`);
+  }
+  return date;
 }

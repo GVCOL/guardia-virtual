@@ -1,6 +1,7 @@
 /**
  * Tiny, safe Markdown subset for the policy: headings (#..####), paragraphs,
  * bullet and numbered lists, bold, italic, inline code, links and `---`.
+ * For trusted, lawyer-reviewed input only (not a general Markdown parser).
  * It produces a data tree, never HTML: React escapes every text node, so raw
  * HTML in the source is shown as text.
  */

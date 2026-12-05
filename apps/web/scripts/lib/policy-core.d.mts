@@ -1,4 +1,7 @@
-export const FORBIDDEN_MARKERS: string[];
+export const FORBIDDEN_MARKERS: {
+  label: string;
+  test: (l: string) => boolean;
+}[];
 export function normalizePolicy(text: string): string;
 export function policySha256(text: string): string;
 export function findForbiddenMarker(
@@ -22,3 +25,14 @@ export function renderModules(policy: ComputedPolicy | null): {
   meta: string;
   text: string;
 };
+export function assertSourceAllowed(i: {
+  ci?: string;
+  e2e?: string;
+  policySource?: string;
+  resolved: string;
+}): void;
+export function resolveEffectiveDate(i: {
+  envDate?: string;
+  file: string;
+  git: (args: string[]) => string;
+}): string;

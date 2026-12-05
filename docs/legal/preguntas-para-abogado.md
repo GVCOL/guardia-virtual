@@ -29,5 +29,9 @@ Lista de lo que el sistema hace de verdad, para que el abogado ajuste la políti
 7. Conservación: las cotizaciones se eliminan automáticamente a los 12 meses (ver la pregunta 2).
 8. Registro de consentimiento: versión de la política + huella sha256 del texto + hash de la IP + fecha y hora. La versión publicada tiene la forma `AAAA-MM-DD-<8 hex>` y cambia si cambia un solo carácter del texto.
 9. Aviso corto junto al formulario (responsable, finalidad, datos mínimos, derechos, 12 meses y enlace a la política): ¿es suficiente o debe ajustarse?
+10. Tabla `rate_limits`: guarda el hash de la IP y marcas de tiempo para limitar intentos.
+11. Campo trampa anti-spam: un campo oculto del formulario que, si se llena, descarta la solicitud.
+12. Almacenamiento local del navegador: solo guarda las opciones no personales del cotizador (nunca nombre, correo ni teléfono).
+13. Registros del servidor: solo guardan códigos de error, sin datos personales.
 
 Puntos que el abogado debe definir obligatoriamente: texto de transferencia internacional (Alemania y el destino de las copias), rol de Cloudflare Turnstile (encargado o tercero), rol de los proveedores de hosting, correo y copias, y la redacción final de la casilla de autorización.

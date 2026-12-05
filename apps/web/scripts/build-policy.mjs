@@ -17,9 +17,10 @@ import { fileURLToPath } from 'node:url';
 import {
   apiEntryLine,
   assertPublishable,
+  assertSourceAllowed,
   computePolicy,
-  isIsoDate,
   renderModules,
+  resolveEffectiveDate,
 } from './lib/policy-core.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,24 +42,16 @@ function git(args, cwd) {
 }
 
 function effectiveDate(file) {
-  const fromEnv = process.env.POLICY_EFFECTIVE_DATE;
-  if (fromEnv) {
-    if (!isIsoDate(fromEnv))
-      fail(`POLICY_EFFECTIVE_DATE "${fromEnv}" is not YYYY-MM-DD`);
-    return fromEnv;
-  }
-  const need = 'set POLICY_EFFECTIVE_DATE (YYYY-MM-DD) explicitly';
+  const cwd = path.dirname(file);
   try {
-    const cwd = path.dirname(file);
-    if (git(['rev-parse', '--is-shallow-repository'], cwd) === 'true') {
-      fail(`shallow git clone cannot give the policy date: ${need}`);
-    }
-    const date = git(['log', '-1', '--format=%cs', '--', file], cwd);
-    if (isIsoDate(date)) return date;
-  } catch {
-    // git missing or not a repository: fall through.
+    return resolveEffectiveDate({
+      envDate: process.env.POLICY_EFFECTIVE_DATE,
+      file,
+      git: (args) => git(args, cwd),
+    });
+  } catch (e) {
+    return fail(e.message);
   }
-  return fail(`no git date for ${file}: ${need}`);
 }
 
 const outDir = path.resolve(
@@ -81,6 +74,16 @@ if (!strict) {
     process.env.POLICY_SOURCE ||
       '../../docs/legal/politica-tratamiento-datos.md',
   );
+  try {
+    assertSourceAllowed({
+      ci: process.env.CI,
+      e2e: process.env.GUARDIA_E2E,
+      policySource: process.env.POLICY_SOURCE,
+      resolved: file,
+    });
+  } catch (e) {
+    fail(e.message);
+  }
   let text;
   try {
     text = readFileSync(file, 'utf8');
