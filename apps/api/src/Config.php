@@ -9,11 +9,12 @@ use RuntimeException;
 /** Validated, immutable application config. Never echo its values. */
 final class Config
 {
-    private const KEYS = [
+    public const KEYS = [
         'db', 'smtp', 'turnstile_secret', 'ip_hash_secret', 'owners_emails',
         'policy_versions', 'site_origin', 'allow_missing_origin', 'turnstile_dev_bypass',
-        'company_name', 'privacy_contact_email',
+        'company_name', 'privacy_contact_email', 'status_dir', 'backup',
     ];
+    private const BACKUP_KEYS = ['dir', 'public_key', 'keep'];
 
     /**
      * @param array{dsn: string, user: string, pass: string} $db
@@ -32,6 +33,9 @@ final class Config
         public readonly bool $turnstileDevBypass,
         public readonly string $companyName = 'Guardia Virtual',
         public readonly ?string $privacyContactEmail = null,
+        public readonly ?string $statusDir = null,
+        /** @var array{dir: string, public_key: string, keep: int}|null */
+        public readonly ?array $backup = null,
     ) {
     }
 
@@ -124,6 +128,33 @@ final class Config
                 throw new ConfigException('config_dev_bypass_refused');
             }
         }
-        return new self($db, $smtp, $secret, $hashSecret, $owners, $normalized, $origin, $allowMissing, $bypass, $company, $privacy);
+        $statusDir = $c['status_dir'] ?? null;
+        if ($statusDir !== null && !self::isAbsolutePath($statusDir)) {
+            throw new ConfigException('config_invalid_status_dir');
+        }
+        $backup = $c['backup'] ?? null;
+        if ($backup !== null) {
+            if (!is_array($backup) || array_diff(array_keys($backup), self::BACKUP_KEYS) !== []
+                || !self::isAbsolutePath($backup['dir'] ?? null)) {
+                throw new ConfigException('config_invalid_backup');
+            }
+            // Same check as bin/backup-dump.php: strict base64 of a libsodium box public key.
+            $pub = is_string($backup['public_key'] ?? null) ? base64_decode($backup['public_key'], true) : false;
+            if ($pub === false || strlen($pub) !== SODIUM_CRYPTO_BOX_PUBLICKEYBYTES) {
+                throw new ConfigException('config_invalid_backup_public_key');
+            }
+            $keep = $backup['keep'] ?? 7;
+            if (!is_int($keep) || $keep < 1 || $keep > 365) {
+                throw new ConfigException('config_invalid_backup_keep');
+            }
+            $backup = ['dir' => $backup['dir'], 'public_key' => $backup['public_key'], 'keep' => $keep];
+        }
+        return new self($db, $smtp, $secret, $hashSecret, $owners, $normalized, $origin, $allowMissing, $bypass, $company, $privacy, $statusDir, $backup);
+    }
+
+    private static function isAbsolutePath(mixed $p): bool
+    {
+        return is_string($p) && str_starts_with($p, '/') && strlen($p) <= 4096
+            && preg_match('/[\x00-\x1F\x7F]/', $p) !== 1 && !in_array('..', explode('/', $p), true);
     }
 }

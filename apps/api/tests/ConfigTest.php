@@ -126,4 +126,59 @@ final class ConfigTest extends TestCase
             unlink($f);
         }
     }
+
+    public function testExampleTopLevelKeysEqualKnownKeys(): void
+    {
+        $example = require __DIR__ . '/../config.example.php';
+        $keys = array_keys($example);
+        sort($keys);
+        $known = Config::KEYS;
+        sort($known);
+        $this->assertSame($known, $keys);
+    }
+
+    public function testExampleLoadsOnceOnlyPlaceholdersAreReplaced(): void
+    {
+        $example = require __DIR__ . '/../config.example.php';
+        // The only rejection of the raw example is an intended placeholder (the backup public key).
+        try {
+            Config::fromArray($example);
+            $this->fail('placeholder accepted');
+        } catch (ConfigException $e) {
+            $this->assertSame('config_invalid_backup_public_key', $e->getMessage());
+        }
+        $example['backup']['public_key'] = base64_encode(str_repeat("\x01", SODIUM_CRYPTO_BOX_PUBLICKEYBYTES));
+        $c = Config::fromArray($example);
+        $this->assertSame('/home/CUENTA/guardia-status', $c->statusDir);
+        $this->assertSame(7, $c->backup['keep']);
+        $this->assertSame('/home/CUENTA/guardia-backups', $c->backup['dir']);
+    }
+
+    public function testStatusDirAndBackupValidation(): void
+    {
+        $key = base64_encode(str_repeat("\x02", SODIUM_CRYPTO_BOX_PUBLICKEYBYTES));
+        $ok = Config::fromArray($this->valid(['status_dir' => '/s', 'backup' => ['dir' => '/b', 'public_key' => $key]]));
+        $this->assertSame(7, $ok->backup['keep']);
+        $this->assertNull(Config::fromArray($this->valid())->backup);
+        foreach ([
+            [['status_dir' => 'relative'], 'config_invalid_status_dir'],
+            [['status_dir' => '/a/../b'], 'config_invalid_status_dir'],
+            [['status_dir' => 5], 'config_invalid_status_dir'],
+            [['backup' => 'x'], 'config_invalid_backup'],
+            [['backup' => ['dir' => '/b', 'public_key' => $key, 'extra' => 1]], 'config_invalid_backup'],
+            [['backup' => ['dir' => 'b', 'public_key' => $key]], 'config_invalid_backup'],
+            [['backup' => ['dir' => '/b', 'public_key' => 'not base64!']], 'config_invalid_backup_public_key'],
+            [['backup' => ['dir' => '/b', 'public_key' => base64_encode('short')]], 'config_invalid_backup_public_key'],
+            [['backup' => ['dir' => '/b', 'public_key' => $key, 'keep' => 0]], 'config_invalid_backup_keep'],
+            [['backup' => ['dir' => '/b', 'public_key' => $key, 'keep' => '7']], 'config_invalid_backup_keep'],
+            [['unknown_key' => 1], 'config_unknown_key'],
+        ] as [$over, $code]) {
+            try {
+                Config::fromArray($this->valid($over));
+                $this->fail('accepted ' . json_encode($over));
+            } catch (ConfigException $e) {
+                $this->assertSame($code, $e->getMessage(), json_encode($over));
+            }
+        }
+    }
 }
