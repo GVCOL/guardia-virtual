@@ -160,4 +160,5 @@ jobs:
         continue-on-error: true
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          QUOTER_ENABLED: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED }}
         run: sh ops/deploy/verify-site.sh "$SITE_URL"

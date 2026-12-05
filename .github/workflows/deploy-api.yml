@@ -1,0 +1,216 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/api/**
+      - packages/pricing/**
+      - .github/workflows/deploy-api.yml
+      - ops/deploy/**
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, tag or branch to deploy (use an older one to roll back)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# Two deploys never overlap and a running deploy is never cancelled mid-upload.
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-only-throwaway
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      TEST_DB_DSN: "mysql:host=127.0.0.1;port=3306;charset=utf8mb4"
+      TEST_DB_USER: root
+      TEST_DB_PASS: ci-only-throwaway
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, curl, mbstring, openssl, sodium
+          tools: composer:v2
+
+      # From composer.lock, never `update`.
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpunit --fail-on-skipped
+      - name: backup.sh (stubbed binaries)
+        working-directory: .
+        run: ops/backup/test/backup.test.sh
+      - name: assemble-api.sh and deploy guards
+        working-directory: .
+        run: ops/deploy/test/assemble-api.test.sh
+
+  build:
+    name: build
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, curl, mbstring, openssl, sodium
+          tools: composer:v2
+
+      - name: Install production dependencies
+        working-directory: apps/api
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      # Non-secret repository variable (this job has no access to the environment).
+      # Same format as in the deploy job, validated again there.
+      - name: Assemble trees
+        env:
+          APP_RELATIVE_PATH: ${{ vars.DEPLOY_API_APP_RELATIVE_PATH }}
+        run: ops/deploy/assemble-api.sh apps/api packages/pricing "$RUNNER_TEMP/api-deploy" "$APP_RELATIVE_PATH"
+
+      - name: Guard the assembled trees
+        run: |
+          d="$RUNNER_TEMP/api-deploy"
+          test -f "$d/public/.htaccess" || { echo "public/.htaccess is missing" >&2; exit 1; }
+          test -f "$d/public/quote.php" || { echo "public/quote.php is missing" >&2; exit 1; }
+          test -f "$d/public/app-root.php" || { echo "public/app-root.php is missing" >&2; exit 1; }
+          test -f "$d/app/vendor/autoload.php" || { echo "app/vendor/autoload.php is missing" >&2; exit 1; }
+          if test -e "$d/app/vendor/bin/phpunit"; then echo "dev packages in the artifact" >&2; exit 1; fi
+          if find "$d" \( -name config.php -o -name config.example.php \) | grep -q .; then
+            echo "config.php or config.example.php in the artifact" >&2
+            exit 1
+          fi
+          if find "$d" -type l | grep -q .; then echo "symlinks in the artifact" >&2; exit 1; fi
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: api-deploy
+          path: ${{ runner.temp }}/api-deploy
+          retention-days: 7
+          include-hidden-files: true
+          if-no-files-found: error
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: api-deploy
+          path: api-deploy
+
+      - name: Check the downloaded trees
+        run: |
+          test -f api-deploy/public/.htaccess || { echo "api-deploy/public/.htaccess is missing" >&2; exit 1; }
+          test -f api-deploy/public/app-root.php || { echo "api-deploy/public/app-root.php is missing" >&2; exit 1; }
+          if find api-deploy \( -name config.php -o -name config.example.php \) | grep -q .; then
+            echo "config.php or config.example.php in the artifact" >&2
+            exit 1
+          fi
+
+      - name: Check the built path matches the variable
+        env:
+          APP_RELATIVE_PATH: ${{ vars.DEPLOY_API_APP_RELATIVE_PATH }}
+        run: grep -qF "return __DIR__ . '/${APP_RELATIVE_PATH}';" api-deploy/public/app-root.php || { echo "app-root.php was built with a different DEPLOY_API_APP_RELATIVE_PATH" >&2; exit 1; }
+
+      - name: Check deploy configuration
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD }}
+          DEPLOY_WEB_DIR: ${{ vars.DEPLOY_WEB_DIR }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: ops/deploy/check-deploy-env.sh
+
+      - name: Check API deploy configuration
+        env:
+          DEPLOY_WEB_DIR: ${{ vars.DEPLOY_WEB_DIR }}
+          DEPLOY_API_PUBLIC_DIR: ${{ vars.DEPLOY_API_PUBLIC_DIR }}
+          DEPLOY_API_APP_DIR: ${{ vars.DEPLOY_API_APP_DIR }}
+          DEPLOY_API_APP_RELATIVE_PATH: ${{ vars.DEPLOY_API_APP_RELATIVE_PATH }}
+        run: ops/deploy/check-api-deploy-env.sh
+
+      # Sync state: FTP-Deploy-Action keeps `.ftp-deploy-sync-state.json` INSIDE each
+      # server-dir and only deletes files listed in that file that no longer exist
+      # locally (dangerous-clean-slate is false). The web deploy (server-dir
+      # DEPLOY_WEB_DIR) and each API upload (own server-dir) therefore track disjoint
+      # file sets and cannot delete each other's files, even though api/ lives inside
+      # the web root. config.php is excluded so it can never be uploaded or removed.
+      - name: Upload app tree via FTPS (outside the web root)
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
+        with:
+          server: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          protocol: ftps
+          local-dir: api-deploy/app/
+          server-dir: ${{ vars.DEPLOY_API_APP_DIR }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/config.php
+            **/config.example.php
+            **/.ftp-deploy-sync-state.json
+
+      # Public tree last: the app (vendor, rules) is in place before quote.php changes.
+      - name: Upload public tree via FTPS (api/ in the web root)
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
+        with:
+          server: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          protocol: ftps
+          local-dir: api-deploy/public/
+          server-dir: ${{ vars.DEPLOY_API_PUBLIC_DIR }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/config.php
+            **/config.example.php
+            **/.ftp-deploy-sync-state.json
+
+      - name: Migration reminder
+        run: |
+          {
+            echo "### Migrations are NOT applied by this workflow"
+            echo
+            echo "There is no SSH. If this commit adds a file under apps/api/migrations/, apply it with a one-off cron job (see ops/deploy/README.md) BEFORE the first quote after this deploy, then delete the cron job."
+          } >> "$GITHUB_STEP_SUMMARY"

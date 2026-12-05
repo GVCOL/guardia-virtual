@@ -60,7 +60,8 @@ if grep -q 'sin-productos' "$tmp/sitemap.xml"; then
   echo "FALLO: el sitemap contiene sin-productos" >&2
   fail=1
 fi
-if grep -q '/cotizar/' "$tmp/sitemap.xml"; then
+# QUOTER_ENABLED=true (as in the build): /cotizar/ is a real page and must be listed.
+if [ "${QUOTER_ENABLED:-}" != "true" ] && grep -q '/cotizar/' "$tmp/sitemap.xml"; then
   echo "FALLO: el sitemap contiene /cotizar/" >&2
   fail=1
 fi
