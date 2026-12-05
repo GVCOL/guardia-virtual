@@ -127,6 +127,20 @@ final class ConfigTest extends TestCase
         }
     }
 
+    public function testPrivacyHashSecretOptionalButValidated(): void
+    {
+        $this->assertNull(Config::fromArray($this->valid())->privacyHashSecret);
+        $this->assertSame(str_repeat('p', 32), Config::fromArray($this->valid(['privacy_hash_secret' => str_repeat('p', 32)]))->privacyHashSecret);
+        foreach ([str_repeat('p', 31), 5] as $bad) {
+            try {
+                Config::fromArray($this->valid(['privacy_hash_secret' => $bad]));
+                $this->fail('expected ConfigException');
+            } catch (ConfigException $e) {
+                $this->assertSame('config_invalid_privacy_hash_secret', $e->getMessage());
+            }
+        }
+    }
+
     public function testExampleTopLevelKeysEqualKnownKeys(): void
     {
         $example = require __DIR__ . '/../config.example.php';

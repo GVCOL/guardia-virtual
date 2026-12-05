@@ -27,7 +27,7 @@ echo 'body{}' > "$api/public/admin/admin.css"
 echo '<?php // src' > "$api/src/Http/A.php"
 echo 'tpl' > "$api/templates/a.php"
 echo 'select 1;' > "$api/migrations/001_a.sql"
-for f in migrate.php purge.php backup-dump.php dump-sql.php create-admin.php dev-serve.php dev test-db; do echo x > "$api/bin/$f"; done
+for f in migrate.php purge.php backup-dump.php dump-sql.php create-admin.php subject-request.php dev-serve.php dev test-db; do echo x > "$api/bin/$f"; done
 echo '<?php // test' > "$api/tests/ATest.php"
 echo '<?php // config' > "$api/config.example.php"
 echo x > "$api/Containerfile"; echo x > "$api/phpunit.xml"; echo x > "$api/.phpunit.result.cache"
@@ -46,7 +46,7 @@ pub="$out/public"; app="$out/app"
 
 for f in quote.php .htaccess app-root.php admin/index.php admin/.htaccess admin/admin.css; do check "public has $f" '[ -f "$pub/$f" ]'; done
 for f in src/Http/A.php vendor/autoload.php vendor/phpmailer/phpmailer/src/PHPMailer.php templates/a.php \
-  migrations/001_a.sql bin/migrate.php bin/purge.php bin/backup-dump.php bin/dump-sql.php bin/create-admin.php \
+  migrations/001_a.sql bin/migrate.php bin/purge.php bin/backup-dump.php bin/dump-sql.php bin/create-admin.php bin/subject-request.php \
   rules/cameras.json data/antioquia-municipios.json composer.json composer.lock; do
   check "app has $f" '[ -f "$app/$f" ]'
 done
@@ -115,6 +115,7 @@ inject "missing app-root.php" 'rm "$work/t/public/app-root.php"'
 inject "missing admin/.htaccess" 'rm "$work/t/public/admin/.htaccess"'
 inject "missing admin/index.php" 'rm "$work/t/public/admin/index.php"'
 inject "missing bin/create-admin.php" 'rm "$work/t/app/bin/create-admin.php"'
+inject "missing bin/subject-request.php" 'rm "$work/t/app/bin/subject-request.php"'
 inject "a dotfile in public/admin" 'touch "$work/t/public/admin/.user.ini"'
 inject "app-root.php in public/admin" 'touch "$work/t/public/admin/app-root.php"'
 check "tree guard allows .sql in migrations" 'rm -rf "$work/t"; cp -a "$out" "$work/t"; touch "$work/t/app/migrations/002_b.sql"; "$tree" "$work/t" > /dev/null'

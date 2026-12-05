@@ -12,7 +12,7 @@ final class Config
     public const KEYS = [
         'db', 'smtp', 'turnstile_secret', 'ip_hash_secret', 'owners_emails',
         'policy_versions', 'site_origin', 'allow_missing_origin', 'turnstile_dev_bypass',
-        'company_name', 'privacy_contact_email', 'status_dir', 'backup',
+        'company_name', 'privacy_contact_email', 'status_dir', 'backup', 'privacy_hash_secret',
     ];
     private const BACKUP_KEYS = ['dir', 'public_key', 'keep'];
 
@@ -36,6 +36,7 @@ final class Config
         public readonly ?string $statusDir = null,
         /** @var array{dir: string, public_key: string, keep: int}|null */
         public readonly ?array $backup = null,
+        public readonly ?string $privacyHashSecret = null,
     ) {
     }
 
@@ -95,6 +96,11 @@ final class Config
         if (!is_string($hashSecret) || strlen($hashSecret) < 32) {
             throw new ConfigException('config_invalid_ip_hash_secret');
         }
+        // Optional so a missing key never takes the quoter down; bin/subject-request.php refuses to run without it.
+        $privacySecret = $c['privacy_hash_secret'] ?? null;
+        if ($privacySecret !== null && (!is_string($privacySecret) || strlen($privacySecret) < 32)) {
+            throw new ConfigException('config_invalid_privacy_hash_secret');
+        }
         $owners = $c['owners_emails'] ?? null;
         if (!is_array($owners) || $owners === [] || !array_is_list($owners)) {
             throw new ConfigException('config_invalid_owners_emails');
@@ -149,7 +155,7 @@ final class Config
             }
             $backup = ['dir' => $backup['dir'], 'public_key' => $backup['public_key'], 'keep' => $keep];
         }
-        return new self($db, $smtp, $secret, $hashSecret, $owners, $normalized, $origin, $allowMissing, $bypass, $company, $privacy, $statusDir, $backup);
+        return new self($db, $smtp, $secret, $hashSecret, $owners, $normalized, $origin, $allowMissing, $bypass, $company, $privacy, $statusDir, $backup, $privacySecret);
     }
 
     private static function isAbsolutePath(mixed $p): bool

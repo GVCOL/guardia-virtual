@@ -38,7 +38,7 @@ mkdir -p "$out/public" "$out/app"
 cp -R "$api/public/." "$out/public/"
 for d in src vendor templates migrations; do cp -R "$api/$d" "$out/app/$d"; done
 mkdir "$out/app/bin"
-for f in migrate.php purge.php backup-dump.php dump-sql.php create-admin.php; do cp "$api/bin/$f" "$out/app/bin/$f"; done
+for f in migrate.php purge.php backup-dump.php dump-sql.php create-admin.php subject-request.php; do cp "$api/bin/$f" "$out/app/bin/$f"; done
 for f in composer.json composer.lock; do [ ! -f "$api/$f" ] || cp "$api/$f" "$out/app/$f"; done
 mkdir "$out/app/rules" "$out/app/data"
 cp "$pricing/rules/cameras.json" "$out/app/rules/cameras.json"

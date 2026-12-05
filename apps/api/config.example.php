@@ -32,6 +32,10 @@ return [
     'turnstile_secret' => 'CAMBIAR',
     // Al menos 32 caracteres aleatorios, p. ej. `openssl rand -hex 32`. Si se cambia, los ip_hash previos dejan de coincidir.
     'ip_hash_secret' => 'CAMBIAR_MINIMO_32_CARACTERES_ALEATORIOS',
+    // Al menos 32 caracteres aleatorios, DISTINTOS de ip_hash_secret (`openssl rand -hex 32`). Los derechos del titular
+    // (bin/subject-request.php) guardan en privacy_log solo el HMAC del correo con esta clave. Si se cambia, las filas
+    // viejas de privacy_log dejan de poder compararse con un correo.
+    'privacy_hash_secret' => 'CAMBIAR_MINIMO_32_CARACTERES_ALEATORIOS_DISTINTOS',
     'owners_emails' => ['dueno@example.com'],
     // versión de la política => sha256 del texto publicado en esa versión.
     // Agregue la entrada ANTES de desplegar el sitio con la política nueva;

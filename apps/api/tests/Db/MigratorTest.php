@@ -81,9 +81,9 @@ final class MigratorTest extends TestCase
 
     public function testFirstRunAppliesAllAndSecondRunZero(): void
     {
-        $this->assertSame(5, Migrator::run($this->pdo, self::MIGRATIONS));
+        $this->assertSame(6, Migrator::run($this->pdo, self::MIGRATIONS));
         $this->assertSame(0, Migrator::run($this->pdo, self::MIGRATIONS));
-        $this->assertSame(5, (int) $this->pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn());
+        $this->assertSame(6, (int) $this->pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn());
     }
 
     public function testQuotesRejectsUnknownConsent(): void
@@ -172,7 +172,7 @@ final class MigratorTest extends TestCase
     public function testMigrationsAreForwardOnly(): void
     {
         $files = glob(self::MIGRATIONS . '/*.sql') ?: [];
-        $this->assertCount(5, $files);
+        $this->assertCount(6, $files);
         foreach ($files as $file) {
             $this->assertDoesNotMatchRegularExpression(
                 '/\b(DROP|TRUNCATE)\b/i',

@@ -42,6 +42,12 @@ El usuario de pruebas necesita permiso para crear bases (en el helper es `root` 
 - `bin/purge.php` (solo CLI, `GUARDIA_CONFIG`): `Purger::run` borra cotizaciones con `purge_after` anterior a hoy (UTC; las de hoy y futuras se conservan) y luego los `consents` sin cotizaciones, en lotes de 500 y una sola transacción; `Purger::purgeRateLimits` borra ventanas de `rate_limits` de más de 2 días. Imprime solo conteos.
 - `bin/backup-dump.php` (solo CLI): volcado lógico con PDO cifrado con libsodium (`ext-sodium`, ya incluida en PHP 8.3) hacia `backup.dir`, solo con la clave PÚBLICA. Claves de config: `backup => [dir, public_key (base64), keep (por defecto 7)]` y `status_dir` (donde ambos scripts dejan `purge.status` / `backup.status` con la última ejecución exitosa). Ver `ops/backup/README.md`.
 
+## Derechos del titular
+
+- `bin/subject-request.php export|delete <correo>` o `... export|delete --stdin` (lee UNA línea con el correo; preferible, porque el argumento queda en el historial del shell y en la lista de procesos). Solo CLI, `GUARDIA_CONFIG`. Requiere `privacy_hash_secret` (mín. 32 caracteres, distinto de `ip_hash_secret`) en la config.
+- `SubjectRequest::export` imprime las cotizaciones como JSON (único caso con datos personales en la salida); `delete` borra las cotizaciones de ese correo y los `consents` que quedan sin cotización (solo los de esas cotizaciones) en una transacción con la fila de `privacy_log`, e imprime solo conteos y el id del log. Comparación por igualdad tras `trim` + minúsculas (nunca `LIKE`). Los errores no incluyen el correo.
+- `privacy_log` guarda acción, fecha, conteo y `HMAC-SHA256(correo normalizado, privacy_hash_secret)`; cambiar el secreto impide cotejar las filas viejas. Procedimiento: `docs/legal/procedimiento-derechos-titular.md`.
+
 ## Correo (PHPMailer)
 
 Tras guardar la cotización, `MailQuoteNotifier` envía dos correos independientes (cliente y dueños; HTML + texto). El estado pasa a `notified` solo si ambos salieron; si no, `mail_failed`. La respuesta sigue siendo 201 con `notified: true|false`. El log solo recibe códigos (`mail_client_failed`, `mail_owner_failed`) y el id público, nunca correos, nombres ni teléfonos.
