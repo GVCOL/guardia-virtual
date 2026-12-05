@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 // Generic and true to the business: owners install, installation is included.
 const genericSteps = [
-  'Cotice en línea los equipos y la instalación que necesita.',
+  'Solicite su cotización.',
   'Confirmamos con usted los detalles de la instalación.',
   'Los dueños realizan la instalación en su sitio, en Antioquia.',
 ];

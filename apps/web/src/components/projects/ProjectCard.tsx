@@ -22,7 +22,7 @@ export function ProjectCard({ project }: { project: Project }) {
           <span aria-hidden="true">·</span>
           <span>{project.year}</span>
         </p>
-        <h3 className="text-headline-sm text-on-surface">{project.title}</h3>
+        <h2 className="text-headline-sm text-on-surface">{project.title}</h2>
         <p className="text-body-md text-on-surface-variant">
           {project.summary}
         </p>

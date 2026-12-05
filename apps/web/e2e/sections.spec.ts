@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectHeadingOrder } from './headings';
 
 // The default project builds the real content (all drafts): empty states.
 // The fixtures project builds tests/fixtures/content (see playwright.config.ts).
@@ -47,13 +48,26 @@ test.describe('default content', () => {
     ).toHaveAttribute('href', '/cotizar/');
   });
 
+  const h1s: Record<string, string> = {
+    '/servicios/': 'Servicios',
+    '/proyectos/': 'Proyectos',
+    '/nosotros/': 'Nosotros',
+  };
   for (const route of pages) {
     test(`no reviews and no forms on ${route}`, async ({ page }) => {
       await page.goto(route);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        h1s[route],
+      );
       await expect(page.locator('body')).not.toContainText(
         /reseñ|opini|calificaci|testimonio/i,
       );
       await expect(page.locator('form')).toHaveCount(0);
+    });
+
+    test(`heading order on ${route}`, async ({ page }) => {
+      await page.goto(route);
+      await expectHeadingOrder(page);
     });
   }
 
@@ -91,6 +105,10 @@ test.describe('published content', () => {
     await expect(cards.locator('picture img')).toHaveCount(1);
     await expect(page.getByRole('status')).toHaveCount(0);
     await expect(page.getByText('borrador')).toHaveCount(0);
+    await expectHeadingOrder(page);
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'Cotizar' }).first(),
+    ).toHaveAttribute('href', '/cotizar/');
   });
 
   test('services page lists the published service with its steps', async ({
@@ -102,5 +120,6 @@ test.describe('published content', () => {
     await expect(main).toContainText('Primer paso de prueba');
     await expect(main.locator('[data-step]')).toHaveCount(2);
     await expect(main).not.toContainText('Servicio de prueba borrador');
+    await expectHeadingOrder(page);
   });
 });

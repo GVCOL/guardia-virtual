@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CtaBand } from '../../components/home/CtaBand';
 import { ProjectCard } from '../../components/projects/ProjectCard';
 import { ComingSoonBanner } from '../../components/ui/ComingSoonBanner';
 import { Section } from '../../components/ui/Section';
@@ -38,6 +39,7 @@ export default function ProjectsPage() {
           </ul>
         )}
       </Section>
+      {projects.length > 0 && <CtaBand />}
     </main>
   );
 }
