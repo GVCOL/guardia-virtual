@@ -22,7 +22,7 @@ Responsables: **dueños** (negocio, precios, correo) y **desarrollador** (técni
   - `allow_missing_origin` en `false`; `turnstile_dev_bypass` AUSENTE (o `false`).
   - `turnstile_secret` real.
   - `ip_hash_secret` de al menos 32 caracteres aleatorios (`openssl rand -hex 32`); no se cambia después, porque invalida los `ip_hash` previos.
-  - `privacy_hash_secret` de al menos 32 caracteres aleatorios, distinto de `ip_hash_secret` (`openssl rand -hex 32`); lo usa `bin/subject-request.php`. Si se cambia, las filas viejas de `privacy_log` dejan de poder cotejarse.
+  - `privacy_hash_secret` de al menos 32 caracteres aleatorios, distinto de `ip_hash_secret` (nunca reutilizar el mismo valor) (`openssl rand -hex 32`); lo usa `bin/subject-request.php`. Si se cambia, las filas viejas de `privacy_log` dejan de poder cotejarse.
   - `owners_emails` (lista de correos de los dueños).
   - `smtp` completo (`host`, `port`, `secure` `ssl` o `tls`, `user`, `pass`, `from_email`, `from_name`).
   - `company_name`, `privacy_contact_email`.

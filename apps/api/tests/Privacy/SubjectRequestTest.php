@@ -139,6 +139,32 @@ final class SubjectRequestTest extends DbTestCase
         $this->assertFalse($this->pdo->inTransaction());
     }
 
+    public function testPreviewCountsWithoutWritingAndSpareSharedConsents(): void
+    {
+        QuoteFixtures::insert($this->pdo, ['email' => 'a@x.com']);
+        QuoteFixtures::insert($this->pdo, ['email' => 'a@x.com']);
+        QuoteFixtures::insert($this->pdo, ['email' => 'b@x.com']);
+        $shared = (int) $this->pdo->query("SELECT consent_id FROM quotes WHERE email = 'b@x.com'")->fetchColumn();
+        $this->pdo->exec("UPDATE quotes SET consent_id = $shared WHERE email = 'a@x.com' ORDER BY id LIMIT 1");
+        $this->assertSame(['quotes' => 2, 'consents' => 1], SubjectRequest::preview($this->pdo, ' A@x.com ', self::SECRET));
+        $this->assertSame(3, $this->rows('quotes'));
+        $this->assertSame(0, $this->rows('privacy_log'));
+        $this->assertSame(['quotes' => 0, 'consents' => 0], SubjectRequest::preview($this->pdo, 'z@x.com', self::SECRET));
+    }
+
+    public function testExportLogsOnlyAfterSuccessfulEncoding(): void
+    {
+        QuoteFixtures::insert($this->pdo, ['email' => 'a@x.com']);
+        try {
+            SubjectRequest::exportJson($this->pdo, 'a@x.com', self::SECRET, 1);
+            $this->fail('expected JsonException');
+        } catch (\JsonException) {
+            $this->assertSame(0, $this->rows('privacy_log'));
+        }
+        $this->assertNotSame('', SubjectRequest::exportJson($this->pdo, 'a@x.com', self::SECRET));
+        $this->assertSame(1, $this->rows('privacy_log'));
+    }
+
     public function testRejectsShortSecret(): void
     {
         $this->expectException(\InvalidArgumentException::class);

@@ -42,3 +42,4 @@ Puntos que el abogado debe definir obligatoriamente: texto de transferencia inte
 - ¿La verificación propuesta (respuesta desde el correo registrado más un dato que solo conoce el titular, como el municipio o la fecha aproximada) es suficiente y proporcionada?
 - Las copias de seguridad cifradas conservan datos ya borrados hasta que rotan (7 copias por `bin/backup-dump.php`; 30 diarias y 12 mensuales con `ops/backup/backup.sh`). ¿Es aceptable y qué se debe decir al titular?
 - `privacy_log` guarda solo el hash del correo, la acción, la fecha y el conteo. ¿Es suficiente como prueba de que se atendió la solicitud y por cuánto tiempo se conserva?
+- Conservación de `privacy_log` (hash del correo, acción, conteo y fecha) como evidencia de atención: se propone 5 años. ¿Qué plazo corresponde y es aceptable guardar el hash sin consentimiento adicional?

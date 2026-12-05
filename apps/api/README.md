@@ -44,8 +44,8 @@ El usuario de pruebas necesita permiso para crear bases (en el helper es `root` 
 
 ## Derechos del titular
 
-- `bin/subject-request.php export|delete <correo>` o `... export|delete --stdin` (lee UNA línea con el correo; preferible, porque el argumento queda en el historial del shell y en la lista de procesos). Solo CLI, `GUARDIA_CONFIG`. Requiere `privacy_hash_secret` (mín. 32 caracteres, distinto de `ip_hash_secret`) en la config.
-- `SubjectRequest::export` imprime las cotizaciones como JSON (único caso con datos personales en la salida); `delete` borra las cotizaciones de ese correo y los `consents` que quedan sin cotización (solo los de esas cotizaciones) en una transacción con la fila de `privacy_log`, e imprime solo conteos y el id del log. Comparación por igualdad tras `trim` + minúsculas (nunca `LIKE`). Los errores no incluyen el correo.
+- `bin/subject-request.php export|delete <correo>` o `... export|delete --stdin` (lee exactamente UNA línea no vacía con el correo; preferible, porque el argumento queda en el historial del shell y en la lista de procesos). Solo CLI, `GUARDIA_CONFIG`. Requiere `privacy_hash_secret` (mín. 32 caracteres, distinto de `ip_hash_secret`) en la config.
+- `SubjectRequest::export` imprime las cotizaciones como JSON (único caso con datos personales en la salida); `delete` es un simulacro por defecto (solo conteos, código de salida 3, no escribe nada); con `--yes` borra las cotizaciones de ese correo y los `consents` que quedan sin cotización (solo los de esas cotizaciones) en una transacción con la fila de `privacy_log`, e imprime solo conteos y el id del log. Comparación por igualdad tras `trim` + minúsculas (nunca `LIKE`). Los errores no incluyen el correo.
 - `privacy_log` guarda acción, fecha, conteo y `HMAC-SHA256(correo normalizado, privacy_hash_secret)`; cambiar el secreto impide cotejar las filas viejas. Procedimiento: `docs/legal/procedimiento-derechos-titular.md`.
 
 ## Correo (PHPMailer)

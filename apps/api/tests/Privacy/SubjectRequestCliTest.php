@@ -45,7 +45,7 @@ final class SubjectRequestCliTest extends DbTestCase
     {
         QuoteFixtures::insert($this->pdo, ['email' => 'a@x.com']);
         QuoteFixtures::insert($this->pdo, ['email' => 'b@x.com']);
-        [$code, $out, $err] = $this->runCli(['delete', '--stdin'], "A@x.com\n");
+        [$code, $out, $err] = $this->runCli(['delete', '--stdin', '--yes'], "A@x.com\n");
         $this->assertSame(0, $code, $err);
         $this->assertMatchesRegularExpression('/^deleted rows=2 privacy_log_id=\d+$/D', trim($out));
         $this->assertStringNotContainsStringIgnoringCase('a@x.com', $out . $err);
@@ -76,9 +76,41 @@ final class SubjectRequestCliTest extends DbTestCase
         $this->assertStringNotContainsString('not-an-email', $err);
         $this->pdo->exec('DROP TABLE privacy_log');
         QuoteFixtures::insert($this->pdo, ['email' => 'a@x.com']);
-        [$code, $out, $err] = $this->runCli(['delete', 'a@x.com']);
+        [$code, $out, $err] = $this->runCli(['delete', 'a@x.com', '--yes']);
         $this->assertSame(1, $code);
         $this->assertStringNotContainsString('a@x.com', $out . $err);
         $this->assertSame(1, $this->rows('quotes'));
+    }
+
+    public function testDeleteIsDryRunByDefault(): void
+    {
+        QuoteFixtures::insert($this->pdo, ['email' => 'a@x.com']);
+        QuoteFixtures::insert($this->pdo, ['email' => 'a@x.com']);
+        [$code, $out, $err] = $this->runCli(['delete', 'a@x.com']);
+        $this->assertSame(3, $code, $err);
+        $this->assertStringContainsString('dry-run quotes=2 consents=2', $out);
+        $this->assertStringNotContainsStringIgnoringCase('a@x.com', $out . $err);
+        $this->assertSame(2, $this->rows('quotes'));
+        $this->assertSame(2, $this->rows('consents'));
+        $this->assertSame(0, $this->rows('privacy_log'));
+        [$code, $out] = $this->runCli(['delete', 'a@x.com', '--yes']);
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString('deleted rows=4', $out);
+        $this->assertSame(0, $this->rows('quotes'));
+        [$code] = $this->runCli(['export', 'a@x.com', '--yes']);
+        $this->assertSame(2, $code);
+    }
+
+    public function testStdinRejectsMoreThanOneLine(): void
+    {
+        QuoteFixtures::insert($this->pdo, ['email' => 'a@x.com']);
+        foreach (["a@x.com\nb@x.com\n", "", "\n\n"] as $in) {
+            [$code, $out, $err] = $this->runCli(['delete', '--stdin', '--yes'], $in);
+            $this->assertSame(2, $code);
+            $this->assertStringNotContainsString('x.com', $out . $err);
+        }
+        [$code] = $this->runCli(['delete', '--stdin', '--yes'], "\na@x.com\n\n");
+        $this->assertSame(0, $code);
+        $this->assertSame(0, $this->rows('quotes'));
     }
 }
