@@ -12,8 +12,9 @@ final class Validator
 {
     /** Top-level keys accepted. 'estimate' is accepted but always ignored; 'website' is the honeypot. */
     public const ALLOWED_KEYS = [
-        'kind', 'details', 'municipio', 'name', 'email', 'phone', 'consent', 'turnstileToken', 'website', 'estimate',
+        'kind', 'details', 'municipio', 'contact', 'consent', 'turnstileToken', 'website', 'estimate',
     ];
+    private const CONTACT_KEYS = ['name', 'email', 'phone'];
     private const DETAIL_KEYS = ['property', 'zones', 'cameras', 'level'];
 
     /**
@@ -64,13 +65,20 @@ final class Validator
         }
         $data['municipio'] = $municipio;
 
-        $name = $this->text($body['name'] ?? null);
+        $contact = $body['contact'] ?? null;
+        if (!is_array($contact) || ($contact !== [] && array_is_list($contact))
+            || array_diff(array_map('strval', array_keys($contact)), self::CONTACT_KEYS) !== []) {
+            $errors['contact'] = 'Los datos de contacto no son válidos';
+            $contact = [];
+        }
+
+        $name = $this->text($contact['name'] ?? null);
         if ($name === null || preg_match('/^.{2,120}$/su', $name) !== 1 || preg_match('/[\p{Cc}\p{Cf}]/u', $name) === 1) {
             $errors['name'] = 'Escribe tu nombre (entre 2 y 120 caracteres)';
         }
         $data['name'] = $name;
 
-        $email = $body['email'] ?? null;
+        $email = $contact['email'] ?? null;
         $email = is_string($email) ? trim($email) : null;
         if ($email === null || strlen($email) > 190 || preg_match('/[\r\n]/', $email) === 1
             || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
@@ -78,7 +86,7 @@ final class Validator
         }
         $data['email'] = $email;
 
-        $phone = self::normalizePhone($body['phone'] ?? null);
+        $phone = self::normalizePhone($contact['phone'] ?? null);
         if ($phone === null) {
             $errors['phone'] = 'Escribe un celular colombiano válido de 10 dígitos que empiece por 3';
         }

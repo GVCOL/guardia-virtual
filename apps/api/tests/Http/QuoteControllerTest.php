@@ -82,13 +82,18 @@ final class QuoteControllerTest extends DbTestCase
 
     private function body(array $over = []): array
     {
+        $contact = ['name' => 'Ana Pérez', 'email' => 'ana@example.com', 'phone' => '300 123 4567'];
+        foreach (['name', 'email', 'phone'] as $k) {
+            if (array_key_exists($k, $over)) {
+                $contact[$k] = $over[$k];
+                unset($over[$k]);
+            }
+        }
         return array_replace([
             'kind' => 'cameras',
             'details' => ['property' => 'casa', 'zones' => ['patio', 'entrada'], 'cameras' => 3, 'level' => 'estandar'],
             'municipio' => 'Medellín',
-            'name' => 'Ana Pérez',
-            'email' => 'ana@example.com',
-            'phone' => '300 123 4567',
+            'contact' => $contact,
             'consent' => ['accepted' => true, 'policyVersion' => '2026-12'],
             'turnstileToken' => 'tok',
             'website' => '',
@@ -209,6 +214,19 @@ final class QuoteControllerTest extends DbTestCase
         $this->assertSame(['cameras', 'level', 'property', 'zones'], $this->sortedKeys($r['body']['errors']));
     }
 
+    public function testPlanShapeGets201AndOldFlatShapeIsRejected(): void
+    {
+        $this->assertSame(201, $this->controller()->handle($this->body(), '203.0.113.9')['status']);
+        $flat = $this->body();
+        unset($flat['contact']);
+        $flat += ['name' => 'Ana', 'email' => 'a@b.co', 'phone' => '3001234567'];
+        $r = $this->controller()->handle($flat, '203.0.113.9');
+        $this->assertSame(422, $r['status']);
+        $this->assertArrayHasKey('body', $r['body']['errors']);
+        $this->assertArrayHasKey('contact', $r['body']['errors']);
+        $this->assertSame(1, $this->rows('quotes'));
+    }
+
     public function testInternetKindIsRejectedOnKind(): void
     {
         $r = $this->controller()->handle($this->body(['kind' => 'internet']), '203.0.113.9');
@@ -239,6 +257,16 @@ final class QuoteControllerTest extends DbTestCase
         $this->assertSame(5, $this->rows('consents'));
         // Another IP is unaffected.
         $this->assertSame(201, $c->handle($this->body(), '203.0.113.10')['status']);
+    }
+
+    public function testIpv6AddressesInSameSlash64ShareTheLimit(): void
+    {
+        $c = $this->controller();
+        for ($i = 1; $i <= 5; $i++) {
+            $c->handle($this->body(), "2001:db8:1:2::$i");
+        }
+        $this->assertSame(429, $c->handle($this->body(), '2001:db8:1:2:aaaa::1')['status']);
+        $this->assertSame(201, $c->handle($this->body(), '2001:db8:1:3::1')['status']);
     }
 
     public function testBadRequestsAndHoneypotCountTowardTheLimit(): void

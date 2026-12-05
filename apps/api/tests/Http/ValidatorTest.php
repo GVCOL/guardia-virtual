@@ -80,10 +80,17 @@ final class ValidatorTest extends TestCase
 
     private function valid(array $over = []): array
     {
+        $contact = ['name' => 'Ana', 'email' => 'a@b.co', 'phone' => '3001234567'];
+        foreach (['name', 'email', 'phone'] as $k) {
+            if (array_key_exists($k, $over)) {
+                $contact[$k] = $over[$k];
+                unset($over[$k]);
+            }
+        }
         return array_replace([
             'kind' => 'cameras',
             'details' => ['property' => 'casa', 'zones' => ['patio'], 'cameras' => 2, 'level' => 'basico'],
-            'municipio' => 'Medellín', 'name' => 'Ana', 'email' => 'a@b.co', 'phone' => '3001234567',
+            'municipio' => 'Medellín', 'contact' => $contact,
             'consent' => ['accepted' => true, 'policyVersion' => '2026-12'], 'turnstileToken' => 't',
         ], $over);
     }
@@ -123,6 +130,9 @@ final class ValidatorTest extends TestCase
             'details extra key' => [['details' => $d + ['x' => 1]], 'details'],
             'details missing' => [['details' => null], 'details'],
             'details list' => [['details' => [1, 2]], 'details'],
+            'contact missing' => [['contact' => null], 'contact'],
+            'contact list' => [['contact' => ['a', 'b']], 'contact'],
+            'contact extra key' => [['contact' => ['name' => 'Ana', 'email' => 'a@b.co', 'phone' => '3001234567', 'x' => 1]], 'contact'],
             'kind missing' => [['kind' => null], 'kind'],
             'token empty' => [['turnstileToken' => ''], 'turnstileToken'],
             'token huge' => [['turnstileToken' => str_repeat('a', 2049)], 'turnstileToken'],
