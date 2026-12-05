@@ -29,6 +29,13 @@ return [
         'public_key' => 'CAMBIAR_BASE64_CLAVE_PUBLICA',
         'keep' => 7,
     ],
+    // Contacto impreso en el PDF de la cotización (opcional; si se quita la clave, el PDF muestra {{pendiente}}).
+    // Las tres claves son obligatorias si se define; `email` debe ser un correo válido. Reemplazar los CAMBIAR antes del lanzamiento.
+    'company_contact' => [
+        'phone' => 'CAMBIAR_TELEFONO',
+        'whatsapp' => 'CAMBIAR_WHATSAPP',
+        'email' => 'contacto@example.com',
+    ],
     'turnstile_secret' => 'CAMBIAR',
     // Al menos 32 caracteres aleatorios, p. ej. `openssl rand -hex 32`. Si se cambia, los ip_hash previos dejan de coincidir.
     'ip_hash_secret' => 'CAMBIAR_MINIMO_32_CARACTERES_ALEATORIOS',

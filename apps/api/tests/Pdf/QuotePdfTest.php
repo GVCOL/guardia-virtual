@@ -96,6 +96,22 @@ final class QuotePdfTest extends TestCase
         $this->assertStringContainsString('La instalación está incluida', $html);
     }
 
+    public function testConfiguredContactIsPrintedInsteadOfPlaceholder(): void
+    {
+        $contact = CompanyContact::fromConfig(['phone' => '+57 300 111 2233', 'whatsapp' => '+57 300 999 8877', 'email' => 'c@example.com']);
+        $p = new QuotePdf($this->rules, __DIR__ . '/../../templates', $contact);
+        $data = [
+            'logo' => 'x.jpg', 'name' => 'Ana', 'municipio' => 'Bello', 'property' => 'Casa', 'level' => 'Básico',
+            'zones' => 'Entrada', 'cameras' => '2', 'rows' => [], 'total' => '$2', 'issued' => '05/12/2026',
+            'validUntil' => '20/12/2026', 'validityDays' => 15, 'reference' => '', 'contact' => $contact,
+        ];
+        $html = $p->html($data);
+        $this->assertStringContainsString('+57 300 111 2233', $html);
+        $this->assertStringContainsString('c@example.com', $html);
+        $this->assertStringNotContainsString('{{pendiente}}', $html);
+        $this->assertStringContainsString('{{pendiente}}', $p->html(['contact' => CompanyContact::fromConfig(null)] + $data));
+    }
+
     public function testNameAppearsLiterallyInExtractedText(): void
     {
         $out = $this->unsubset()->render($this->quote(['name' => 'María "Peña" <b>x</b>']));

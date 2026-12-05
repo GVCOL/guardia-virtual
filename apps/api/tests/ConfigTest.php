@@ -141,6 +141,31 @@ final class ConfigTest extends TestCase
         }
     }
 
+    public function testCompanyContactOptionalAndValidated(): void
+    {
+        $this->assertNull(Config::fromArray($this->valid())->companyContact);
+        $ok = ['phone' => '+57 300 111 2233', 'whatsapp' => '+57 300 111 2233', 'email' => 'c@example.com'];
+        $this->assertSame($ok, Config::fromArray($this->valid(['company_contact' => $ok]))->companyContact);
+        $bad = [
+            array_merge($ok, ['email' => 'not-an-email']),
+            array_merge($ok, ['extra' => 'x']),
+            ['phone' => '1', 'whatsapp' => '2'],
+            array_merge($ok, ['phone' => '']),
+            array_merge($ok, ['phone' => "3\n00"]),
+            array_merge($ok, ['whatsapp' => str_repeat('9', 121)]),
+            array_merge($ok, ['phone' => 3001112233]),
+            'x',
+        ];
+        foreach ($bad as $b) {
+            try {
+                Config::fromArray($this->valid(['company_contact' => $b]));
+                $this->fail('expected ConfigException');
+            } catch (ConfigException $e) {
+                $this->assertSame('config_invalid_company_contact', $e->getMessage());
+            }
+        }
+    }
+
     public function testExampleTopLevelKeysEqualKnownKeys(): void
     {
         $example = require __DIR__ . '/../config.example.php';

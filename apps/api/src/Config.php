@@ -13,7 +13,9 @@ final class Config
         'db', 'smtp', 'turnstile_secret', 'ip_hash_secret', 'owners_emails',
         'policy_versions', 'site_origin', 'allow_missing_origin', 'turnstile_dev_bypass',
         'company_name', 'privacy_contact_email', 'status_dir', 'backup', 'privacy_hash_secret',
+        'company_contact',
     ];
+    private const CONTACT_KEYS = ['phone', 'whatsapp', 'email'];
     private const BACKUP_KEYS = ['dir', 'public_key', 'keep'];
 
     /**
@@ -37,6 +39,8 @@ final class Config
         /** @var array{dir: string, public_key: string, keep: int}|null */
         public readonly ?array $backup = null,
         public readonly ?string $privacyHashSecret = null,
+        /** @var array{phone: string, whatsapp: string, email: string}|null */
+        public readonly ?array $companyContact = null,
     ) {
     }
 
@@ -101,6 +105,23 @@ final class Config
         if ($privacySecret !== null && (!is_string($privacySecret) || strlen($privacySecret) < 32)) {
             throw new ConfigException('config_invalid_privacy_hash_secret');
         }
+        $contact = $c['company_contact'] ?? null;
+        if ($contact !== null) {
+            if (!is_array($contact) || array_keys($contact) !== array_values(array_intersect(array_keys($contact), self::CONTACT_KEYS))
+                || array_diff(self::CONTACT_KEYS, array_keys($contact)) !== []) {
+                throw new ConfigException('config_invalid_company_contact');
+            }
+            foreach (self::CONTACT_KEYS as $k) {
+                $v = $contact[$k];
+                if (!is_string($v) || $v === '' || strlen($v) > 120 || preg_match('/[\x00-\x1F\x7F]/', $v) === 1) {
+                    throw new ConfigException('config_invalid_company_contact');
+                }
+            }
+            if (filter_var($contact['email'], FILTER_VALIDATE_EMAIL) === false) {
+                throw new ConfigException('config_invalid_company_contact');
+            }
+            $contact = ['phone' => $contact['phone'], 'whatsapp' => $contact['whatsapp'], 'email' => $contact['email']];
+        }
         $owners = $c['owners_emails'] ?? null;
         if (!is_array($owners) || $owners === [] || !array_is_list($owners)) {
             throw new ConfigException('config_invalid_owners_emails');
@@ -155,7 +176,7 @@ final class Config
             }
             $backup = ['dir' => $backup['dir'], 'public_key' => $backup['public_key'], 'keep' => $keep];
         }
-        return new self($db, $smtp, $secret, $hashSecret, $owners, $normalized, $origin, $allowMissing, $bypass, $company, $privacy, $statusDir, $backup, $privacySecret);
+        return new self($db, $smtp, $secret, $hashSecret, $owners, $normalized, $origin, $allowMissing, $bypass, $company, $privacy, $statusDir, $backup, $privacySecret, $contact);
     }
 
     private static function isAbsolutePath(mixed $p): bool

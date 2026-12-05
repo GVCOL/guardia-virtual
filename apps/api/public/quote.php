@@ -141,7 +141,7 @@ $controller = new QuoteController(
     policyVersions: $config->policyVersions,
     ipHashSecret: $config->ipHashSecret,
     logger: $logger,
-    notifier: new MailQuoteNotifier($mailer, $mailBuilder, $logger, null, new QuotePdf($rules, GUARDIA_APP_ROOT . '/templates')),
+    notifier: new MailQuoteNotifier($mailer, $mailBuilder, $logger, null, new QuotePdf($rules, GUARDIA_APP_ROOT . '/templates', \Guardia\Api\Pdf\CompanyContact::fromConfig($config->companyContact))),
 );
 
 // REMOTE_ADDR only: forwarded-for headers are client-controlled and are never trusted.
