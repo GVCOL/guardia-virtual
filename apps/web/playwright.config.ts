@@ -17,7 +17,7 @@ export default defineConfig({
     {
       // Built from tests/fixtures (published products), served on its own port.
       name: 'fixtures',
-      testMatch: 'products.spec.ts',
+      testMatch: ['products.spec.ts', 'sections.spec.ts'],
       use: { baseURL: `http://localhost:${fixturesPort}` },
     },
   ],

@@ -1,0 +1,7 @@
+{
+  "slug": "fixture-servicio",
+  "name": "Servicio de prueba publicado",
+  "summary": "Resumen del servicio de prueba.",
+  "steps": ["Primer paso de prueba", "Segundo paso de prueba"],
+  "draft": false
+}

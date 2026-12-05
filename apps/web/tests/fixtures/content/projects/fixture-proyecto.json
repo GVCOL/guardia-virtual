@@ -1,0 +1,9 @@
+{
+  "slug": "fixture-proyecto",
+  "title": "Proyecto de prueba publicado",
+  "municipio": "Medellín",
+  "summary": "Resumen del proyecto de prueba.",
+  "images": ["fixtures/camara-a"],
+  "year": 2025,
+  "draft": false
+}

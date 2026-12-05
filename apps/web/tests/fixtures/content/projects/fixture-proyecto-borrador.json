@@ -1,0 +1,9 @@
+{
+  "slug": "fixture-proyecto-borrador",
+  "title": "Proyecto de prueba en borrador",
+  "municipio": "Envigado",
+  "summary": "No debe aparecer.",
+  "images": ["fixtures/camara-b"],
+  "year": 2024,
+  "draft": true
+}

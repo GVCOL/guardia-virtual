@@ -1,0 +1,7 @@
+{
+  "slug": "fixture-servicio-borrador",
+  "name": "Servicio de prueba borrador",
+  "summary": "No debe aparecer.",
+  "steps": ["Paso oculto"],
+  "draft": true
+}

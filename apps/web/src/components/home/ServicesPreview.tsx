@@ -1,29 +1,14 @@
 import Link from 'next/link';
+import { overviewServices } from '../services/overview';
 import { Reveal } from '../ui/Reveal';
 import { Section } from '../ui/Section';
-import { ArrowIcon, CameraIcon, SatelliteIcon } from './Icons';
-
-// Static copy on purpose: sample service content is draft.
-const services = [
-  {
-    icon: <CameraIcon />,
-    title: 'Cámaras de seguridad',
-    text: 'Venta e instalación de cámaras de seguridad.',
-    tag: 'Disponible',
-  },
-  {
-    icon: <SatelliteIcon />,
-    title: 'Internet satelital',
-    text: 'Instalación de internet satelital en Antioquia.',
-    tag: 'Cotización próximamente',
-  },
-];
+import { ArrowIcon } from './Icons';
 
 export function ServicesPreview() {
   return (
     <Section id="servicios" title="Nuestros servicios">
       <div className="grid gap-6 md:grid-cols-2">
-        {services.map((s, i) => (
+        {overviewServices.map((s, i) => (
           <Reveal key={s.title} delay={i * 0.1} className="h-full">
             <article className="h-full rounded-lg border border-outline-variant bg-surface-container-lowest p-6 md:p-8">
               <div className="mb-5 flex items-center justify-between">
