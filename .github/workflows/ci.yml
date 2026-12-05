@@ -62,3 +62,21 @@ jobs:
           path: .lighthouseci
           retention-days: 7
           if-no-files-found: warn
+
+  api:
+    name: api
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpunit

@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Guardia\Api\Tests\Pricing;
+
+use Guardia\Api\Pricing\CameraEstimator;
+use Guardia\Api\Pricing\Rules;
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class CameraEstimatorTest extends TestCase
+{
+    private const PRICING_DIR = __DIR__ . '/../../../../packages/pricing';
+
+    private static function rules(): array
+    {
+        return Rules::load(self::PRICING_DIR . '/rules/cameras.json');
+    }
+
+    /** @return array<string, array{0: array, 1: int, 2: array}> */
+    public static function fixtureCases(): array
+    {
+        $cases = json_decode(
+            (string) file_get_contents(self::PRICING_DIR . '/fixtures/cameras-cases.json'),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+        $out = [];
+        foreach ($cases as $i => $c) {
+            $out["#$i {$c['input']['property']}/{$c['input']['level']}/{$c['input']['cameras']}"] =
+                [$c['input'], $c['expectedTotalCop'], $c['expectedBreakdown']];
+        }
+        return $out;
+    }
+
+    #[DataProvider('fixtureCases')]
+    public function testFixtureCases(array $input, int $total, array $breakdown): void
+    {
+        $rules = self::rules();
+        $e = CameraEstimator::estimate($input, $rules);
+        $this->assertSame($total, $e['totalCop']);
+        $this->assertSame(0, $e['totalCop'] % 1000);
+        $this->assertSame($breakdown, $e['breakdown']);
+        $this->assertSame($total, array_sum(array_column($e['breakdown'], 'amountCop')));
+        $this->assertSame($rules['meta']['version'], $e['rulesVersion']);
+    }
+
+    public function testHasRequiredCoverage(): void
+    {
+        $this->assertGreaterThanOrEqual(8, count(self::fixtureCases()));
+    }
+
+    /** @return array<string, array{0: array, 1: string}> */
+    public static function errorCases(): array
+    {
+        $base = ['property' => 'casa', 'zones' => ['entrada'], 'cameras' => 2, 'level' => 'basico'];
+        return [
+            'cameras 0' => [['cameras' => 0] + $base, 'cameras_out_of_range'],
+            'cameras 17' => [['cameras' => 17] + $base, 'cameras_out_of_range'],
+            'cameras 1.5' => [['cameras' => 1.5] + $base, 'cameras_out_of_range'],
+            'cameras string' => [['cameras' => '4'] + $base, 'cameras_out_of_range'],
+            'cameras float 4.0' => [['cameras' => 4.0] + $base, 'cameras_out_of_range'],
+            'cameras null' => [['cameras' => null] + $base, 'cameras_out_of_range'],
+            'cameras bool' => [['cameras' => true] + $base, 'cameras_out_of_range'],
+            'cameras missing' => [['property' => 'casa', 'zones' => ['entrada'], 'level' => 'basico'], 'cameras_out_of_range'],
+            'zones empty' => [['zones' => []] + $base, 'zones_empty'],
+            'zones not list' => [['zones' => ['a' => 'entrada']] + $base, 'zones_empty'],
+            'zones string' => [['zones' => 'entrada'] + $base, 'zones_empty'],
+            'unknown level' => [['level' => 'oro'] + $base, 'unknown_level'],
+            'unknown property' => [['property' => 'castillo'] + $base, 'unknown_property'],
+            'unknown zone' => [['zones' => ['techo']] + $base, 'unknown_zone'],
+            'proto-ish property' => [['property' => 'constructor'] + $base, 'unknown_property'],
+            'proto-ish level' => [['level' => '__proto__'] + $base, 'unknown_level'],
+            'proto-ish zone' => [['zones' => ['toString']] + $base, 'unknown_zone'],
+            'non-string property' => [['property' => 1] + $base, 'unknown_property'],
+            'property checked first' => [['property' => 'x', 'level' => 'y', 'zones' => []], 'unknown_property'],
+        ];
+    }
+
+    #[DataProvider('errorCases')]
+    public function testRejectsInvalidInput(array $input, string $code): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($code);
+        CameraEstimator::estimate($input, self::rules());
+    }
+
+    public function testRulesRejectMissingKeys(): void
+    {
+        $rules = self::rules();
+        unset($rules['levels']['premium']['recorderBaseCop']);
+        $this->expectException(InvalidArgumentException::class);
+        Rules::validate($rules);
+    }
+}

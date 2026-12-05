@@ -1,0 +1,25 @@
+{
+  "name": "guardia/api",
+  "description": "API de Guardia Virtual",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": "~8.3.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "12.5.45"
+  },
+  "autoload": {
+    "psr-4": { "Guardia\\Api\\": "src/" }
+  },
+  "autoload-dev": {
+    "psr-4": { "Guardia\\Api\\Tests\\": "tests/" }
+  },
+  "config": {
+    "platform": { "php": "8.3.0" },
+    "sort-packages": true,
+    "optimize-autoloader": true
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

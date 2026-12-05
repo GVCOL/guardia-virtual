@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Ejecuta PHP, Composer y PHPUnit dentro de contenedores podman sin privilegios.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+php_image="docker.io/library/php:8.3-cli"
+composer_image="docker.io/library/composer:2"
+cmd="${1:-}"
+[ $# -gt 0 ] && shift
+
+run() {
+  local image="$1"
+  shift
+  podman run --rm --userns=keep-id -v "$root":/app:Z -w /app/apps/api \
+    -e COMPOSER_HOME=/tmp/composer "$image" "$@"
+}
+
+case "$cmd" in
+  composer) run "$composer_image" composer "$@" ;;
+  php) run "$php_image" php "$@" ;;
+  phpunit) run "$php_image" php vendor/bin/phpunit "$@" ;;
+  *)
+    echo "Uso: apps/api/bin/dev {composer|php|phpunit} [argumentos]" >&2
+    exit 1
+    ;;
+esac
