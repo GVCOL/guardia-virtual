@@ -47,7 +47,32 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
+      # Non-secret repository variables (not the environment: this job has no
+      # access to it). Only here, not on `pnpm test`, which runs its own build.
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+
+      - name: Require NEXT_PUBLIC_SITE_URL
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          if ! test -n "$NEXT_PUBLIC_SITE_URL"; then
+            echo "Repository variable NEXT_PUBLIC_SITE_URL is empty, the deploy would publish an empty sitemap" >&2
+            exit 1
+          fi
+
+      - name: Check sitemap
+        run: |
+          f=apps/web/out/sitemap.xml
+          grep -q '<loc>' "$f" || { echo "$f has no <loc> entries" >&2; exit 1; }
+          if grep -q -e 'sin-productos' -e '/cotizar/' "$f"; then
+            echo "$f must not contain sin-productos or /cotizar/" >&2
+            exit 1
+          fi
 
       - name: Check .htaccess is present
         run: test -f apps/web/out/.htaccess || { echo "apps/web/out/.htaccess is missing" >&2; exit 1; }
@@ -100,3 +125,12 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: ops/deploy/smoke.sh "$SITE_URL"
+
+      # Non-blocking while /nosotros/ still contains the {{pendiente}} marker.
+      # Flip to blocking (remove continue-on-error) when the owners deliver the
+      # real text; tracked in docs/launch-checklist-showcase.md.
+      - name: Verify site
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: sh ops/deploy/verify-site.sh "$SITE_URL"

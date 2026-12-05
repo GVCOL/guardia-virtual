@@ -17,6 +17,16 @@ Variables (Environment variables):
 - `DEPLOY_WEB_DIR`: carpeta destino en el servidor, debe terminar en `/` (por ejemplo `public_html/`).
 - `SITE_URL`: URL pública del sitio, por ejemplo `https://dominio.example` (la usa la prueba de humo).
 
+## Variables de build (repositorio)
+
+El job `build` no usa el entorno `production` (no tiene secretos), así que estas tres variables van como variables de REPOSITORIO: Settings > Secrets and variables > Actions > Variables > Repository variables (NO en el entorno). No son secretas.
+
+- `NEXT_PUBLIC_SITE_URL`: origen público, por ejemplo `https://dominio.example`. Obligatoria: sin ella el sitemap saldría vacío y el build de despliegue falla.
+- `NEXT_PUBLIC_WHATSAPP_NUMBER`: número de WhatsApp (solo dígitos con prefijo de país).
+- `NEXT_PUBLIC_CONTACT_EMAIL`: correo de contacto.
+
+Solo el paso `pnpm build` las recibe (no `pnpm test` ni `ci.yml`). Orden: 1) crear las tres variables de repositorio; 2) cargar secretos y variables del entorno `production`; 3) hacer push a `main` o correr el flujo a mano. Tras la prueba de humo, `ops/deploy/verify-site.sh` recorre el sitemap publicado; hoy es no bloqueante por el marcador `{{pendiente}}` de `/nosotros/` (ver `docs/launch-checklist-showcase.md`).
+
 ## Seguridad
 
 - Crear en cPanel una cuenta FTP dedicada, restringida al directorio del sitio. Nunca usar la cuenta principal de cPanel.
