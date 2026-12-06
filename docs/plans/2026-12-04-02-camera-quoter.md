@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Nota (2026-12-06):** el flujo de una sola página descrito en este plan se reemplazó por un asistente de 4 pasos, siguiendo las maquetas `cotizador_paso_1..4` (commit `334636b`). Ya no aplican "3 clics" ni el botón "Enviarme esta cotización" del panel lateral. Ver `docs/design/2026-12-04-arquitectura-design.md`.
+
 **Goal:** Que un visitante cotice cámaras en `/cotizar` con máximo 3 clics hasta ver el precio, reciba la cotización por correo, y que los dueños sean avisados por correo y WhatsApp, cumpliendo la ley de datos desde el primer día.
 
 **Architecture:** Las reglas de precio viven en un JSON compartido (`packages/pricing`). Dos implementaciones del mismo cálculo (TypeScript en el navegador y PHP en el servidor) se prueban contra los mismos casos. El navegador envía la solicitud a un endpoint PHP que valida, recalcula el precio, guarda en MySQL, envía correos por SMTP y responde. El servidor es la autoridad del precio.
