@@ -81,9 +81,28 @@ final class MigratorTest extends TestCase
 
     public function testFirstRunAppliesAllAndSecondRunZero(): void
     {
-        $this->assertSame(6, Migrator::run($this->pdo, self::MIGRATIONS));
+        $this->assertSame(10, Migrator::run($this->pdo, self::MIGRATIONS));
         $this->assertSame(0, Migrator::run($this->pdo, self::MIGRATIONS));
-        $this->assertSame(6, (int) $this->pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn());
+        $this->assertSame(10, (int) $this->pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn());
+    }
+
+    public function testPriceTablesHoldASnapshotAndProtectItFromDeletionWhenQuoted(): void
+    {
+        Migrator::run($this->pdo, self::MIGRATIONS);
+        $this->pdo->exec("INSERT INTO price_snapshots (created_at) VALUES (NOW())");
+        $snap = (int) $this->pdo->lastInsertId();
+        $this->pdo->exec("INSERT INTO price_items (snapshot_id, item_key, reference_cop, cost_cop, discount_pct, unit_cop)
+            VALUES ($snap, 'camara_basico', 110000, 70000, 10, 99000)");
+        $this->pdo->exec("INSERT INTO price_references (snapshot_id, item_key, price_cop, source)
+            VALUES ($snap, 'camara_basico', 110000, 'https://tienda.example/x')");
+        $this->insertQuote('ABCDEFGHJKLM', $this->seedConsent());
+        $this->pdo->exec("UPDATE quotes SET snapshot_id = $snap");
+        try {
+            $this->pdo->exec("DELETE FROM price_snapshots WHERE id = $snap");
+            $this->fail('Expected a foreign key violation');
+        } catch (PDOException $e) {
+            $this->assertSame(1451, $e->errorInfo[1]);
+        }
     }
 
     public function testQuotesRejectsUnknownConsent(): void
@@ -172,7 +191,7 @@ final class MigratorTest extends TestCase
     public function testMigrationsAreForwardOnly(): void
     {
         $files = glob(self::MIGRATIONS . '/*.sql') ?: [];
-        $this->assertCount(6, $files);
+        $this->assertCount(10, $files);
         foreach ($files as $file) {
             $this->assertDoesNotMatchRegularExpression(
                 '/\b(DROP|TRUNCATE)\b/i',
