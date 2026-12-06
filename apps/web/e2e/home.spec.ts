@@ -20,6 +20,26 @@ test('featured products shows the coming soon banner without published products'
   await expect(section.getByRole('status')).toContainText(/próximamente/i);
 });
 
+test('segments open the quoter with the property already chosen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const links = page.locator('#soluciones').getByRole('link');
+  await expect(links).toHaveCount(3);
+  await expect(links.nth(0)).toHaveAttribute(
+    'href',
+    '/cotizar/?tipo=camaras&inmueble=casa',
+  );
+  await expect(links.nth(1)).toHaveAttribute(
+    'href',
+    '/cotizar/?tipo=camaras&inmueble=local',
+  );
+  await expect(links.nth(2)).toHaveAttribute(
+    'href',
+    '/cotizar/?tipo=camaras&inmueble=edificio',
+  );
+});
+
 test('services preview links to /servicios/', async ({ page }) => {
   await page.goto('/');
   await expect(

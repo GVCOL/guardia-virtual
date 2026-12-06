@@ -60,3 +60,28 @@ export const ArrowIcon = () => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </Icon>
 );
+
+export const HomeIcon = () => (
+  <Icon>
+    <path d="M3 11.5 12 4l9 7.5" />
+    <path d="M5.5 10v10h13V10" />
+    <path d="M10 20v-5.5h4V20" />
+  </Icon>
+);
+
+export const StoreIcon = () => (
+  <Icon>
+    <path d="M4 9.5 5.5 4h13L20 9.5" />
+    <path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0" />
+    <path d="M5.5 12.5V20h13v-7.5" />
+  </Icon>
+);
+
+export const BuildingIcon = () => (
+  <Icon>
+    <path d="M6 20V4h12v16" />
+    <path d="M3 20h18" />
+    <path d="M9.5 8h1M13.5 8h1M9.5 12h1M13.5 12h1" />
+    <path d="M10.5 20v-4h3v4" />
+  </Icon>
+);

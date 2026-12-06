@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { CtaBand } from '../components/home/CtaBand';
 import { FeaturedProducts } from '../components/home/FeaturedProducts';
 import { Hero } from '../components/home/Hero';
+import { Segments } from '../components/home/Segments';
 import { ServicesPreview } from '../components/home/ServicesPreview';
 import { TrustPoints } from '../components/home/TrustPoints';
 import {
@@ -34,6 +35,7 @@ export default function Home() {
       />
       <Hero />
       <TrustPoints />
+      <Segments />
       <ServicesPreview />
       <FeaturedProducts />
       <CtaBand />
