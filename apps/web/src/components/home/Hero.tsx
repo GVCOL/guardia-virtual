@@ -1,4 +1,5 @@
 import { Button } from '../ui/Button';
+import { Picture } from '../ui/Picture';
 
 function EyeRings() {
   return (
@@ -39,15 +40,9 @@ function EyeRings() {
         />
       </svg>
       <div className="relative rounded-xl bg-surface-container-lowest p-4 shadow-lg ring-1 ring-outline-variant">
-        {/* biome-ignore lint/performance/noImgElement: static export, plain img */}
-        <img
-          src="/brand/logo-ojo-rojo-con-eslogan.jpg"
-          alt=""
-          width={1600}
-          height={1366}
-          className="h-auto w-44 md:w-52"
-          fetchPriority="high"
-        />
+        <div className="w-44 md:w-52 [&_img]:h-auto [&_img]:w-full">
+          <Picture name="brand/logo-hero" decorative priority sizes="208px" />
+        </div>
       </div>
     </div>
   );
