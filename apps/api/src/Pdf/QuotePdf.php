@@ -74,11 +74,11 @@ final class QuotePdf
         $rows = null;
         $priceDate = '';
         $snapshotId = $quote['snapshot_id'] ?? null;
-        if (($quote['rules_version'] ?? null) === $this->rules['meta']['version'] && is_int($snapshotId) && $this->snapshotFor !== null) {
-            $snap = ($this->snapshotFor)($snapshotId);
+        if (($quote['rules_version'] ?? null) === $this->rules['meta']['version'] && is_numeric($snapshotId) && $this->snapshotFor !== null) {
+            $snap = ($this->snapshotFor)((int) $snapshotId);
             if ($snap !== null) {
                 $rows = $this->breakdown($quote, $zones, $total, $snap['units']);
-                $priceDate = $rows === null ? '' : $snap['publishedAt']->format('d/m/Y');
+                $priceDate = $rows === null ? '' : \Guardia\Api\Pricing\LocalDate::format($snap['publishedAt']);
             }
         }
         $validityDays = (int) $this->rules['pricing']['quoteValidDays'];
@@ -96,8 +96,8 @@ final class QuotePdf
             'cameras' => (string) (int) $quote['cameras'],
             'rows' => $rows,
             'total' => Money::cop($total),
-            'issued' => $created->format('d/m/Y'),
-            'validUntil' => $created->modify('+' . $validityDays . ' days')->format('d/m/Y'),
+            'issued' => \Guardia\Api\Pricing\LocalDate::format($created),
+            'validUntil' => \Guardia\Api\Pricing\LocalDate::format($created, $validityDays),
             'validityDays' => $validityDays,
             'priceDate' => $priceDate,
             'reference' => (string) ($quote['public_id'] ?? ''),

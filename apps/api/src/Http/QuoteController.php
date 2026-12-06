@@ -115,8 +115,8 @@ final class QuoteController
                 $notified = $this->notifier->notify(
                     $d + [
                         'publicId' => $quoteId, 'createdAt' => $now, 'snapshotId' => $resolved['snapshot']['id'],
-                        'priceDate' => $resolved['snapshot']['publishedAt']->format('d/m/Y'),
-                        'validUntil' => $now->modify('+' . (int) $this->rules['pricing']['quoteValidDays'] . ' days')->format('d/m/Y'),
+                        'priceDate' => \Guardia\Api\Pricing\LocalDate::format($resolved['snapshot']['publishedAt']),
+                        'validUntil' => \Guardia\Api\Pricing\LocalDate::format($now, (int) $this->rules['pricing']['quoteValidDays']),
                     ],
                     $estimate,
                 );
