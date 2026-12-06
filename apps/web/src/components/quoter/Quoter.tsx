@@ -159,6 +159,8 @@ export function Quoter() {
   }, [state, unit]);
   const pricesDown =
     prices.state === 'unavailable' && state.kind === 'cameras' && step >= 2;
+  const pricesLoading =
+    prices.state === 'loading' && state.kind === 'cameras' && step >= 2;
 
   const [title, subtitle] = done
     ? ['Cotización enviada', '']
@@ -198,6 +200,13 @@ export function Quoter() {
             level={state.level}
           />
         </div>
+      ) : pricesLoading ? (
+        <p
+          role="status"
+          className="mx-auto mt-10 max-w-2xl text-center text-body-md text-on-surface-variant"
+        >
+          Cargando precios…
+        </p>
       ) : pricesDown ? (
         <div
           role="status"

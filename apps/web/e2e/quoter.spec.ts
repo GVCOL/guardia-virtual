@@ -449,6 +449,25 @@ test.describe('quoter', () => {
     ).toBeVisible();
   });
 
+  test('while prices load there is a loading message, then the quote', async ({
+    page,
+  }) => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    await stub(page, undefined, async (r) => {
+      await gate;
+      await r.fulfill({ status: 200, json: PRICES_BODY() });
+    });
+    await page.goto('/cotizar/?tipo=camaras&inmueble=casa&zonas=patio');
+    await expect(page.getByText('Cargando precios')).toBeVisible();
+    await expect(page.getByTestId('price')).toHaveCount(0);
+    release();
+    await expect(page.getByText('Cargando precios')).toHaveCount(0);
+    await expect(page.getByTestId('price').first()).toBeVisible();
+  });
+
   test('a network error on /api/prices also shows the notice', async ({
     page,
   }) => {
