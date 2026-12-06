@@ -13,9 +13,6 @@ use InvalidArgumentException;
 /** Genera el PDF (tamaño carta) de una cotización a partir de la fila de `quotes`. */
 final class QuotePdf
 {
-    /** Días de vigencia del estimado, contados desde created_at. */
-    public const VALIDITY_DAYS = 15;
-
     private const PROPERTY = ['casa' => 'Casa', 'local' => 'Local', 'bodega' => 'Bodega', 'edificio' => 'Edificio'];
     private const LEVEL = ['basico' => 'Básico', 'estandar' => 'Estándar', 'premium' => 'Premium'];
     private const ZONE = [
@@ -31,6 +28,8 @@ final class QuotePdf
         /** Solo pruebas: false incrusta la fuente completa (PDF pesado) para poder extraer el texto. */
         private readonly bool $subsetFonts = true,
         private ?string $logoPath = null,
+        /** @var (\Closure(int): ?array{publishedAt: \DateTimeInterface, units: array<string,int>})|null foto de precios por id */
+        private readonly ?\Closure $snapshotFor = null,
     ) {
         $this->logoPath ??= $templateDir . '/assets/logo.jpg';
     }
@@ -73,9 +72,16 @@ final class QuotePdf
         $zones = is_array($zones) ? $zones : array_filter(explode(',', (string) $zones), 'strlen');
 
         $rows = null;
-        if (($quote['rules_version'] ?? null) === $this->rules['meta']['version']) {
-            $rows = $this->breakdown($quote, $zones, $total);
+        $priceDate = '';
+        $snapshotId = $quote['snapshot_id'] ?? null;
+        if (($quote['rules_version'] ?? null) === $this->rules['meta']['version'] && is_int($snapshotId) && $this->snapshotFor !== null) {
+            $snap = ($this->snapshotFor)($snapshotId);
+            if ($snap !== null) {
+                $rows = $this->breakdown($quote, $zones, $total, $snap['units']);
+                $priceDate = $rows === null ? '' : $snap['publishedAt']->format('d/m/Y');
+            }
         }
+        $validityDays = (int) $this->rules['pricing']['quoteValidDays'];
 
         $created = $quote['created_at'] instanceof \DateTimeInterface
             ? \DateTimeImmutable::createFromInterface($quote['created_at'])
@@ -91,8 +97,9 @@ final class QuotePdf
             'rows' => $rows,
             'total' => Money::cop($total),
             'issued' => $created->format('d/m/Y'),
-            'validUntil' => $created->modify('+' . self::VALIDITY_DAYS . ' days')->format('d/m/Y'),
-            'validityDays' => self::VALIDITY_DAYS,
+            'validUntil' => $created->modify('+' . $validityDays . ' days')->format('d/m/Y'),
+            'validityDays' => $validityDays,
+            'priceDate' => $priceDate,
             'reference' => (string) ($quote['public_id'] ?? ''),
             'contact' => $this->contact,
         ];
@@ -139,13 +146,13 @@ final class QuotePdf
     }
 
     /** @return list<array{label: string, amount: string}>|null */
-    private function breakdown(array $quote, array $zones, int $total): ?array
+    private function breakdown(array $quote, array $zones, int $total, array $units): ?array
     {
         try {
             $calc = CameraEstimator::estimate([
                 'property' => $quote['property'], 'zones' => array_values($zones),
                 'cameras' => (int) $quote['cameras'], 'level' => $quote['level'],
-            ], $this->rules);
+            ], $this->rules, $units);
         } catch (InvalidArgumentException) {
             return null;
         }

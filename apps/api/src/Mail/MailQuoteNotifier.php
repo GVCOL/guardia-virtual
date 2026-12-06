@@ -73,6 +73,7 @@ final class MailQuoteNotifier implements QuoteNotifier
                 'level' => $quote['level'] ?? null,
                 'estimate_cop' => $estimate['totalCop'] ?? null,
                 'rules_version' => $estimate['rulesVersion'] ?? null,
+                'snapshot_id' => $quote['snapshotId'] ?? null,
             ], $estimate);
         } catch (Throwable) {
             $this->logger->event('pdf_render_failed', $id); // class/message may hold personal data: code only

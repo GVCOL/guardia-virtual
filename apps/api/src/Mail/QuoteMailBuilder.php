@@ -92,6 +92,8 @@ final class QuoteMailBuilder
             'cameras' => (string) (int) $q['cameras'],
             'rows' => $rows,
             'total' => Money::cop((int) $estimate['totalCop']),
+            'priceDate' => is_string($q['priceDate'] ?? null) ? $q['priceDate'] : '',
+            'validUntil' => is_string($q['validUntil'] ?? null) ? $q['validUntil'] : '',
         ];
     }
 

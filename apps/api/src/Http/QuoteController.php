@@ -113,7 +113,11 @@ final class QuoteController
         if ($this->notifier !== null) {
             try {
                 $notified = $this->notifier->notify(
-                    $d + ['publicId' => $quoteId, 'createdAt' => $now],
+                    $d + [
+                        'publicId' => $quoteId, 'createdAt' => $now, 'snapshotId' => $resolved['snapshot']['id'],
+                        'priceDate' => $resolved['snapshot']['publishedAt']->format('d/m/Y'),
+                        'validUntil' => $now->modify('+' . (int) $this->rules['pricing']['quoteValidDays'] . ' days')->format('d/m/Y'),
+                    ],
                     $estimate,
                 );
             } catch (Throwable) {

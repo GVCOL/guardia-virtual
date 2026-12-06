@@ -23,6 +23,9 @@ Adjuntamos tu cotización en PDF.
 
 <?php endif; ?>
 La instalación está incluida. Este valor es un estimado en pesos colombianos (COP).
+<?php if ($v['validUntil'] !== ''): ?>
+<?php if ($v['priceDate'] !== ''): ?>Precios del <?= $t($v['priceDate']) ?>. <?php endif; ?>Válida hasta <?= $t($v['validUntil']) ?>.
+<?php endif; ?>
 Los precios finales se confirman tras la visita.
 
 Si quieres avanzar o tienes preguntas, responde a este correo y te contactamos.
