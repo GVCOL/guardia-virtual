@@ -15,6 +15,8 @@ const env = {
   NEXT_PUBLIC_QUOTER_ENABLED: 'true',
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
   NEXT_PUBLIC_SITE_URL: 'https://example.test',
+  // Test-only build, never deployed: allow the placeholder photos.
+  ALLOW_PLACEHOLDERS: 'true',
   NEXT_PUBLIC_WHATSAPP_NUMBER: '573001234567',
   IMAGES_OUT_DIR: imgOut,
   MANIFEST_PATH: path.join(imgOut, 'manifest.json'),

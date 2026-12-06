@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { countPublished } from './sample-content';
 
 // default: real content, no NEXT_PUBLIC_SITE_URL. fixtures/configured build
 // with the fake origin below (see scripts/build-*.mjs).
@@ -83,7 +84,9 @@ test.describe('with a configured site url', () => {
       expect(paths).not.toContain('/productos/fixture-borrador/');
       expect(paths).toHaveLength(staticPaths.length + 4);
     } else {
-      expect(paths).toHaveLength(staticPaths.length);
+      expect(paths).toHaveLength(
+        staticPaths.length + countPublished('products'),
+      );
     }
     const robots = await (await request.get('/robots.txt')).text();
     expect(robots).toContain(`Sitemap: ${FAKE_ORIGIN}/sitemap.xml`);

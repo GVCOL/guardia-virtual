@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectHeadingOrder } from './headings';
+import { hasPublished } from './sample-content';
 
 // The default project builds the real content (all drafts): empty states.
 // The fixtures project builds tests/fixtures/content (see playwright.config.ts).
@@ -14,6 +15,7 @@ test.describe('default content', () => {
   test('projects page shows the coming soon banner and no cards', async ({
     page,
   }) => {
+    test.skip(hasPublished('projects'), 'sample content is published');
     await page.goto('/proyectos/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     await expect(page.getByRole('status')).toContainText(/próximamente/i);

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { hasPublished } from './sample-content';
 
 test('home has a single h1 and the two main buttons', async ({ page }) => {
   await page.goto('/');
@@ -15,6 +16,10 @@ test('home has a single h1 and the two main buttons', async ({ page }) => {
 test('featured products shows the coming soon banner without published products', async ({
   page,
 }) => {
+  test.skip(
+    test.info().project.name !== 'default' || hasPublished('products'),
+    'sample content is published',
+  );
   await page.goto('/');
   const section = page.locator('#productos-destacados');
   await expect(section.getByRole('status')).toContainText(/próximamente/i);

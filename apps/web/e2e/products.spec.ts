@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test';
+import { hasPublished } from './sample-content';
 
 // The default project builds the real content (all drafts): empty state.
 // The fixtures project builds tests/fixtures/content (see playwright.config.ts).
 
 test.describe('empty catalog', () => {
   test.beforeEach(() => {
-    test.skip(test.info().project.name !== 'default');
+    test.skip(
+      test.info().project.name !== 'default' || hasPublished('products'),
+      'sample content is published',
+    );
   });
 
   test('shows the coming soon banner and no product links', async ({
@@ -107,7 +111,9 @@ test.describe('published catalog', () => {
     await expect(
       page.getByRole('navigation', { name: /ruta de navegación/i }),
     ).toBeVisible();
-    await expect(page.getByRole('main').locator('picture img')).toHaveCount(2);
+    // The first section is the product itself; "Otros productos" follows it.
+    const own = page.getByRole('main').locator('section').first();
+    await expect(own.locator('picture img')).toHaveCount(2);
     await expect(page.getByText('Resolución')).toBeVisible();
     await expect(page.getByText('$1.850.000')).toBeVisible();
     await expect(
@@ -119,8 +125,9 @@ test.describe('published catalog', () => {
 
   test('detail page without price shows Cotiza', async ({ page }) => {
     await page.goto('/productos/fixture-camara-cotiza/');
-    await expect(page.getByRole('main')).toContainText('Cotiza');
-    await expect(page.getByRole('main')).not.toContainText('$');
+    const own = page.getByRole('main').locator('section').first();
+    await expect(own).toContainText('Cotiza');
+    await expect(own).not.toContainText('$');
   });
 
   test('every product has a unique title', async ({ page }) => {

@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ProductPrice } from '../../../components/products/ProductCard';
+import {
+  ProductCard,
+  ProductPrice,
+} from '../../../components/products/ProductCard';
 import { Button } from '../../../components/ui/Button';
 import { Picture } from '../../../components/ui/Picture';
 import { Section } from '../../../components/ui/Section';
 import { getProduct, getProducts } from '../../../content/load';
 import { categoryLabel } from '../../../lib/categories';
 import { pageMetadata } from '../../../lib/seo';
+import { buildWhatsAppUrl } from '../../../lib/site';
 
 export const dynamicParams = false;
 
@@ -47,6 +51,17 @@ export default async function ProductPage({
 }) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
+  const whatsapp = buildWhatsAppUrl(
+    `Hola, quiero información sobre: ${product.name}`,
+  );
+  const related = getProducts()
+    .filter((p) => p.slug !== product.slug)
+    .sort(
+      (a, b) =>
+        Number(b.category === product.category) -
+        Number(a.category === product.category),
+    )
+    .slice(0, 3);
   const link =
     'text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
   return (
@@ -107,12 +122,23 @@ export default async function ProductPage({
             <p className="mt-1 text-body-md text-on-surface-variant">
               La instalación está incluida en toda cotización.
             </p>
-            <Button
-              href={`/cotizar/?tipo=${product.category === 'internet' ? 'internet' : 'camaras'}`}
-              className="mt-6"
-            >
-              Cotizar
-            </Button>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Button
+                href={`/cotizar/?tipo=${product.category === 'internet' ? 'internet' : 'camaras'}`}
+              >
+                Cotizar
+              </Button>
+              {whatsapp && (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-full border border-outline px-6 py-3 text-label-md text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  Preguntar por WhatsApp
+                </a>
+              )}
+            </div>
             {product.specs.length > 0 && (
               <section className="mt-10" aria-labelledby="specs-title">
                 <h2
@@ -141,6 +167,17 @@ export default async function ProductPage({
           </div>
         </div>
       </Section>
+      {related.length > 0 && (
+        <Section title="Otros productos" className="pt-0 md:pt-0">
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((p) => (
+              <li key={p.slug}>
+                <ProductCard product={p} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </div>
   );
 }

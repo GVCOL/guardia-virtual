@@ -1,6 +1,11 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import { buildWhatsAppUrl } from '../../lib/site';
 
 export function WhatsAppButton() {
+  // On the quoter the sticky Continuar bar sits bottom-right on phones: lift the button above it.
+  const inQuoter = usePathname().startsWith('/cotizar');
   const href = buildWhatsAppUrl(
     'Hola, quiero información sobre seguridad electrónica.',
   );
@@ -12,7 +17,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escríbenos por WhatsApp"
-      className="fixed bottom-5 right-5 z-50 inline-flex size-14 items-center justify-center rounded-full bg-primary-container text-on-primary shadow-lg hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className={`fixed right-5 ${inQuoter ? 'bottom-24 md:bottom-5' : 'bottom-5'} z-50 inline-flex size-14 items-center justify-center rounded-full bg-primary-container text-on-primary shadow-lg hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
     >
       <svg
         aria-hidden="true"
