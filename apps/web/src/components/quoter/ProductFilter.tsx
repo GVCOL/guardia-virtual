@@ -1,4 +1,4 @@
-import { Choice } from './Choice';
+import { CardChoice } from './CardChoice';
 import { FallbackActions } from './FallbackActions';
 import type { QuoterKind } from './state';
 
@@ -7,11 +7,9 @@ type Props = { kind: QuoterKind | null; onChange: (kind: QuoterKind) => void };
 export function ProductFilter({ kind, onChange }: Props) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-3 text-headline-sm text-on-surface">
-        ¿Qué quieres cotizar?
-      </legend>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Choice
+      <legend className="sr-only">Qué quieres cotizar</legend>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <CardChoice
           type="radio"
           name="tipo"
           value="camaras"
@@ -19,8 +17,9 @@ export function ProductFilter({ kind, onChange }: Props) {
           onChange={() => onChange('cameras')}
           label="Cámaras de seguridad"
           hint="Instalación incluida."
+          icon="camaras"
         />
-        <Choice
+        <CardChoice
           type="radio"
           name="tipo"
           value="internet"
@@ -28,6 +27,7 @@ export function ProductFilter({ kind, onChange }: Props) {
           onChange={() => onChange('internet')}
           label="Internet satelital"
           hint="Próximamente."
+          icon="internet"
         />
       </div>
     </fieldset>
@@ -38,7 +38,7 @@ export function InternetSoon() {
   return (
     <div
       role="status"
-      className="rounded-lg border border-outline-variant bg-surface-container-low p-6"
+      className="rounded-2xl border border-outline-variant bg-surface-container-low p-6"
     >
       <p className="text-headline-sm text-on-surface">Próximamente</p>
       <p className="mt-2 text-body-md text-on-surface-variant">

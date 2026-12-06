@@ -18,7 +18,7 @@ export const ZONE_LABELS: Record<ZoneId, string> = {
 
 export const LEVEL_LABELS: Record<Level, string> = {
   basico: 'Básico',
-  estandar: 'Recomendado',
+  estandar: 'Estándar',
   premium: 'Premium',
 };
 
@@ -26,6 +26,13 @@ export const LEVEL_HINTS: Record<Level, string> = {
   basico: 'Lo esencial para vigilar lo importante.',
   estandar: 'El equilibrio entre calidad de imagen y costo.',
   premium: 'La mejor imagen y mayor cobertura.',
+};
+
+export const PROPERTY_HINTS: Record<PropertyType, string> = {
+  casa: 'Casas y fincas familiares',
+  local: 'Comercios y atención al público',
+  bodega: 'Bodegas y centros de almacenamiento',
+  edificio: 'Edificios y conjuntos residenciales',
 };
 
 export const PROPERTY_ORDER = Object.keys(PROPERTY_LABELS) as PropertyType[];

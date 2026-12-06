@@ -76,18 +76,35 @@ const priceValue = async (page: Page) => {
   return (await price(page).textContent()) ?? '';
 };
 
+/** Continuar / Continuar a zonas / Continuar al resumen: always the primary action. */
+const next = (page: Page) =>
+  page.getByRole('button', { name: /^Continuar/ }).click();
+
+/** Ends on the zones step with a running price. */
 async function pickPrice(page: Page) {
   await page.goto('/cotizar/');
-  await page.getByRole('radio', { name: /Cámaras de seguridad/ }).click(); // 1
-  await page.getByRole('radio', { name: 'Casa', exact: true }).click(); // 2
-  await page.getByRole('checkbox', { name: /^Patio/ }).click(); // 3
+  // The saved state is restored right after mount; wait for it before clicking.
+  await expect(
+    page.getByRole('heading', { name: '¿Qué quieres cotizar?' }),
+  ).toBeVisible();
+  await page.getByRole('radio', { name: /Cámaras de seguridad/ }).click();
+  await next(page);
+  await page.getByRole('radio', { name: /^Casa\b/ }).click();
+  await next(page);
+  await page.getByRole('checkbox', { name: /^Patio/ }).click();
   await expect(price(page)).toBeVisible();
 }
 
+/** From the zones step to the summary (level step in between). */
 async function openContact(page: Page) {
-  await page.getByRole('button', { name: 'Enviarme esta cotización' }).click();
+  await next(page);
+  await next(page);
+  await waitSummary(page);
+}
+
+async function waitSummary(page: Page) {
   await expect(
-    page.getByRole('heading', { name: 'Tus datos de contacto' }),
+    page.getByRole('heading', { name: 'Tu cotización estimada' }),
   ).toBeFocused();
   await page.waitForFunction(
     () => (window as unknown as { __tsRenders: number }).__tsRenders > 0,
@@ -177,39 +194,63 @@ test.describe('quoter', () => {
     test.skip(test.info().project.name !== 'quoter');
   });
 
-  test('shows a price in 3 clicks with the recommended level preselected', async ({
+  test('shows a running price and the recommended level preselected', async ({
     page,
   }) => {
     const { external } = await stub(page);
     await pickPrice(page);
-    await expect(
-      page.getByRole('radio', { name: /^Recomendado/ }),
-    ).toBeChecked();
     await expect(page.getByTestId('cameras')).toHaveText('2');
     await priceValue(page);
+    await expect(page.getByText('Instalación incluida').first()).toBeVisible();
+    await next(page);
+    await expect(page.getByRole('radio', { name: /^Estándar/ })).toBeChecked();
+    // Turnstile only loads once the contact form is shown.
+    expect(external).toEqual([]);
+    await next(page);
     await expect(
       page.getByText('La instalación está incluida.').first(),
     ).toBeVisible();
     await expect(
       page.getByText(/Este valor es un estimado/).first(),
     ).toBeVisible();
-    expect(external).toEqual([]);
   });
 
-  test('tipo=camaras in the URL needs only 2 clicks', async ({ page }) => {
+  test('Continuar is disabled until the step is complete, and Atrás goes back', async ({
+    page,
+  }) => {
+    await stub(page);
+    await page.goto('/cotizar/');
+    const go = page.getByRole('button', { name: /^Continuar/ });
+    await expect(go).toBeDisabled();
+    await page.getByRole('radio', { name: /Cámaras de seguridad/ }).click();
+    await expect(go).toBeEnabled();
+    await go.click();
+    await expect(go).toBeDisabled();
+    await page.getByRole('radio', { name: /^Casa\b/ }).click();
+    await go.click();
+    await expect(go).toBeDisabled();
+    await page.getByRole('checkbox', { name: /^Patio/ }).click();
+    await expect(go).toBeEnabled();
+    await page.getByRole('button', { name: /Atrás/ }).click();
+    await expect(page.getByRole('radio', { name: /^Casa\b/ })).toBeChecked();
+  });
+
+  test('tipo=camaras in the URL skips the first step', async ({ page }) => {
     await stub(page);
     await page.goto('/cotizar/?tipo=camaras');
     await expect(
-      page.getByRole('radio', { name: /Cámaras de seguridad/ }),
-    ).toBeChecked();
-    await page.getByRole('radio', { name: 'Local comercial' }).click(); // 1
-    await page.getByRole('checkbox', { name: /^Entrada/ }).click(); // 2
+      page.getByRole('heading', { name: '¿Qué quieres proteger?' }),
+    ).toBeVisible();
+    await page.getByRole('radio', { name: 'Local comercial' }).click();
+    await next(page);
+    await page.getByRole('checkbox', { name: /^Entrada/ }).click();
     await expect(price(page)).toBeVisible();
   });
 
   test('price changes with the level', async ({ page }) => {
     await stub(page);
     await pickPrice(page);
+    await next(page);
     const base = await priceValue(page);
     await page.getByRole('radio', { name: /^Premium/ }).click();
     await expect.poll(() => price(page).textContent()).not.toBe(base);
@@ -235,6 +276,7 @@ test.describe('quoter', () => {
     await stub(page);
     await page.goto('/cotizar/');
     await page.getByRole('radio', { name: /Internet satelital/ }).click();
+    await next(page);
     await expect(page.getByText('Próximamente', { exact: true })).toBeVisible();
     const wa = page.getByRole('main').getByRole('link', { name: /WhatsApp/ });
     await expect(wa).toHaveAttribute('href', new RegExp(`^${WA_PREFIX}`));
@@ -449,8 +491,10 @@ test.describe('quoter', () => {
   }) => {
     await stub(page);
     await pickPrice(page);
+    await next(page);
     await page.getByRole('radio', { name: /^Premium/ }).click();
-    await openContact(page);
+    await next(page);
+    await waitSummary(page);
     await fillContact(page);
     await expect(page).toHaveURL(
       /tipo=camaras.*inmueble=casa.*zonas=patio.*nivel=premium/,
@@ -464,12 +508,13 @@ test.describe('quoter', () => {
     expect(stored).toContain('premium');
     const historyBefore = await page.evaluate(() => history.length);
     await page.reload();
-    await expect(
-      page.getByRole('radio', { name: 'Casa', exact: true }),
-    ).toBeChecked();
-    await expect(page.getByRole('checkbox', { name: /^Patio/ })).toBeChecked();
+    // Restored choices resume at the level step.
     await expect(page.getByRole('radio', { name: /^Premium/ })).toBeChecked();
     await priceValue(page);
+    await page.getByRole('button', { name: /Atrás/ }).click();
+    await expect(page.getByRole('checkbox', { name: /^Patio/ })).toBeChecked();
+    await page.getByRole('button', { name: /Atrás/ }).click();
+    await expect(page.getByRole('radio', { name: /^Casa\b/ })).toBeChecked();
     expect(await page.evaluate(() => history.length)).toBe(historyBefore);
   });
 
@@ -479,17 +524,21 @@ test.describe('quoter', () => {
     await stub(page);
     await pickPrice(page);
     await page.goto('/cotizar/');
+    await expect(page.getByRole('radio', { name: /^Estándar/ })).toBeChecked();
+    await page.getByRole('button', { name: /Atrás/ }).click();
     await expect(page.getByRole('checkbox', { name: /^Patio/ })).toBeChecked();
     await page.goto(
       '/cotizar/?tipo=camaras&nivel=lujo&inmueble=castillo&zonas=nave&camaras=99',
     );
     await expect(
-      page.getByRole('radio', { name: /^Recomendado/ }),
-    ).toBeChecked();
-    await expect(
-      page.getByRole('radio', { name: 'Casa', exact: true }),
+      page.getByRole('radio', { name: /^Casa\b/ }),
     ).not.toBeChecked();
     await expect(price(page)).toHaveCount(0);
+    await page.getByRole('radio', { name: /^Casa\b/ }).click();
+    await next(page);
+    await page.getByRole('checkbox', { name: /^Patio/ }).click();
+    await next(page);
+    await expect(page.getByRole('radio', { name: /^Estándar/ })).toBeChecked();
   });
 
   test('works with disabled localStorage', async ({ page }) => {
@@ -568,6 +617,7 @@ test.describe('quoter', () => {
     test('price jumps without animating', async ({ page }) => {
       await stub(page);
       await pickPrice(page);
+      await next(page);
       const base = await priceValue(page);
       await page.getByRole('radio', { name: /^Premium/ }).click();
       await expect.poll(() => price(page).textContent()).not.toBe(base);

@@ -1,6 +1,6 @@
 import type { PropertyType } from '@guardia/pricing';
-import { Choice } from './Choice';
-import { PROPERTY_LABELS, PROPERTY_ORDER } from './labels';
+import { CardChoice } from './CardChoice';
+import { PROPERTY_HINTS, PROPERTY_LABELS, PROPERTY_ORDER } from './labels';
 
 type Props = {
   property?: PropertyType;
@@ -10,12 +10,10 @@ type Props = {
 export function PropertyStep({ property, onChange }: Props) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-3 text-headline-sm text-on-surface">
-        Tipo de inmueble
-      </legend>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <legend className="sr-only">Tipo de inmueble</legend>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {PROPERTY_ORDER.map((p) => (
-          <Choice
+          <CardChoice
             key={p}
             type="radio"
             name="inmueble"
@@ -23,6 +21,8 @@ export function PropertyStep({ property, onChange }: Props) {
             checked={property === p}
             onChange={() => onChange(p)}
             label={PROPERTY_LABELS[p]}
+            hint={PROPERTY_HINTS[p]}
+            icon={p}
           />
         ))}
       </div>

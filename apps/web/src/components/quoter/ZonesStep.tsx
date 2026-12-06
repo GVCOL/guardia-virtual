@@ -1,5 +1,5 @@
 import type { ZoneId } from '@guardia/pricing';
-import { Choice } from './Choice';
+import { CardChoice } from './CardChoice';
 import { ZONE_LABELS, ZONE_ORDER } from './labels';
 import { getRules } from './state';
 
@@ -27,15 +27,10 @@ export function ZonesStep({
   return (
     <div className="space-y-6">
       <fieldset className="min-w-0">
-        <legend className="mb-1 text-headline-sm text-on-surface">
-          Zonas a vigilar
-        </legend>
-        <p className="mb-3 text-body-sm text-on-surface-variant">
-          Elige una o más. Calculamos las cámaras sugeridas por zona.
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <legend className="sr-only">Zonas a vigilar</legend>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {ZONE_ORDER.map((z) => (
-            <Choice
+            <CardChoice
               key={z}
               type="checkbox"
               name="zonas"
@@ -43,21 +38,24 @@ export function ZonesStep({
               checked={zones.includes(z)}
               onChange={() => onToggle(z)}
               label={ZONE_LABELS[z]}
+              icon={z}
               hint={`${rules.suggestedCamerasByZone[z]} ${rules.suggestedCamerasByZone[z] === 1 ? 'cámara sugerida' : 'cámaras sugeridas'}`}
             />
           ))}
         </div>
       </fieldset>
       {zones.length > 0 && (
-        <fieldset className="min-w-0">
-          <legend className="mb-1 text-headline-sm text-on-surface">
-            Número de cámaras
-          </legend>
-          <p className="mb-3 text-body-sm text-on-surface-variant">
-            {touched
-              ? `Ajustaste la cantidad (sugeridas: ${suggested}).`
-              : 'Sugerido según tus zonas. Puedes ajustarlo.'}
-          </p>
+        <fieldset className="flex min-w-0 flex-wrap items-center justify-between gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5">
+          <div>
+            <legend className="text-headline-sm text-on-surface">
+              Cámaras
+            </legend>
+            <p className="text-body-sm text-on-surface-variant">
+              {touched
+                ? `Ajustaste la cantidad (sugeridas: ${suggested}).`
+                : 'Cantidad sugerida para las zonas elegidas. Puedes ajustarla.'}
+            </p>
+          </div>
           <div className="flex items-center gap-4">
             <button
               type="button"

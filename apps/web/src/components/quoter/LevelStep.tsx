@@ -1,18 +1,22 @@
 import type { Level } from '@guardia/pricing';
-import { Choice } from './Choice';
+import { formatCop } from '../../lib/format';
+import { CardChoice } from './CardChoice';
 import { LEVEL_HINTS, LEVEL_LABELS, LEVEL_ORDER } from './labels';
 
-type Props = { level: Level; onChange: (l: Level) => void };
+type Props = {
+  level: Level;
+  onChange: (l: Level) => void;
+  /** Estimated total per level for the current zones and cameras. */
+  totals: Partial<Record<Level, number>>;
+};
 
-export function LevelStep({ level, onChange }: Props) {
+export function LevelStep({ level, onChange, totals }: Props) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-3 text-headline-sm text-on-surface">
-        Nivel del equipo
-      </legend>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <legend className="sr-only">Nivel del equipo</legend>
+      <div className="grid gap-5 pt-3 md:grid-cols-3">
         {LEVEL_ORDER.map((l) => (
-          <Choice
+          <CardChoice
             key={l}
             type="radio"
             name="nivel"
@@ -21,6 +25,20 @@ export function LevelStep({ level, onChange }: Props) {
             onChange={() => onChange(l)}
             label={LEVEL_LABELS[l]}
             hint={LEVEL_HINTS[l]}
+            badge={l === 'estandar' ? 'Recomendado' : undefined}
+            footer={
+              totals[l] !== undefined ? (
+                <span
+                  aria-hidden="true"
+                  className="mt-5 border-t border-outline-variant pt-3 text-body-sm text-on-surface-variant"
+                >
+                  Estimado
+                  <span className="block text-label-md text-on-surface">
+                    {formatCop(totals[l] as number)}
+                  </span>
+                </span>
+              ) : null
+            }
           />
         ))}
       </div>
