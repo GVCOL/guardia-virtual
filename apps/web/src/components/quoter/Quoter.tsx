@@ -175,7 +175,7 @@ export function Quoter() {
           />
         </div>
       ) : (
-        <div className="mt-10">
+        <div key={step} className="step-in mt-10">
           {step === 0 && (
             <>
               <ProductFilter

@@ -19,10 +19,10 @@ export const metadata: Metadata = pageMetadata({
 
 export default function ProductsPage() {
   const products = getProducts();
-  const items = products.map((p) => ({
+  const items = products.map((p, i) => ({
     slug: p.slug,
     category: p.category,
-    card: <ProductCard product={p} />,
+    card: <ProductCard product={p} priority={i < 3} />,
   }));
   return (
     <div>

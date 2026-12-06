@@ -4,6 +4,12 @@
 @layer base {
   html {
     color-scheme: light;
+    /* Anchors land below the sticky header. */
+    scroll-padding-top: 5rem;
+  }
+  ::selection {
+    background-color: var(--color-primary-fixed);
+    color: var(--color-on-primary-fixed);
   }
   body {
     background-color: var(--color-background);
@@ -138,6 +144,81 @@
       animation: title-in linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* Extra polish, same rules: no reduced motion, and scroll timelines where supported. */
+.back-to-top {
+  display: none;
+}
+.steps-line {
+  display: none;
+}
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+/* Transform only: the hero title may be the largest contentful paint. */
+@keyframes enter-slide {
+  from {
+    transform: translateY(14px);
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes top-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+}
+@keyframes line-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .enter-up {
+    animation: enter-up 0.7s ease-out both;
+    animation-delay: var(--enter-delay, 0s);
+  }
+  .enter-slide {
+    animation: enter-slide 0.7s ease-out both;
+  }
+  .step-in {
+    animation: step-in 0.28s ease-out both;
+  }
+  @supports (animation-timeline: scroll()) {
+    .back-to-top {
+      display: inline-flex;
+      animation: top-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 480px 640px;
+    }
+    .steps-line {
+      display: block;
+    }
+    .steps-line-fill {
+      transform-origin: 0 50%;
+      animation: line-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
     }
   }
 }

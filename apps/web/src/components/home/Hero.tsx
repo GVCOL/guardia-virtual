@@ -53,17 +53,23 @@ export function Hero() {
     <section className="relative overflow-hidden bg-surface-container-low">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-margin py-14 md:grid-cols-2 md:gap-12 md:px-margin-desktop md:py-24">
         <div>
-          <p className="mb-4 text-label-sm uppercase text-primary">
+          <p className="enter-up mb-4 text-label-sm uppercase text-primary">
             Seguridad electrónica en Antioquia
           </p>
-          <h1 className="text-display-hero-mobile text-on-surface md:text-display-hero">
+          <h1 className="enter-slide text-display-hero-mobile text-on-surface md:text-display-hero">
             Instalado por sus dueños, sin intermediarios.
           </h1>
-          <p className="mt-5 max-w-xl text-body-lg text-on-surface-variant">
+          <p
+            className="enter-up mt-5 max-w-xl text-body-lg text-on-surface-variant"
+            style={{ '--enter-delay': '0.15s' } as React.CSSProperties}
+          >
             Cámaras de seguridad e internet satelital con instalación incluida.
             Usted habla directo con quienes lo instalan.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div
+            className="enter-up mt-8 flex flex-col gap-3 sm:flex-row"
+            style={{ '--enter-delay': '0.3s' } as React.CSSProperties}
+          >
             <Button href="/cotizar/?tipo=camaras">Cotizar ahora</Button>
             <Button href="/productos/" variant="secondary">
               Ver productos

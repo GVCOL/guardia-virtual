@@ -27,7 +27,14 @@ export function ProductPrice({
   );
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  priority = false,
+}: {
+  product: Product;
+  /** Load eagerly: use for cards that are visible without scrolling. */
+  priority?: boolean;
+}) {
   return (
     <Link
       href={`/productos/${product.slug}/`}
@@ -37,6 +44,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Picture
           name={product.images[0]}
           decorative
+          priority={priority}
           sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
         />
       </div>
