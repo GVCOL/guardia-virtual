@@ -8,7 +8,8 @@ die() { echo "check-api-tree: $*" >&2; exit 1; }
 
 [ -d "$d/public" ] && [ -d "$d/app" ] || die "missing public/ or app/ in $d"
 [ -z "$(find "$d" -type l)" ] || die "symlinks in the tree"
-[ -z "$(find "$d" -iname 'config*.php')" ] || die "config*.php in the tree"
+# Case-insensitive on purpose (Config.PHP is rejected). Only the application's own classes are allowed.
+[ -z "$(find "$d" -iname 'config*.php' ! -path "$d/app/src/Config.php" ! -path "$d/app/src/ConfigException.php")" ] || die "config*.php in the tree"
 [ -z "$(find "$d" \( -iname '*.key' -o -iname '*.age' -o -iname '*.bak' -o -name '*~' -o -iname '*.env' \))" ] || die "key, backup or env file in the tree"
 [ -z "$(find "$d" -iname '*.sql' ! -path "$d/app/migrations/*")" ] || die "*.sql outside migrations/"
 [ -z "$(find "$d" -name '.*' ! -name . ! -path "$d/public/.htaccess" ! -path "$d/public/admin/.htaccess")" ] || die "unexpected dotfiles (only public/.htaccess and public/admin/.htaccess are allowed)"

@@ -25,6 +25,8 @@ echo '<?php // admin' > "$api/public/admin/index.php"
 echo 'Options -Indexes' > "$api/public/admin/.htaccess"
 echo 'body{}' > "$api/public/admin/admin.css"
 echo '<?php // src' > "$api/src/Http/A.php"
+# Real classes named Config*.php must pass the config*.php guard (it is case-sensitive).
+echo '<?php // class' > "$api/src/Config.php"; echo '<?php // class' > "$api/src/ConfigException.php"
 echo 'tpl' > "$api/templates/a.php"
 echo 'select 1;' > "$api/migrations/001_a.sql"
 for f in migrate.php purge.php backup-dump.php dump-sql.php create-admin.php subject-request.php dev-serve.php dev test-db; do echo x > "$api/bin/$f"; done
@@ -58,6 +60,7 @@ for f in tests phpunit.xml .phpunit.result.cache config.php config.example.php C
   check "app lacks $f" '[ ! -e "$app/$f" ]'
   check "public lacks $f" '[ ! -e "$pub/$f" ]'
 done
+check "keeps the Config classes" '[ -f "$app/src/Config.php" ] && [ -f "$app/src/ConfigException.php" ]'
 check "no config.php anywhere" '[ -z "$(find "$out" -name config.php)" ]'
 check "no dotfiles except the two .htaccess" '[ -z "$(find "$out" -name ".*" ! -name . ! -path "$pub/.htaccess" ! -path "$pub/admin/.htaccess")" ]'
 check "admin has no app-root.php" '[ ! -e "$pub/admin/app-root.php" ]'
