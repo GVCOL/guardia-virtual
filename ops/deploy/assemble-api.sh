@@ -22,6 +22,7 @@ re='^(\.\./)*[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$'
 [[ "$rel" =~ $re ]] || die "invalid app-relative path (allowed: optional leading ../ segments, then letters, digits, _ . - separated by /)"
 
 [ -f "$api/public/quote.php" ] || die "missing $api/public/quote.php"
+[ -f "$api/public/prices.php" ] || die "missing $api/public/prices.php"
 [ -f "$api/public/admin/index.php" ] || die "missing $api/public/admin/index.php"
 [ -f "$api/vendor/autoload.php" ] || die "missing vendor/autoload.php (run composer install --no-dev first)"
 [ -f "$pricing/rules/cameras.json" ] || die "missing $pricing/rules/cameras.json"

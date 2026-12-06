@@ -20,6 +20,7 @@ api="$work/api"; pricing="$work/pricing"
 mkdir -p "$api/public/admin" "$api/src/Http" "$api/templates" "$api/migrations" "$api/bin" "$api/tests" \
   "$api/vendor/bin" "$api/vendor/phpmailer/phpmailer/src" "$api/rules" "$api/data" "$pricing/rules" "$pricing/data"
 echo '<?php // quote' > "$api/public/quote.php"
+echo '<?php // prices' > "$api/public/prices.php"
 echo 'Options -Indexes' > "$api/public/.htaccess"
 echo '<?php // admin' > "$api/public/admin/index.php"
 echo 'Options -Indexes' > "$api/public/admin/.htaccess"
@@ -46,7 +47,7 @@ out="$work/out"
 check "assemble produced the public tree" '[ -f "$out/public/quote.php" ]'
 pub="$out/public"; app="$out/app"
 
-for f in quote.php .htaccess app-root.php admin/index.php admin/.htaccess admin/admin.css; do check "public has $f" '[ -f "$pub/$f" ]'; done
+for f in quote.php prices.php .htaccess app-root.php admin/index.php admin/.htaccess admin/admin.css; do check "public has $f" '[ -f "$pub/$f" ]'; done
 for f in src/Http/A.php vendor/autoload.php vendor/phpmailer/phpmailer/src/PHPMailer.php templates/a.php \
   migrations/001_a.sql bin/migrate.php bin/purge.php bin/backup-dump.php bin/dump-sql.php bin/create-admin.php bin/subject-request.php \
   rules/cameras.json data/antioquia-municipios.json composer.json composer.lock; do

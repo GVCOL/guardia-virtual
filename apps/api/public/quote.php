@@ -28,6 +28,8 @@ use Guardia\Api\Mail\MailerFactory;
 use Guardia\Api\Mail\QuoteMailBuilder;
 use Guardia\Api\Pdf\QuotePdf;
 use Guardia\Api\Pricing\CameraEstimator;
+use Guardia\Api\Pricing\PriceBook;
+use Guardia\Api\Pricing\PriceRepository;
 use Guardia\Api\Pricing\Rules;
 
 /** @param array<string, string> $headers */
@@ -133,6 +135,7 @@ $controller = new QuoteController(
     pdo: $pdo,
     estimator: CameraEstimator::estimate(...),
     rules: $rules,
+    priceBook: new PriceBook(new PriceRepository($pdo), $rules['pricing']['priceValidDays']),
     municipios: $municipios,
     turnstile: $config->turnstileDevBypass ? new DevTurnstile() : new CurlTurnstile($config->turnstileSecret),
     rateLimiter: new RateLimiter($pdo, 5),

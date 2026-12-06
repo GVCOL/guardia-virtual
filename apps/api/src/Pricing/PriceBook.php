@@ -16,6 +16,16 @@ final class PriceBook
     {
     }
 
+    /** @return array{snapshotId:int, publishedAt:string, items:array<string,int>} lo único que se publica de una foto */
+    public static function publicPayload(array $snapshot): array
+    {
+        return [
+            'snapshotId' => $snapshot['id'],
+            'publishedAt' => $snapshot['publishedAt']->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'),
+            'items' => $snapshot['units'],
+        ];
+    }
+
     /** @return array{id:int, publishedAt:DateTimeImmutable, units:array<string,int>}|null la última foto si no venció */
     public function current(DateTimeImmutable $now): ?array
     {
