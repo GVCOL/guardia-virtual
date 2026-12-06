@@ -152,4 +152,15 @@ final class QuoteMailBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->builder()->forClient($this->quote(['email' => "a@example.com\r\nBcc: x@evil.com"]), $this->estimate());
     }
+
+    public function testClientMailStatesPriceDateAndValidity(): void
+    {
+        $m = $this->builder()->forClient($this->quote(['priceDate' => '05/12/2026', 'validUntil' => '08/12/2026']), $this->estimate());
+        foreach ([$m->html, $m->text] as $body) {
+            $this->assertStringContainsString('Precios del 05/12/2026', $body);
+            $this->assertStringContainsString('Válida hasta 08/12/2026', $body);
+        }
+        $plain = $this->builder()->forClient($this->quote(), $this->estimate());
+        $this->assertStringNotContainsString('Válida hasta', $plain->text);
+    }
 }

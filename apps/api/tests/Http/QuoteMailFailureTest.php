@@ -12,6 +12,9 @@ use Guardia\Api\Log\Logger;
 use Guardia\Api\Mail\MailQuoteNotifier;
 use Guardia\Api\Mail\QuoteMailBuilder;
 use Guardia\Api\Pricing\CameraEstimator;
+use Guardia\Api\Pricing\PriceBook;
+use Guardia\Api\Pricing\PriceRepository;
+use Guardia\Api\Tests\Support\PriceFixtures;
 use Guardia\Api\Pricing\Rules;
 use Guardia\Api\Tests\Support\DbTestCase;
 use Guardia\Api\Tests\Support\FakeMailer;
@@ -33,10 +36,12 @@ final class QuoteMailFailureTest extends DbTestCase
         });
         $builder = new QuoteMailBuilder('https://example.com', 'Guardia Virtual', null,
             ['owner@example.com'], 'owner@example.com', __DIR__ . '/../../templates');
+        PriceFixtures::seed($this->pdo);
         $controller = new QuoteController(
             pdo: $this->pdo,
             estimator: CameraEstimator::estimate(...),
             rules: Rules::load(Paths::RULES),
+            priceBook: new PriceBook(new PriceRepository($this->pdo), 3),
             municipios: json_decode((string) file_get_contents(Paths::MUNICIPIOS), true, 512, JSON_THROW_ON_ERROR),
             turnstile: new FakeTurnstile(),
             rateLimiter: new RateLimiter($this->pdo, 5),

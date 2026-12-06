@@ -248,6 +248,14 @@ cPanel > Tareas Cron: crea estas dos con "Una vez al día" (o configura hora/min
 30 3 * * * /usr/local/bin/ea-php83 /home/CUENTA/guardia-app/bin/backup-dump.php >/dev/null
 ```
 
+Y una tercera, el recordatorio de precios (ver B12b). cPanel usa la hora del servidor, que puede no ser la de Colombia: si el servidor está en UTC, las 9:00 de Colombia son las 14:00. Revisa la hora del servidor en cPanel > Tareas Cron (arriba dice "Hora del servidor") y ajusta:
+
+```
+0 14 * * * /usr/local/bin/ea-php83 /home/CUENTA/guardia-app/bin/price-reminder.php >/dev/null
+```
+
+El correo solo sale si ese día (hora de Colombia) todavía no se publicaron los precios. Revisa que exista `price-reminder.status` en `/home/CUENTA/guardia-status/`.
+
 Además, en cPanel > "Correo de contacto" (Contact Information) deja un correo que alguien lea: ahí llegan los errores de estas tareas.
 
 Al día siguiente, revisa en `/home/CUENTA/guardia-status/` que `purge.status` y `backup.status` existan y sean recientes, y que haya un `.sql.gvbk` en `/home/CUENTA/guardia-backups/`.
@@ -263,9 +271,31 @@ Un respaldo que solo vive en el mismo hosting no sirve si el hosting falla.
 
 ## B12. Revisión legal y precios (lo que desbloquea el cotizador)
 
-1. Precios: pide a los dueños los precios reales por nivel, edita `packages/pricing/rules/cameras.json` y pon `meta.placeholder` en `false`. Comprueba: `pnpm --filter @guardia/pricing check:pricing-ready` en verde. Los dueños aprueban por escrito (mensaje de WhatsApp basta).
+1. Reglas fijas (NO los precios del día): pide a los dueños el valor de instalación por cámara de cada nivel, el margen mínimo sobre el costo (`pricing.minMarginPct`) y los días de vigencia (`pricing.priceValidDays`, `pricing.quoteValidDays`); edita `packages/pricing/rules/cameras.json` y pon `meta.placeholder` en `false`. Los precios de cámaras y grabadores ya no están en este archivo: los publican los dueños cada día (B12b). Comprueba: `pnpm --filter @guardia/pricing check:pricing-ready` en verde. Los dueños aprueban por escrito (mensaje de WhatsApp basta).
 2. Abogado: es el único costo posible. Entrégale `docs/legal/` completo y `docs/legal/preguntas-para-abogado.md`. Debe revisar la política de tratamiento, el aviso de privacidad, el formato de autorización y el procedimiento de derechos del titular. Dos puntos a incluir en la consulta: (a) el servidor está en Alemania (Hetzner), así que la política debe cubrir la transferencia internacional; (b) Cloudflare Turnstile recibe la IP del visitante. Pregúntale también si la empresa debe inscribir sus bases de datos en el Registro Nacional de Bases de Datos de la SIC.
 3. Cuando el abogado apruebe, aplica sus cambios en `docs/legal/politica-tratamiento-datos.md` (sin `BORRADOR`, `{{` ni `[VALIDAR CON ABOGADO`). Comprueba: `pnpm --filter @guardia/web check:policy`.
+
+## B12b. Precios del día (los publican los dueños)
+
+Los precios de cámaras y grabadores salen del promedio de mercado del día menos un descuento, nunca por debajo del costo del proveedor más el margen mínimo. Si no hay precios publicados (o la última publicación tiene más de `priceValidDays` días), el cotizador no calcula y manda al cliente a WhatsApp.
+
+Cada día los dueños hacen esto (5 minutos):
+
+1. Entran a `https://guardiavirtual.co/api/admin/` y tocan "Precios del día".
+2. Para cada una de las 6 partidas (cámara y grabador, en nivel básico, estándar y premium) escriben:
+   - el costo que les cobra su proveedor, en pesos (se llena solo con el de la última publicación; confírmenlo);
+   - el descuento sobre el promedio de mercado (0 a 50 %);
+   - de 3 a 5 precios de mercado encontrados hoy en Google, cada uno con su fuente (el enlace https o el nombre de la tienda). Se pueden escribir como `1.200.000` o `1200000`.
+3. Tocan "Ver vista previa". Aún no se guarda nada. Revisan el promedio, el precio al cliente y las advertencias:
+   - "una referencia se aleja más de 40 % de la mediana": probablemente un precio mal copiado o un producto distinto; corríjanlo.
+   - "el precio cambia más de 15 %": confirmen que es real.
+   - "se aplicó el piso": el mercado está tan bajo que el precio al cliente queda en costo más margen.
+4. Tocan "Publicar precios". Si había advertencias, antes marcan la casilla de confirmación.
+5. Para ver o auditar publicaciones anteriores: "Historial de precios".
+
+Recordatorio: si a la hora del cron (B10) no se publicaron precios ese día, llega un correo a los dueños con el enlace.
+
+Antes de encender el cotizador (B14) debe haber al menos una publicación real: haz una de prueba con precios verdaderos y comprueba `curl -s https://guardiavirtual.co/api/prices` (debe responder `ok: true` con 6 precios y sin costos ni fuentes).
 
 ## B13. Registrar la versión de la política (ANTES de encender)
 
@@ -284,6 +314,7 @@ Un respaldo que solo vive en el mismo hosting no sirve si el hosting falla.
 5. Comprobaciones:
    ```
    curl -i https://guardiavirtual.co/api/quote                 # 405 y "Allow: POST"
+   curl -i https://guardiavirtual.co/api/prices                # 200 con precios (503 si no hay publicación vigente)
    curl -I https://guardiavirtual.co/api/app-root.php          # 403 o 404
    curl -I https://guardiavirtual.co/api/config.php            # 403 o 404
    curl -I https://guardiavirtual.co/cotizar/                  # 200

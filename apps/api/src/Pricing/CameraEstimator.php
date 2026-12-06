@@ -12,9 +12,10 @@ final class CameraEstimator
     /**
      * @param array $input ['property', 'zones', 'cameras', 'level']
      * @param array $rules reglas ya validadas por Rules::validate
+     * @param array<string,int> $prices precios unitarios por partida (claves camara_<nivel>, grabador_<nivel>)
      * @return array{totalCop: int, breakdown: list<array{label: string, amountCop: int}>, rulesVersion: string}
      */
-    public static function estimate(array $input, array $rules): array
+    public static function estimate(array $input, array $rules, array $prices): array
     {
         $property = $input['property'] ?? null;
         $level = $input['level'] ?? null;
@@ -41,13 +42,22 @@ final class CameraEstimator
             throw new InvalidArgumentException('cameras_out_of_range');
         }
 
+        foreach (['camara', 'grabador'] as $kind) {
+            foreach (array_keys($rules['levels']) as $l) {
+                $v = $prices["{$kind}_$l"] ?? null;
+                if (!is_int($v) || $v <= 0) {
+                    throw new InvalidArgumentException('prices_invalid');
+                }
+            }
+        }
+        $cameraUnit = $prices["camara_$level"];
+        $recorder = $prices["grabador_$level"];
         $lv = $rules['levels'][$level];
         $pct = (int) round($rules['propertyMultiplier'][$property] * 100);
-        $subtotal = $cameras * ($lv['cameraUnitCop'] + $lv['installPerCameraCop']);
+        $subtotal = $cameras * ($cameraUnit + $lv['installPerCameraCop']);
         // Ceil-division por 100000, luego multiplo de 1000.
-        $totalCop = intdiv($subtotal * $pct + $lv['recorderBaseCop'] * 100 + 99999, 100000) * 1000;
-        $equipment = intdiv($cameras * $lv['cameraUnitCop'] * $pct, 100);
-        $recorder = $lv['recorderBaseCop'];
+        $totalCop = intdiv($subtotal * $pct + $recorder * 100 + 99999, 100000) * 1000;
+        $equipment = intdiv($cameras * $cameraUnit * $pct, 100);
 
         return [
             'totalCop' => $totalCop,

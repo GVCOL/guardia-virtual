@@ -26,4 +26,5 @@ export type QuoteInputErrorCode =
   | 'zones_empty'
   | 'unknown_level'
   | 'unknown_property'
-  | 'unknown_zone';
+  | 'unknown_zone'
+  | 'prices_invalid';

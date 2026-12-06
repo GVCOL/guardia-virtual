@@ -11,6 +11,9 @@ use Guardia\Api\Http\QuoteController;
 use Guardia\Api\Http\RateLimiter;
 use Guardia\Api\Log\Logger;
 use Guardia\Api\Pricing\CameraEstimator;
+use Guardia\Api\Pricing\PriceBook;
+use Guardia\Api\Pricing\PriceRepository;
+use Guardia\Api\Tests\Support\PriceFixtures;
 use Guardia\Api\Pricing\Rules;
 use Guardia\Api\Tests\Support\DbTestCase;
 use Guardia\Api\Tests\Support\FakeTurnstile;
@@ -42,6 +45,7 @@ final class QuoteControllerTest extends DbTestCase
     /** @var list<string> */
     private array $logs = [];
     private array $rules;
+    private int $snapshotId;
 
     protected function connect(string $dsn, string $user, string $pass, array $opts): PDO
     {
@@ -56,6 +60,7 @@ final class QuoteControllerTest extends DbTestCase
         $this->now = new DateTimeImmutable('2026-12-05 10:30:00', new DateTimeZone('UTC'));
         $this->logs = [];
         $this->rules = Rules::load(Paths::RULES);
+        $this->snapshotId = PriceFixtures::seed($this->pdo);
     }
 
     private function controller(?callable $ids = null, int $purgeOneIn = 50): QuoteController
@@ -65,6 +70,7 @@ final class QuoteControllerTest extends DbTestCase
             pdo: $this->pdo,
             estimator: CameraEstimator::estimate(...),
             rules: $this->rules,
+            priceBook: new PriceBook(new PriceRepository($this->pdo), 3),
             municipios: json_decode((string) file_get_contents(Paths::MUNICIPIOS), true, 512, JSON_THROW_ON_ERROR),
             turnstile: $this->turnstile,
             rateLimiter: new RateLimiter($this->pdo, 5, $purgeOneIn),
@@ -103,7 +109,7 @@ final class QuoteControllerTest extends DbTestCase
     public function testValidRequestStoresQuoteAndConsent(): void
     {
         $r = $this->controller()->handle($this->body(), '203.0.113.9');
-        $expected = CameraEstimator::estimate(['property' => 'casa', 'zones' => ['patio', 'entrada'], 'cameras' => 3, 'level' => 'estandar'], $this->rules);
+        $expected = CameraEstimator::estimate(['property' => 'casa', 'zones' => ['patio', 'entrada'], 'cameras' => 3, 'level' => 'estandar'], $this->rules, PriceFixtures::units());
         $this->assertSame(201, $r['status']);
         $this->assertTrue($r['body']['ok']);
         $this->assertFalse($r['body']['notified']);
@@ -366,6 +372,7 @@ final class QuoteControllerTest extends DbTestCase
     public function testInjectedClockDrivesPurgeAfter(): void
     {
         $this->now = new DateTimeImmutable('2028-02-29 23:59:59', new DateTimeZone('UTC'));
+        PriceFixtures::seed($this->pdo, '2028-02-29 12:00:00');
         $this->controller()->handle($this->body(), '203.0.113.9');
         $this->assertSame('2029-02-28', $this->pdo->query('SELECT purge_after FROM quotes')->fetchColumn());
     }
@@ -375,5 +382,81 @@ final class QuoteControllerTest extends DbTestCase
         $k = array_keys($a);
         sort($k);
         return $k;
+    }
+
+    public function testQuoteStoresTheSnapshotAndReturnsIt(): void
+    {
+        $r = $this->controller()->handle($this->body(), '203.0.113.9');
+        $this->assertSame(201, $r['status']);
+        $this->assertSame($this->snapshotId, $r['body']['snapshotId']);
+        $q = $this->pdo->query('SELECT snapshot_id FROM quotes')->fetch(PDO::FETCH_ASSOC);
+        $this->assertSame($this->snapshotId, (int) $q['snapshot_id']);
+    }
+
+    public function testNoSnapshotMeansNoQuote(): void
+    {
+        $this->pdo->exec('DELETE FROM price_references');
+        $this->pdo->exec('DELETE FROM price_items');
+        $this->pdo->exec('DELETE FROM price_snapshots');
+        $r = $this->controller()->handle($this->body(), '203.0.113.9');
+        $this->assertSame(503, $r['status']);
+        $this->assertSame(['ok' => false, 'error' => 'prices_unavailable'], $r['body']);
+        $this->assertSame(0, $this->rows('quotes'));
+        $this->assertSame(0, $this->rows('consents'));
+        $this->assertSame(0, $this->turnstile->calls ?? 0, 'the Turnstile token must not be spent');
+    }
+
+    public function testStaleSnapshotMeansNoQuote(): void
+    {
+        $this->now = new DateTimeImmutable('2026-12-20 10:30:00', new DateTimeZone('UTC'));
+        $this->assertSame(503, $this->controller()->handle($this->body(), '203.0.113.9')['status']);
+        $this->assertSame(0, $this->rows('quotes'));
+    }
+
+    public function testOldSnapshotIdGetsPriceChangedWithNewPrices(): void
+    {
+        $units = PriceFixtures::units();
+        $units['camara_basico'] += 5000;
+        $new = PriceFixtures::seed($this->pdo, '2026-12-04 08:00:00', $units); // published "after" in id order, 26 h before now
+        $r = $this->controller()->handle($this->body(['snapshotId' => $this->snapshotId]), '203.0.113.9');
+        $this->assertSame(409, $r['status']);
+        $this->assertSame('prices_changed', $r['body']['error']);
+        $this->assertSame($new, $r['body']['snapshotId']);
+        $this->assertSame($units, $r['body']['items']);
+        $this->assertSame(0, $this->rows('quotes'));
+    }
+
+    public function testRecentlyReplacedSnapshotIsStillHonoured(): void
+    {
+        $units = PriceFixtures::units();
+        $units['camara_estandar'] += 9000;
+        PriceFixtures::seed($this->pdo, '2026-12-05 10:00:00', $units); // replaced 30 minutes ago
+        $r = $this->controller()->handle($this->body(['snapshotId' => $this->snapshotId]), '203.0.113.9');
+        $expected = CameraEstimator::estimate(['property' => 'casa', 'zones' => ['patio', 'entrada'], 'cameras' => 3, 'level' => 'estandar'], $this->rules, PriceFixtures::units());
+        $this->assertSame(201, $r['status']);
+        $this->assertSame($expected['totalCop'], $r['body']['estimate']['totalCop']);
+        $this->assertSame($this->snapshotId, $r['body']['snapshotId']);
+    }
+
+    /** @return array<string, array{0: mixed}> */
+    public static function badSnapshotIds(): array
+    {
+        return ['text' => ['abc'], 'negative' => [-1], 'zero' => [0], 'float' => [1.5], 'array' => [[1]], 'bool' => [true]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('badSnapshotIds')]
+    public function testBadSnapshotIdIsA422(mixed $bad): void
+    {
+        $r = $this->controller()->handle($this->body(['snapshotId' => $bad]), '203.0.113.9');
+        $this->assertSame(422, $r['status']);
+        $this->assertArrayHasKey('snapshotId', $r['body']['errors']);
+        $this->assertSame(0, $this->rows('quotes'));
+    }
+
+    public function testUnknownSnapshotIdGetsPriceChanged(): void
+    {
+        $r = $this->controller()->handle($this->body(['snapshotId' => 424242]), '203.0.113.9');
+        $this->assertSame(409, $r['status']);
+        $this->assertSame($this->snapshotId, $r['body']['snapshotId']);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guardia\Api\Http;
 
 use Closure;
+use Guardia\Api\Pricing\PriceItems;
 use InvalidArgumentException;
 
 /** Explicit field-by-field validation of the quote request. Strict JSON types, no coercion. */
@@ -12,7 +13,7 @@ final class Validator
 {
     /** Top-level keys accepted. 'estimate' is accepted but always ignored; 'website' is the honeypot. */
     public const ALLOWED_KEYS = [
-        'kind', 'details', 'municipio', 'contact', 'consent', 'turnstileToken', 'website', 'estimate',
+        'kind', 'details', 'municipio', 'contact', 'consent', 'turnstileToken', 'website', 'estimate', 'snapshotId',
     ];
     private const CONTACT_KEYS = ['name', 'email', 'phone'];
     private const DETAIL_KEYS = ['property', 'zones', 'cameras', 'level'];
@@ -107,6 +108,13 @@ final class Validator
         }
         $data['policyVersion'] = $version;
 
+        $snap = $body['snapshotId'] ?? null;
+        if ($snap !== null && (!is_int($snap) || $snap < 1)) {
+            $errors['snapshotId'] = 'Los precios de la cotización no son válidos, recarga la página';
+            $snap = null;
+        }
+        $data['snapshotId'] = $snap;
+
         $token = $body['turnstileToken'] ?? null;
         if (!is_string($token) || $token === '' || strlen($token) > 2048) {
             $errors['turnstileToken'] = 'Completa la verificación de seguridad';
@@ -163,7 +171,7 @@ final class Validator
             $probe = $good;
             $probe[$field] = $details[$field] ?? null;
             try {
-                ($this->estimator)($probe, $this->rules);
+                ($this->estimator)($probe, $this->rules, array_fill_keys(PriceItems::KEYS, 1));
             } catch (InvalidArgumentException $e) {
                 [$key, $msg] = $messages[$e->getMessage()] ?? [$field, 'Valor no válido'];
                 $errors[$key] = $msg;

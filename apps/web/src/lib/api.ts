@@ -1,4 +1,11 @@
-import type { Estimate, Level, PropertyType, ZoneId } from '@guardia/pricing';
+import {
+  assertPriceMap,
+  type Estimate,
+  type Level,
+  type PriceMap,
+  type PropertyType,
+  type ZoneId,
+} from '@guardia/pricing';
 
 export type QuotePayload = {
   kind: 'cameras';
@@ -11,6 +18,8 @@ export type QuotePayload = {
   municipio: string;
   contact: { name: string; email: string; phone: string };
   consent: { accepted: true; policyVersion: string };
+  /** The price snapshot the client saw; the server recalculates with it or answers 409. */
+  snapshotId: number;
   turnstileToken: string;
   /** Honeypot: must stay empty. */
   website: string;
@@ -20,6 +29,8 @@ export type QuoteResponse =
   | { status: 'ok'; quoteId: string; estimate: Estimate; notified: boolean }
   | { status: 'invalid'; errors: Record<string, string> }
   | { status: 'rate_limited' }
+  | { status: 'prices_changed'; snapshotId: number; prices: PriceMap }
+  | { status: 'unavailable' }
   | { status: 'network' }
   | { status: 'timeout' }
   | { status: 'error' };
@@ -32,6 +43,54 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 
 function apiBase(): string {
   return (process.env.NEXT_PUBLIC_API_BASE || '/api').replace(/\/+$/, '');
+}
+
+export type PricesResponse =
+  | { status: 'ok'; snapshotId: number; publishedAt: string; prices: PriceMap }
+  | { status: 'unavailable' };
+
+function parsePriceMap(v: unknown): PriceMap | null {
+  try {
+    assertPriceMap(v);
+    return v;
+  } catch {
+    return null;
+  }
+}
+
+/** Any failure (network, 503, malformed answer) means "no prices": the quoter must not guess. */
+export async function fetchPrices(timeoutMs = 10_000): Promise<PricesResponse> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${apiBase()}/prices`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (res.status !== 200) return { status: 'unavailable' };
+    const body: unknown = await res.json();
+    if (!isRecord(body) || body.ok !== true) return { status: 'unavailable' };
+    const prices = parsePriceMap(body.items);
+    if (
+      !prices ||
+      typeof body.snapshotId !== 'number' ||
+      !Number.isInteger(body.snapshotId) ||
+      body.snapshotId < 1 ||
+      typeof body.publishedAt !== 'string'
+    )
+      return { status: 'unavailable' };
+    return {
+      status: 'ok',
+      snapshotId: body.snapshotId,
+      publishedAt: body.publishedAt,
+      prices,
+    };
+  } catch {
+    return { status: 'unavailable' };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function submitQuote(
@@ -65,6 +124,15 @@ export async function submitQuote(
     return { status: 'error' };
   }
   if (!isRecord(body)) return { status: 'error' };
+
+  if (res.status === 503 && body.error === 'prices_unavailable')
+    return { status: 'unavailable' };
+  if (res.status === 409 && body.error === 'prices_changed') {
+    const prices = parsePriceMap(body.items);
+    if (prices && typeof body.snapshotId === 'number')
+      return { status: 'prices_changed', snapshotId: body.snapshotId, prices };
+    return { status: 'error' };
+  }
 
   if (res.status === 422 && isRecord(body.errors)) {
     const errors: Record<string, string> = {};

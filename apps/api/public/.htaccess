@@ -18,10 +18,17 @@ DirectoryIndex disabled
   RewriteRule ^quote/?$ quote.php [L]
   RewriteRule ^quote\.php$ - [L]
 
+  # Public daily prices: GET only, no body, no JSON requirement.
+  RewriteCond %{REQUEST_METHOD} !^GET$
+  RewriteRule ^(prices/?|prices\.php)$ - [R=405,E=GUARDIA_PRICES_METHOD:1,L]
+  RewriteRule ^prices/?$ prices.php [L]
+  RewriteRule ^prices\.php$ - [L]
+
   # Everything else under api/ (including this file) is denied.
   RewriteRule ^ - [F,L]
 </IfModule>
 
 <IfModule mod_headers.c>
   Header always set Allow "POST" env=GUARDIA_METHOD
+  Header always set Allow "GET" env=GUARDIA_PRICES_METHOD
 </IfModule>

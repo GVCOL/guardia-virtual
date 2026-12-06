@@ -42,7 +42,7 @@ final class QuoteRepository
      * @param Closure(): string $newId
      * @return string public_id
      */
-    public function create(array $consent, array $q, DateTimeImmutable $now, Closure $newId): string
+    public function create(array $consent, array $q, ?int $snapshotId, DateTimeImmutable $now, Closure $newId): string
     {
         $createdAt = $now->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
         $this->pdo->beginTransaction();
@@ -54,8 +54,8 @@ final class QuoteRepository
 
             $stmt = $this->pdo->prepare(
                 "INSERT INTO quotes (public_id, created_at, kind, property, zones, cameras, level, estimate_cop,
-                    rules_version, municipio, name, email, phone, consent_id, status, purge_after)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?)"
+                    rules_version, municipio, name, email, phone, consent_id, status, purge_after, snapshot_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?)"
             );
             for ($attempt = 1;; $attempt++) {
                 $publicId = $newId();
@@ -63,7 +63,7 @@ final class QuoteRepository
                     $stmt->execute([
                         $publicId, $createdAt, $q['kind'], $q['property'], implode(',', $q['zones']), $q['cameras'],
                         $q['level'], $q['estimateCop'], $q['rulesVersion'], $q['municipio'], $q['name'],
-                        $q['email'], $q['phone'], $consentId, self::purgeAfter($now),
+                        $q['email'], $q['phone'], $consentId, self::purgeAfter($now), $snapshotId,
                     ]);
                     break;
                 } catch (PDOException $e) {

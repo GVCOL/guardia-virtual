@@ -27,6 +27,12 @@ type Props = {
   state: QuoterState;
   onMunicipio: (m: string | undefined) => void;
   onSuccess: (r: Extract<QuoteResponse, { status: 'ok' }>) => void;
+  /** The prices the user saw. */
+  snapshotId: number;
+  /** The server answered 409: show the new prices before the user sends again. */
+  onPricesChanged: (
+    r: Extract<QuoteResponse, { status: 'prices_changed' }>,
+  ) => void;
 };
 
 const FIELD_ORDER = [
@@ -112,6 +118,8 @@ function ContactForm({
   state,
   onMunicipio,
   onSuccess,
+  snapshotId,
+  onPricesChanged,
   siteKey,
 }: Props & { siteKey: string }) {
   const {
@@ -134,7 +142,13 @@ function ContactForm({
   const [general, setGeneral] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<
-    'rate_limited' | 'network' | 'timeout' | 'error' | null
+    | 'rate_limited'
+    | 'network'
+    | 'timeout'
+    | 'error'
+    | 'prices_changed'
+    | 'unavailable'
+    | null
   >(null);
   const [focusReq, setFocusReq] = useState<{ id: string; n: number }>();
   const submitting = useRef(false);
@@ -199,6 +213,7 @@ function ContactForm({
         phone: values.phone.trim(),
       },
       consent: { accepted: true, policyVersion: POLICY_VERSION },
+      snapshotId,
       turnstileToken: token as string,
       website: values.website,
     };
@@ -228,6 +243,7 @@ function ContactForm({
       else setFocusReq((r) => ({ id: 'form-errors', n: (r?.n ?? 0) + 1 }));
       return;
     }
+    if (res.status === 'prices_changed') onPricesChanged(res);
     setFailure(res.status);
     setFocusReq((r) => ({ id: 'form-failure', n: (r?.n ?? 0) + 1 }));
   }
@@ -463,7 +479,11 @@ function ContactForm({
           <p className="text-body-md">
             {failure === 'rate_limited'
               ? 'Hiciste demasiados intentos. Espera un rato e inténtalo de nuevo, o escríbenos por WhatsApp.'
-              : 'No pudimos enviar tu cotización. Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.'}
+              : failure === 'prices_changed'
+                ? 'Los precios cambiaron mientras llenabas el formulario. Revisa el nuevo valor arriba y vuelve a enviar.'
+                : failure === 'unavailable'
+                  ? 'Los precios se están actualizando. Escríbenos por WhatsApp y te cotizamos enseguida.'
+                  : 'No pudimos enviar tu cotización. Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.'}
           </p>
           <div className="mt-3">
             <FallbackActions message={whatsapp} />
@@ -479,7 +499,9 @@ function ContactForm({
       >
         {sending
           ? 'Enviando...'
-          : failure && failure !== 'rate_limited'
+          : failure &&
+              failure !== 'rate_limited' &&
+              failure !== 'prices_changed'
             ? 'Reintentar'
             : 'Enviar cotización'}
       </button>

@@ -49,7 +49,7 @@ td.amount, th.amount { text-align: right; }
 
 <div class="note">
 <strong>La instalación está incluida.</strong> Este valor es un estimado, no una oferta en firme; el precio final se
-confirma tras una visita técnica. Vigencia del estimado: <?= $e($v['validityDays']) ?> días, hasta el <?= $e($v['validUntil']) ?>.
+confirma tras una visita técnica. <?php if (($v['priceDate'] ?? '') !== '') : ?>Precios del <?= $e($v['priceDate']) ?>. <?php endif; ?>Vigencia del estimado: <?= $e($v['validityDays']) ?> días, hasta el <?= $e($v['validUntil']) ?>.
 </div>
 
 <div class="footer">

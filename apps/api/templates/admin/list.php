@@ -11,6 +11,7 @@
 <label>Buscar por correo, nombre o municipio <input type="search" name="q" value="<?= $e($v['search']) ?>" maxlength="100"></label>
 <button type="submit">Buscar</button>
 <a href="<?= $e($v['export']) ?>">Exportar CSV</a>
+<a href="./?a=prices">Precios del día</a>
 </form>
 <p><?= $e($v['total']) ?> resultado(s). Página <?= $e($v['page']) ?> de <?= $e($v['pages']) ?>.</p>
 <table>

@@ -10,6 +10,7 @@ use Guardia\Api\Pdf\QuotePdf;
 use Guardia\Api\Pricing\CameraEstimator;
 use Guardia\Api\Pricing\Rules;
 use Guardia\Api\Tests\Support\Paths;
+use Guardia\Api\Tests\Support\PriceFixtures;
 use PHPUnit\Framework\TestCase;
 
 final class QuotePdfTest extends TestCase
@@ -21,9 +22,17 @@ final class QuotePdfTest extends TestCase
         $this->rules = Rules::load(Paths::RULES);
     }
 
+    /** @return \Closure(int): ?array{publishedAt: \DateTimeImmutable, units: array<string,int>} snapshot 7 exists, nothing else */
+    public static function snap(): \Closure
+    {
+        return static fn (int $id): ?array => $id === 7
+            ? ['publishedAt' => new \DateTimeImmutable('2026-12-05 09:00:00', new \DateTimeZone('UTC')), 'units' => PriceFixtures::units()]
+            : null;
+    }
+
     private function pdf(): QuotePdf
     {
-        return new QuotePdf($this->rules, __DIR__ . '/../../templates');
+        return new QuotePdf($this->rules, __DIR__ . '/../../templates', snapshotFor: self::snap());
     }
 
     private function quote(array $over = []): array
@@ -32,13 +41,13 @@ final class QuotePdfTest extends TestCase
             'public_id' => 'ABCDEFGH2345', 'created_at' => '2026-12-05 10:30:00',
             'name' => 'Ana Pérez', 'municipio' => 'Medellín', 'property' => 'casa',
             'zones' => 'entrada,patio', 'cameras' => 3, 'level' => 'estandar',
-            'rules_version' => $this->rules['meta']['version'],
+            'rules_version' => $this->rules['meta']['version'], 'snapshot_id' => 7,
         ];
         $q = array_replace($base, $over);
         $q['estimate_cop'] ??= CameraEstimator::estimate([
             'property' => $q['property'], 'zones' => explode(',', $q['zones']),
             'cameras' => $q['cameras'], 'level' => $q['level'],
-        ], $this->rules)['totalCop'];
+        ], $this->rules, PriceFixtures::units())['totalCop'];
         return $q;
     }
 
@@ -70,7 +79,7 @@ final class QuotePdfTest extends TestCase
 
     private function unsubset(): QuotePdf
     {
-        return new QuotePdf($this->rules, __DIR__ . '/../../templates', new \Guardia\Api\Pdf\CompanyContact(), false);
+        return new QuotePdf($this->rules, __DIR__ . '/../../templates', new \Guardia\Api\Pdf\CompanyContact(), false, snapshotFor: self::snap());
     }
 
     public function testIsPdfLetterAndSmall(): void
@@ -100,7 +109,7 @@ final class QuotePdfTest extends TestCase
     public function testConfiguredContactIsPrintedInsteadOfPlaceholder(): void
     {
         $contact = CompanyContact::fromConfig(['phone' => '+57 300 111 2233', 'whatsapp' => '+57 300 999 8877', 'email' => 'c@example.com']);
-        $p = new QuotePdf($this->rules, __DIR__ . '/../../templates', $contact);
+        $p = new QuotePdf($this->rules, __DIR__ . '/../../templates', $contact, snapshotFor: self::snap());
         $data = [
             'logo' => 'x.jpg', 'name' => 'Ana', 'municipio' => 'Bello', 'property' => 'Casa', 'level' => 'Básico',
             'zones' => 'Entrada', 'cameras' => '2', 'rows' => [], 'total' => '$2', 'issued' => '05/12/2026',
@@ -126,9 +135,12 @@ final class QuotePdfTest extends TestCase
     {
         $with = $this->text($this->unsubset()->render($this->quote()));
         $this->assertStringContainsString('Grabador', $with);
-        $without = $this->text($this->unsubset()->render($this->quote(['rules_version' => 'otra'])));
-        $this->assertStringNotContainsString('Grabador', $without);
-        $this->assertStringContainsString('Total estimado', $without);
+        foreach ([['rules_version' => 'otra'], ['snapshot_id' => null], ['snapshot_id' => 99]] as $over) {
+            $without = $this->text($this->unsubset()->render($this->quote($over)));
+            $this->assertStringNotContainsString('Grabador', $without, json_encode($over));
+            $this->assertStringNotContainsString('Precios del', $without);
+            $this->assertStringContainsString('Total estimado', $without);
+        }
     }
 
     public function testSixteenCamerasValidOneOrTwoPages(): void
@@ -180,7 +192,7 @@ final class QuotePdfTest extends TestCase
 
     public function testMissingLogoThrows(): void
     {
-        $p = new QuotePdf($this->rules, __DIR__ . '/../../templates', new CompanyContact(), true, '/nonexistent/logo.jpg');
+        $p = new QuotePdf($this->rules, __DIR__ . '/../../templates', new CompanyContact(), true, '/nonexistent/logo.jpg', self::snap());
         $this->expectException(PdfRenderException::class);
         $this->expectExceptionMessage('pdf_logo_missing');
         $p->render($this->quote());
@@ -211,5 +223,12 @@ final class QuotePdfTest extends TestCase
         $this->assertFalse($o->getIsPhpEnabled());
         $this->assertSame(['file://'], array_keys($o->getAllowedProtocols()));
         $this->assertSame(realpath(__DIR__ . '/../../templates'), $o->getChroot()[0] ?? null);
+    }
+
+    public function testShowsThePriceDateAndTheRulesValidity(): void
+    {
+        $text = $this->text($this->unsubset()->render($this->quote()));
+        $this->assertStringContainsString('Precios del 05/12/2026', $text);
+        $this->assertStringContainsString('Vigencia del estimado: ' . $this->rules['pricing']['quoteValidDays'] . ' días, hasta el 08/12/2026', $text);
     }
 }

@@ -28,6 +28,8 @@ use Guardia\Api\Mail\MailerFactory;
 use Guardia\Api\Mail\QuoteMailBuilder;
 use Guardia\Api\Pdf\QuotePdf;
 use Guardia\Api\Pricing\CameraEstimator;
+use Guardia\Api\Pricing\PriceBook;
+use Guardia\Api\Pricing\PriceRepository;
 use Guardia\Api\Pricing\Rules;
 
 /** @param array<string, string> $headers */
@@ -133,6 +135,7 @@ $controller = new QuoteController(
     pdo: $pdo,
     estimator: CameraEstimator::estimate(...),
     rules: $rules,
+    priceBook: new PriceBook(new PriceRepository($pdo), $rules['pricing']['priceValidDays']),
     municipios: $municipios,
     turnstile: $config->turnstileDevBypass ? new DevTurnstile() : new CurlTurnstile($config->turnstileSecret),
     rateLimiter: new RateLimiter($pdo, 5),
@@ -141,7 +144,7 @@ $controller = new QuoteController(
     policyVersions: $config->policyVersions,
     ipHashSecret: $config->ipHashSecret,
     logger: $logger,
-    notifier: new MailQuoteNotifier($mailer, $mailBuilder, $logger, null, new QuotePdf($rules, GUARDIA_APP_ROOT . '/templates', \Guardia\Api\Pdf\CompanyContact::fromConfig($config->companyContact))),
+    notifier: new MailQuoteNotifier($mailer, $mailBuilder, $logger, null, new QuotePdf($rules, GUARDIA_APP_ROOT . '/templates', \Guardia\Api\Pdf\CompanyContact::fromConfig($config->companyContact), snapshotFor: static fn (int $id): ?array => (new PriceRepository($pdo))->find($id))),
 );
 
 // REMOTE_ADDR only: forwarded-for headers are client-controlled and are never trusted.
