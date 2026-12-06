@@ -9,6 +9,7 @@ use Guardia\Api\Pdf\PdfRenderException;
 use Guardia\Api\Pdf\QuotePdf;
 use Guardia\Api\Pricing\CameraEstimator;
 use Guardia\Api\Pricing\Rules;
+use Guardia\Api\Tests\Support\Paths;
 use PHPUnit\Framework\TestCase;
 
 final class QuotePdfTest extends TestCase
@@ -17,7 +18,7 @@ final class QuotePdfTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->rules = Rules::load(__DIR__ . '/../../rules/cameras.json');
+        $this->rules = Rules::load(Paths::RULES);
     }
 
     private function pdf(): QuotePdf
