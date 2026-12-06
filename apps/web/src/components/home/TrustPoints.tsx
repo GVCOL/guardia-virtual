@@ -32,7 +32,7 @@ export function TrustPoints() {
         {points.map((p, i) => (
           <li key={p.title}>
             <Reveal delay={i * 0.08} className="h-full">
-              <div className="h-full rounded-lg border border-outline-variant bg-surface-container-lowest p-6">
+              <div className="h-full rounded-lg border border-outline-variant bg-surface-container-lowest p-6 transition duration-300 hover:-translate-y-1 hover:shadow-md motion-reduce:transform-none">
                 <span className="mb-4 inline-flex size-11 items-center justify-center rounded-full bg-primary-fixed text-primary">
                   {p.icon}
                 </span>

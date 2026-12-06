@@ -43,7 +43,9 @@ describe('static export', () => {
     expect(htaccess).toMatch(
       /Header always set Strict-Transport-Security "max-age=\d{7,}"/,
     );
-    expect(htaccess).toContain('Header always set X-Frame-Options "SAMEORIGIN"');
+    expect(htaccess).toContain(
+      'Header always set X-Frame-Options "SAMEORIGIN"',
+    );
     const csp = htaccess.match(
       /<FilesMatch "\\\.html\$">\s*Header set Content-Security-Policy "([^"]+)"/,
     )?.[1];

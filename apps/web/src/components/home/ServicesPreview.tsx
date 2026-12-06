@@ -9,7 +9,12 @@ export function ServicesPreview() {
     <Section id="servicios" title="Nuestros servicios">
       <div className="grid gap-6 md:grid-cols-2">
         {overviewServices.map((s, i) => (
-          <Reveal key={s.title} delay={i * 0.1} className="h-full">
+          <Reveal
+            key={s.title}
+            delay={i * 0.1}
+            variant={i % 2 === 0 ? 'left' : 'right'}
+            className="h-full"
+          >
             <article className="h-full rounded-lg border border-outline-variant bg-surface-container-lowest p-6 md:p-8">
               <div className="mb-5 flex items-center justify-between">
                 <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary-fixed text-primary">

@@ -35,10 +35,10 @@ export function Segments() {
       <ul className="grid gap-4 md:grid-cols-3">
         {segments.map((s, i) => (
           <li key={s.title}>
-            <Reveal delay={i * 0.08} className="h-full">
+            <Reveal delay={i * 0.08} variant="zoom" className="h-full">
               <Link
                 href={s.href}
-                className="group flex h-full flex-col rounded-lg border border-outline-variant bg-surface-container-lowest p-6 transition-colors hover:border-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="group flex h-full flex-col rounded-lg border border-outline-variant bg-surface-container-lowest p-6 transition duration-300 hover:-translate-y-1 hover:border-outline hover:shadow-md motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <span className="mb-4 inline-flex size-11 items-center justify-center rounded-full bg-primary-fixed text-primary">
                   {s.icon}

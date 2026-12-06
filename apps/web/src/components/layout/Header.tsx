@@ -31,7 +31,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur">
+    <header className="header-scroll sticky top-0 z-40 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-margin md:px-margin-desktop">
         <Link href="/" className={`shrink-0 rounded-sm ${focusRing}`}>
           {/* biome-ignore lint/performance/noImgElement: static export, plain img */}
@@ -93,6 +93,10 @@ export function Header() {
         </button>
       </div>
 
+      <div
+        aria-hidden="true"
+        className="scroll-progress absolute inset-x-0 bottom-[-1px] h-0.5 bg-primary-container"
+      />
       <div
         className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none md:hidden ${
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'

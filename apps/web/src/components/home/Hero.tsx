@@ -4,7 +4,7 @@ import { Picture } from '../ui/Picture';
 function EyeRings() {
   return (
     <div
-      className="relative mx-auto flex aspect-square w-full max-w-md items-center justify-center"
+      className="hero-parallax relative mx-auto flex aspect-square w-full max-w-md items-center justify-center"
       aria-hidden="true"
     >
       {/* biome-ignore lint/a11y/noSvgWithoutTitle: decorative, parent is aria-hidden */}
@@ -71,6 +71,24 @@ export function Hero() {
           </div>
         </div>
         <EyeRings />
+      </div>
+      <div
+        aria-hidden="true"
+        className="scroll-cue pointer-events-none absolute bottom-5 left-1/2 hidden -translate-x-1/2 text-outline md:block"
+      >
+        {/* biome-ignore lint/a11y/noSvgWithoutTitle: decorative, parent is aria-hidden */}
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
       </div>
     </section>
   );
