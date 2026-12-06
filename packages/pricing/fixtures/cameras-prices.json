@@ -1,0 +1,8 @@
+{
+  "camara_basico": 180000,
+  "camara_estandar": 260000,
+  "camara_premium": 420000,
+  "grabador_basico": 350000,
+  "grabador_estandar": 480000,
+  "grabador_premium": 750000
+}

@@ -1,21 +1,26 @@
 {
-  "meta": { "version": "placeholder-2026-12-05", "placeholder": true },
-  "limits": { "minCameras": 1, "maxCameras": 16 },
+  "meta": {
+    "version": "placeholder-2026-12-05",
+    "placeholder": true
+  },
+  "limits": {
+    "minCameras": 1,
+    "maxCameras": 16
+  },
+  "pricing": {
+    "minMarginPct": 10,
+    "priceValidDays": 3,
+    "quoteValidDays": 3
+  },
   "levels": {
     "basico": {
-      "cameraUnitCop": 180000,
-      "installPerCameraCop": 60000,
-      "recorderBaseCop": 350000
+      "installPerCameraCop": 60000
     },
     "estandar": {
-      "cameraUnitCop": 260000,
-      "installPerCameraCop": 70000,
-      "recorderBaseCop": 480000
+      "installPerCameraCop": 70000
     },
     "premium": {
-      "cameraUnitCop": 420000,
-      "installPerCameraCop": 90000,
-      "recorderBaseCop": 750000
+      "installPerCameraCop": 90000
     }
   },
   "propertyMultiplier": {

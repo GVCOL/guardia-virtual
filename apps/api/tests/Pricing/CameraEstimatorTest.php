@@ -14,6 +14,16 @@ final class CameraEstimatorTest extends TestCase
 {
     private const PRICING_DIR = __DIR__ . '/../../../../packages/pricing';
 
+    private static function prices(): array
+    {
+        return json_decode(
+            (string) file_get_contents(self::PRICING_DIR . '/fixtures/cameras-prices.json'),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+    }
+
     private static function rules(): array
     {
         return Rules::load(self::PRICING_DIR . '/rules/cameras.json');
@@ -40,7 +50,7 @@ final class CameraEstimatorTest extends TestCase
     public function testFixtureCases(array $input, int $total, array $breakdown): void
     {
         $rules = self::rules();
-        $e = CameraEstimator::estimate($input, $rules);
+        $e = CameraEstimator::estimate($input, $rules, self::prices());
         $this->assertSame($total, $e['totalCop']);
         $this->assertSame(0, $e['totalCop'] % 1000);
         $this->assertSame($breakdown, $e['breakdown']);
@@ -85,7 +95,7 @@ final class CameraEstimatorTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($code);
-        CameraEstimator::estimate($input, self::rules());
+        CameraEstimator::estimate($input, self::rules(), self::prices());
     }
 
     /** @return array<string, array{0: callable(array): array}> */
@@ -94,7 +104,7 @@ final class CameraEstimatorTest extends TestCase
         return [
             'extra key' => [static fn (array $r): array => $r + ['extra' => 1]],
             'missing key' => [static function (array $r): array {
-                unset($r['levels']['premium']['recorderBaseCop']);
+                unset($r['levels']['premium']['installPerCameraCop']);
                 return $r;
             }],
             '3-decimal multiplier' => [static function (array $r): array {
@@ -106,7 +116,7 @@ final class CameraEstimatorTest extends TestCase
                 return $r;
             }],
             'non-integer amount' => [static function (array $r): array {
-                $r['levels']['basico']['cameraUnitCop'] = 1000.5;
+                $r['levels']['basico']['installPerCameraCop'] = 1000.5;
                 return $r;
             }],
         ];
@@ -129,11 +139,34 @@ final class CameraEstimatorTest extends TestCase
         ];
         foreach ($cases as [$input, $code]) {
             try {
-                CameraEstimator::estimate($input, self::rules());
+                CameraEstimator::estimate($input, self::rules(), self::prices());
                 $this->fail("expected $code");
             } catch (InvalidArgumentException $e) {
                 $this->assertSame($code, $e->getMessage());
             }
         }
+    }
+
+    /** @return array<string, array{0: array}> */
+    public static function badPrices(): array
+    {
+        $p = self::prices();
+        $missing = $p;
+        unset($missing['camara_basico']);
+        return [
+            'missing' => [$missing],
+            'float' => [array_merge($p, ['grabador_premium' => 1000.5])],
+            'zero' => [array_merge($p, ['camara_estandar' => 0])],
+            'negative' => [array_merge($p, ['grabador_basico' => -5])],
+        ];
+    }
+
+    #[DataProvider('badPrices')]
+    public function testRejectsBadPrices(array $prices): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('prices_invalid');
+        $input = ['property' => 'casa', 'zones' => ['entrada'], 'cameras' => 1, 'level' => 'basico'];
+        CameraEstimator::estimate($input, self::rules(), $prices);
     }
 }

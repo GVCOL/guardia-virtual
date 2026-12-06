@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import cases from '../fixtures/cameras-cases.json';
+import prices from '../fixtures/cameras-prices.json';
 import {
   type CameraQuoteInput,
   estimateCameras,
@@ -23,7 +24,7 @@ describe('estimateCameras fixtures', () => {
 
   for (const c of cases) {
     it(`${c.input.property}/${c.input.level}/${c.input.cameras} -> ${c.expectedTotalCop}`, () => {
-      const e = estimateCameras(c.input as CameraQuoteInput, rules);
+      const e = estimateCameras(c.input as CameraQuoteInput, rules, prices);
       expect(e.totalCop).toBe(c.expectedTotalCop);
       expect(e.breakdown).toEqual(c.expectedBreakdown);
       expect(e.totalCop % 1000).toBe(0);
@@ -35,7 +36,7 @@ describe('estimateCameras fixtures', () => {
 
 function codeOf(input: unknown): string | undefined {
   try {
-    estimateCameras(input as CameraQuoteInput, rules);
+    estimateCameras(input as CameraQuoteInput, rules, prices);
   } catch (err) {
     expect(err).toBeInstanceOf(QuoteInputError);
     return (err as QuoteInputError).code;
@@ -67,5 +68,21 @@ describe('suggestCameras', () => {
     expect(suggestCameras([], rules)).toBe(1);
     const all = Array(10).fill('patio') as never[];
     expect(suggestCameras(all, rules)).toBe(16);
+  });
+});
+
+describe('estimateCameras prices', () => {
+  it('rejects a missing, non-integer or non-positive price', () => {
+    for (const bad of [
+      { ...prices, camara_basico: undefined },
+      { ...prices, grabador_premium: 1000.5 },
+      { ...prices, camara_estandar: 0 },
+      { ...prices, grabador_basico: -5 },
+      null,
+    ]) {
+      expect(() =>
+        estimateCameras(base, rules, bad as unknown as typeof prices),
+      ).toThrowError(expect.objectContaining({ code: 'prices_invalid' }));
+    }
   });
 });

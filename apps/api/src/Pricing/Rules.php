@@ -12,7 +12,7 @@ final class Rules
     private const LEVELS = ['basico', 'estandar', 'premium'];
     private const PROPERTIES = ['casa', 'local', 'bodega', 'edificio'];
     private const ZONES = ['entrada', 'patio', 'parqueadero', 'caja', 'bodega', 'pasillo'];
-    private const LEVEL_KEYS = ['cameraUnitCop', 'installPerCameraCop', 'recorderBaseCop'];
+    private const LEVEL_KEYS = ['installPerCameraCop'];
 
     public static function load(string $path): array
     {
@@ -30,7 +30,7 @@ final class Rules
 
     public static function validate(array $rules): void
     {
-        self::exactKeys($rules, ['meta', 'limits', 'levels', 'propertyMultiplier', 'suggestedCamerasByZone'], 'root');
+        self::exactKeys($rules, ['meta', 'limits', 'pricing', 'levels', 'propertyMultiplier', 'suggestedCamerasByZone'], 'root');
 
         $meta = self::section($rules, 'meta', ['version', 'placeholder']);
         if (!is_string($meta['version']) || $meta['version'] === '' || !is_bool($meta['placeholder'])) {
@@ -41,6 +41,14 @@ final class Rules
         if (!self::isInt($limits['minCameras']) || $limits['minCameras'] < 1
             || !self::isInt($limits['maxCameras']) || $limits['maxCameras'] < $limits['minCameras']) {
             throw new InvalidArgumentException('rules_invalid: limits');
+        }
+
+        $pricing = self::section($rules, 'pricing', ['minMarginPct', 'priceValidDays', 'quoteValidDays']);
+        $bounds = ['minMarginPct' => [0, 100], 'priceValidDays' => [1, 30], 'quoteValidDays' => [1, 30]];
+        foreach ($bounds as $k => [$lo, $hi]) {
+            if (!self::isInt($pricing[$k]) || $pricing[$k] < $lo || $pricing[$k] > $hi) {
+                throw new InvalidArgumentException("rules_invalid: pricing.$k");
+            }
         }
 
         $levels = self::section($rules, 'levels', self::LEVELS);
