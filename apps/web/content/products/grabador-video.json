@@ -1,9 +1,9 @@
 {
   "slug": "grabador-video",
-  "name": "Grabador de video para cámaras de seguridad",
+  "name": "Grabador de video",
   "category": "grabador",
-  "summary": "Equipo para almacenar y consultar las grabaciones de las cámaras. Ficha en preparación.",
+  "summary": "Almacena y permite consultar las grabaciones de todas sus cámaras.",
   "specs": [],
-  "images": [],
-  "draft": true
+  "images": ["placeholder/grabador"],
+  "draft": false
 }

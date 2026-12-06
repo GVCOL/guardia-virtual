@@ -2,8 +2,8 @@
   "slug": "camara-exterior",
   "name": "Cámara de seguridad para exteriores",
   "category": "camara",
-  "summary": "Cámara de videovigilancia para exteriores. Ficha en preparación.",
+  "summary": "Videovigilancia para fachadas, patios y parqueaderos, con instalación incluida.",
   "specs": [],
-  "images": [],
-  "draft": true
+  "images": ["placeholder/camara"],
+  "draft": false
 }

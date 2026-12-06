@@ -1,0 +1,9 @@
+{
+  "slug": "internet-satelital",
+  "name": "Internet satelital",
+  "category": "internet",
+  "summary": "Conexión para fincas y zonas sin cobertura. Planes próximamente.",
+  "specs": [],
+  "images": ["placeholder/internet"],
+  "draft": false
+}

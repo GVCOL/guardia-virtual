@@ -1,9 +1,9 @@
 {
   "slug": "proyecto-ejemplo",
-  "title": "Proyecto de ejemplo",
-  "municipio": "Por definir",
-  "summary": "Proyecto de muestra pendiente de fotos y datos reales.",
-  "images": [],
+  "title": "Cámaras para una vivienda",
+  "municipio": "Antioquia",
+  "summary": "Proyecto de muestra: se reemplazará por una instalación real.",
+  "images": ["placeholder/proyecto1"],
   "year": 2026,
-  "draft": true
+  "draft": false
 }

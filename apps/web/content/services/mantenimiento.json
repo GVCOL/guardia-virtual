@@ -7,5 +7,6 @@
     "Ajustes y reparaciones",
     "Informe al cliente"
   ],
-  "draft": true
+  "draft": false,
+  "image": "placeholder/mantenimiento"
 }
