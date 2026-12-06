@@ -2,6 +2,7 @@
 
 import { estimateCameras, type Level, suggestCameras } from '@guardia/pricing';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { trackEvent } from '../../lib/analytics';
 import type { QuoteResponse } from '../../lib/api';
 import { ContactStep } from './ContactStep';
 import { LevelStep } from './LevelStep';
@@ -120,6 +121,7 @@ export function Quoter() {
   const go = (next: Step) => {
     moved.current = true;
     setStep(next);
+    if (next >= 2) trackEvent(`cotizador_paso_${next}` as 'cotizador_paso_2');
     window.scrollTo({ top: 0 });
   };
 
@@ -269,7 +271,10 @@ export function Quoter() {
                 onMunicipio={(municipio) =>
                   dispatch({ type: 'setMunicipio', municipio })
                 }
-                onSuccess={setDone}
+                onSuccess={(result) => {
+                  trackEvent('cotizacion_enviada');
+                  setDone(result);
+                }}
               />
               <StepNav nextLabel="" onBack={() => go(3)} />
             </div>

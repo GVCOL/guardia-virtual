@@ -42,7 +42,14 @@ export default function AboutPage() {
           venta hasta la instalación y el soporte, en Antioquia.
         </p>
         <p className="mt-4 max-w-2xl text-body-md text-on-surface-variant">
-          {'{{pendiente}}'} Texto de presentación a cargo de los dueños.
+          Trabajamos con cámaras de buena calidad a precios más bajos de lo
+          común. Usted conversa directamente con quienes cotizan, compran e
+          instalan, y la instalación va incluida en cada cotización.
+        </p>
+        {/* Launch gate: the production check greps for "{{". Remove this
+            element when the owners' real story and photo are loaded. */}
+        <p hidden data-pending="nosotros">
+          {'{{pendiente}}'} Historia y foto de los dueños.
         </p>
       </Section>
       <Section>

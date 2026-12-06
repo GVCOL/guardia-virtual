@@ -13,7 +13,7 @@ Responsables: **dueños** (negocio y contenido) y **desarrollador** (técnico). 
 
 ## 2. Contenido que falta (bloquea el lanzamiento)
 
-- [ ] Textos reales de `/nosotros/`. Dueños entregan, desarrollador carga. Hoy la página lleva el marcador `{{pendiente}}` a propósito y la verificación de producción lo detecta. Verificar: `grep -r --include='*.html' '{{' apps/web/out` sin resultados tras `pnpm build`.
+- [ ] Textos reales de `/nosotros/`. Dueños entregan, desarrollador carga. Hoy la página tiene un texto provisional general y un marcador oculto `{{pendiente}}` (elemento `data-pending="nosotros"`) a propósito: la verificación de producción lo detecta. Al cargar la historia y la foto de los dueños, borrar ese elemento. Verificar: `grep -r --include='*.html' '{{' apps/web/out` sin resultados tras `pnpm build`.
 - [ ] Fotos reales y productos publicados. Dueños entregan, desarrollador carga. Los productos son archivos en `apps/web/content/products/` con `draft: false` y sus imágenes; las fotos van en `apps/web/images-src/` con nombres en kebab-case, sin tildes, mayúsculas ni puntos extra (por ejemplo `casco-azul-frente.jpg`). Verificar: `/productos/` lista los productos y no aparece `/productos/sin-productos/` en el sitemap.
 - [ ] Servicios y proyectos publicados (`apps/web/content/services/` y `apps/web/content/projects/`, `draft: false`). Dueños + desarrollador. Verificar: `/servicios/` y `/proyectos/` muestran contenido real.
 - [ ] Número de WhatsApp y correo configurados como variables de build (`NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CONTACT_EMAIL`). Dueños entregan, desarrollador configura. Verificar: `/contacto/` muestra ambos canales.
@@ -46,3 +46,5 @@ Responsables: **dueños** (negocio y contenido) y **desarrollador** (técnico). 
 - [ ] Heartbeat: `purge.status` y `backup.status` (o el `backup.status` de `backup.sh`, en `BACKUP_STATUS_FILE`) en `status_dir` tienen menos de 26 horas; revisar cada semana. Dueños.
 - [ ] Simulacro de restauración con un respaldo real descargado fuera del hosting, registrado con fecha en `ops/backup/restore.md`. Desarrollador.
 - [ ] Clave privada guardada en un gestor de claves y una copia offline. Dueños.
+
+- [ ] Analítica sin cookies (opcional). Desarrollador + dueños. Definir `NEXT_PUBLIC_ANALYTICS_DOMAIN` (y `NEXT_PUBLIC_ANALYTICS_SRC` si es autoalojada) antes del build. Sin esa variable no se carga ningún script. Eventos: `cotizador_paso_2` a `cotizador_paso_4` y `cotizacion_enviada`, sin datos personales. Antes de activarla, confirmar con el abogado si la política de datos debe mencionarla (Plausible Cloud procesa en la Unión Europea). Verificar: `grep -c plausible apps/web/out/index.html` devuelve 1.

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { Analytics } from '../components/layout/Analytics';
 import { Footer } from '../components/layout/Footer';
 import { Header } from '../components/layout/Header';
 import { WhatsAppButton } from '../components/layout/WhatsAppButton';
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </main>
         <Footer />
         <WhatsAppButton />
+        <Analytics />
       </body>
     </html>
   );
