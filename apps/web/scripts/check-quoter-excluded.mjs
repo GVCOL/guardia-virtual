@@ -10,7 +10,8 @@ export const MARKERS = [
   'challenges.cloudflare.com',
   'installPerCameraCop',
   '/politica-de-datos/',
-  'Sabaneta',
+  // Municipality list bundled only with the quoter (rare name: unlikely in marketing copy).
+  'San Pedro de los Milagros',
 ];
 
 function* walk(dir) {
@@ -18,24 +19,36 @@ function* walk(dir) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) yield* walk(full);
     else if (entry.isFile()) yield full;
+    // A static export never contains symlinks: refuse them instead of skipping.
+    else throw new Error(`unexpected non-regular file: ${full}`);
   }
 }
 
 export function findQuoterMarkers(dir) {
   const hits = [];
+  let scanned = 0;
   for (const file of walk(dir)) {
+    scanned += 1;
     const text = readFileSync(file).toString('latin1');
     for (const marker of MARKERS) {
       if (text.includes(marker)) hits.push({ file, marker });
     }
   }
+  // An empty or wrong directory would pass trivially: that is a mistake, not a clean build.
+  if (scanned === 0) throw new Error(`no files found under ${dir}`);
   return hits;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const dir = path.resolve(process.argv[2] ?? path.join(root, 'out'));
-  const hits = findQuoterMarkers(dir);
+  let hits;
+  try {
+    hits = findQuoterMarkers(dir);
+  } catch (e) {
+    console.error(`check-quoter-excluded: ${e.message}`);
+    process.exit(1);
+  }
   if (hits.length > 0) {
     for (const { file, marker } of hits) {
       console.error(

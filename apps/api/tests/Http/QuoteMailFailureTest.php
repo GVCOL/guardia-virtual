@@ -25,7 +25,7 @@ final class QuoteMailFailureTest extends DbTestCase
     /** @var list<string> */
     private array $logs = [];
 
-    private function dispatch(FakeMailer $mailer, ?\Closure $clock = null): array
+    private function dispatch(FakeMailer $mailer, ?\Closure $clock = null, ?\Closure $pdf = null): array
     {
         $this->logs = [];
         $logger = new Logger(function (string $l): void {
@@ -45,7 +45,7 @@ final class QuoteMailFailureTest extends DbTestCase
             policyVersions: ['2026-12' => self::SHA],
             ipHashSecret: 'test-secret-test-secret-test-secret-123',
             logger: $logger,
-            notifier: new MailQuoteNotifier($mailer, $builder, $logger, $clock),
+            notifier: new MailQuoteNotifier($mailer, $builder, $logger, $clock, $pdf),
         );
         return $controller->handle([
             'kind' => 'cameras',
@@ -69,6 +69,24 @@ final class QuoteMailFailureTest extends DbTestCase
         foreach (['ana@example.com', 'owner@example.com', '3001234567', 'Ana', 'Pérez', '300 123'] as $pii) {
             $this->assertStringNotContainsString($pii, $dump);
         }
+    }
+
+    public function testPdfRenderFailureStillStoresQuoteAnd201AndSendsMailWithoutAttachment(): void
+    {
+        $mailer = new FakeMailer([true]);
+        $r = $this->dispatch($mailer, null, static function (): string {
+            throw new \RuntimeException('render failed for ana@example.com');
+        });
+        $this->assertSame(201, $r['status']);
+        $this->assertTrue($r['body']['ok']);
+        $this->assertSame('notified', $this->quoteStatus());
+        $this->assertSame(1, (int) $this->pdo->query('SELECT COUNT(*) FROM quotes')->fetchColumn());
+        $this->assertNotEmpty($mailer->sent);
+        foreach ($mailer->sent as $m) {
+            $this->assertSame([], $m->attachments);
+        }
+        $this->assertStringContainsString('pdf_render_failed id=ABCDEFGH2345', implode("\n", $this->logs));
+        $this->assertLogsClean();
     }
 
     public function testBothSentMarksNotified(): void

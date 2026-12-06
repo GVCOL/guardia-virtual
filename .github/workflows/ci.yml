@@ -35,7 +35,6 @@ jobs:
 
       # CI builds with the default env (quoter off): no file may carry quoter code.
       - name: Check quoter excluded
-        if: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED != 'true' }}
         run: pnpm --filter @guardia/web check:quoter-excluded
 
       - name: Install Playwright browser
