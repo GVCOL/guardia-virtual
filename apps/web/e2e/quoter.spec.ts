@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import {
   type APIRequestContext,
@@ -30,6 +32,24 @@ window.turnstile = {
   remove: function () {}
 };`;
 
+const UNITS: Record<string, number> = JSON.parse(
+  readFileSync(
+    path.join(
+      process.cwd(),
+      '../../packages/pricing/fixtures/cameras-prices.json',
+    ),
+    'utf8',
+  ),
+);
+
+/** What GET /api/prices answers; `items` can be partly overridden. */
+const PRICES_BODY = (items: Record<string, number> = {}) => ({
+  ok: true,
+  snapshotId: 5,
+  publishedAt: '2026-12-05T09:00:00Z',
+  items: { ...UNITS, ...items },
+});
+
 const OK_BODY = (notified: boolean) => ({
   ok: true,
   quoteId: 'abc123',
@@ -45,19 +65,25 @@ const OK_BODY = (notified: boolean) => ({
   },
 });
 
-type Api = { bodies: unknown[]; requests: number };
+type Api = { bodies: unknown[]; requests: number; priceRequests: number };
 
 /** Intercepts Turnstile and /api/quote: nothing here ever reaches the network. */
 async function stub(
   page: Page,
   handler: (route: Route) => Promise<void> | void = (route) =>
     route.fulfill({ status: 201, json: OK_BODY(false) }),
+  prices: (route: Route) => Promise<void> | void = (route) =>
+    route.fulfill({ status: 200, json: PRICES_BODY() }),
 ) {
-  const api: Api = { bodies: [], requests: 0 };
+  const api: Api = { bodies: [], requests: 0, priceRequests: 0 };
   const external: string[] = [];
   await page.route(`${TURNSTILE_URL}**`, (route) =>
     route.fulfill({ contentType: 'text/javascript', body: FAKE_TURNSTILE }),
   );
+  await page.route('**/api/prices', async (route) => {
+    api.priceRequests += 1;
+    await prices(route);
+  });
   await page.route('**/api/quote', async (route) => {
     api.requests += 1;
     api.bodies.push(route.request().postDataJSON());
@@ -379,6 +405,108 @@ test.describe('quoter', () => {
     await expect(
       page.getByRole('heading', { name: 'Te enviamos tu cotización' }),
     ).toBeFocused();
+  });
+
+  test('the price comes from /api/prices and the snapshot id travels with the quote', async ({
+    page,
+  }) => {
+    const { api } = await stub(page, undefined, (r) =>
+      r.fulfill({
+        status: 200,
+        json: PRICES_BODY({ camara_estandar: UNITS.camara_estandar + 100000 }),
+      }),
+    );
+    await pickPrice(page);
+    await next(page);
+    await expect(page.getByRole('radio', { name: /^Estándar/ })).toBeChecked();
+    // 2 cameras: fixture units give (260000 + 70000) * 2 + 480000 = 1.140.000; with +100000 per camera it is 1.340.000.
+    await expect(price(page)).toHaveText('$1.340.000');
+    await next(page);
+    await waitSummary(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(page.getByTestId('final-total')).toBeVisible();
+    expect(api.priceRequests).toBeGreaterThan(0);
+    expect(api.bodies[0]).toMatchObject({ snapshotId: 5 });
+  });
+
+  test('without prices there is no total, only the notice and WhatsApp', async ({
+    page,
+  }) => {
+    await stub(page, undefined, (r) =>
+      r.fulfill({
+        status: 503,
+        json: { ok: false, error: 'prices_unavailable' },
+      }),
+    );
+    await page.goto('/cotizar/?tipo=camaras&inmueble=casa&zonas=patio');
+    await expect(
+      page.getByText('Los precios se están actualizando'),
+    ).toBeVisible();
+    await expect(page.getByTestId('price')).toHaveCount(0);
+    await expect(
+      page.getByRole('main').getByRole('link', { name: /WhatsApp/ }),
+    ).toBeVisible();
+  });
+
+  test('a network error on /api/prices also shows the notice', async ({
+    page,
+  }) => {
+    await stub(page, undefined, (r) => r.abort());
+    await page.goto('/cotizar/?tipo=camaras&inmueble=casa&zonas=patio');
+    await expect(
+      page.getByText('Los precios se están actualizando'),
+    ).toBeVisible();
+    await expect(page.getByTestId('price')).toHaveCount(0);
+  });
+
+  test('a 409 prices_changed swaps the prices, warns and does not resend by itself', async ({
+    page,
+  }) => {
+    let first = true;
+    const { api } = await stub(page, (r) => {
+      if (first) {
+        first = false;
+        return r.fulfill({
+          status: 409,
+          json: {
+            ...PRICES_BODY({ camara_estandar: UNITS.camara_estandar + 50000 }),
+            ok: false,
+            error: 'prices_changed',
+            snapshotId: 6,
+          },
+        });
+      }
+      return r.fulfill({ status: 201, json: OK_BODY(false) });
+    });
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(page.getByText(/Los precios cambiaron/)).toBeVisible();
+    expect(api.requests).toBe(1);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(page.getByTestId('final-total')).toBeVisible();
+    expect(api.requests).toBe(2);
+    expect(api.bodies[1]).toMatchObject({ snapshotId: 6 });
+  });
+
+  test('a 503 when sending shows the updating notice and WhatsApp', async ({
+    page,
+  }) => {
+    await stub(page, (r) =>
+      r.fulfill({
+        status: 503,
+        json: { ok: false, error: 'prices_unavailable' },
+      }),
+    );
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(
+      page.getByText(/Los precios se están actualizando/),
+    ).toBeVisible();
   });
 
   test('a 422 on municipio shows the message and WhatsApp', async ({

@@ -1,10 +1,16 @@
 'use client';
 
-import { estimateCameras, type Level, suggestCameras } from '@guardia/pricing';
+import {
+  estimateCameras,
+  type Level,
+  type PriceMap,
+  suggestCameras,
+} from '@guardia/pricing';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { trackEvent } from '../../lib/analytics';
 import type { QuoteResponse } from '../../lib/api';
 import { ContactStep } from './ContactStep';
+import { FallbackActions } from './FallbackActions';
 import { LevelStep } from './LevelStep';
 import { PriceChip, PriceSummary } from './LivePrice';
 import { LEVEL_LABELS, PROPERTY_LABELS } from './labels';
@@ -22,6 +28,7 @@ import {
   serializeToQuery,
 } from './state';
 import { loadStoredQuery, saveStoredQuery } from './storage';
+import { usePrices } from './usePrices';
 import { ZonesStep } from './ZonesStep';
 
 type Done = Extract<QuoteResponse, { status: 'ok' }>;
@@ -66,8 +73,17 @@ function firstOpenStep(s: {
   return 3;
 }
 
-function estimateForLevel(state: QuoterState, level: Level) {
-  if (state.kind !== 'cameras' || !state.property || state.zones.length === 0)
+function estimateForLevel(
+  state: QuoterState,
+  level: Level,
+  prices: PriceMap | null,
+) {
+  if (
+    !prices ||
+    state.kind !== 'cameras' ||
+    !state.property ||
+    state.zones.length === 0
+  )
     return null;
   try {
     return estimateCameras(
@@ -78,6 +94,7 @@ function estimateForLevel(state: QuoterState, level: Level) {
         level,
       },
       getRules(),
+      prices,
     );
   } catch {
     return null;
@@ -89,6 +106,8 @@ export function Quoter() {
   const [hydrated, setHydrated] = useState(false);
   const [step, setStep] = useState<Step>(0);
   const [done, setDone] = useState<Done | null>(null);
+  const [prices, setPrices] = usePrices();
+  const unit = prices.state === 'ready' ? prices.prices : null;
   const titleRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
@@ -126,15 +145,20 @@ export function Quoter() {
   };
 
   const suggested = suggestCameras(state.zones, getRules());
-  const estimate = useMemo(() => estimateForLevel(state, state.level), [state]);
+  const estimate = useMemo(
+    () => estimateForLevel(state, state.level, unit),
+    [state, unit],
+  );
   const totals = useMemo(() => {
     const t: Partial<Record<Level, number>> = {};
     for (const l of Object.keys(getRules().levels) as Level[]) {
-      const e = estimateForLevel(state, l);
+      const e = estimateForLevel(state, l, unit);
       if (e) t[l] = e.totalCop;
     }
     return t;
-  }, [state]);
+  }, [state, unit]);
+  const pricesDown =
+    prices.state === 'unavailable' && state.kind === 'cameras' && step >= 2;
 
   const [title, subtitle] = done
     ? ['Cotización enviada', '']
@@ -173,6 +197,23 @@ export function Quoter() {
             cameras={state.cameras}
             level={state.level}
           />
+        </div>
+      ) : pricesDown ? (
+        <div
+          role="status"
+          className="mx-auto mt-10 max-w-2xl rounded-lg border border-outline-variant bg-surface-container-low p-6 text-center"
+        >
+          <p className="text-headline-sm text-on-surface">
+            Los precios se están actualizando
+          </p>
+          <p className="mt-2 text-body-md text-on-surface-variant">
+            Ahora mismo no podemos calcular tu cotización en línea. Escríbenos
+            por WhatsApp y te cotizamos enseguida.
+          </p>
+          <div className="mt-4">
+            <FallbackActions message="Hola, quiero cotizar cámaras de seguridad." />
+          </div>
+          <StepNav nextLabel="" onBack={() => go(1)} />
         </div>
       ) : (
         <div key={step} className="step-in mt-10">
@@ -270,6 +311,14 @@ export function Quoter() {
                 state={state}
                 onMunicipio={(municipio) =>
                   dispatch({ type: 'setMunicipio', municipio })
+                }
+                snapshotId={prices.state === 'ready' ? prices.snapshotId : 0}
+                onPricesChanged={(next) =>
+                  setPrices({
+                    state: 'ready',
+                    snapshotId: next.snapshotId,
+                    prices: next.prices,
+                  })
                 }
                 onSuccess={(result) => {
                   trackEvent('cotizacion_enviada');
