@@ -50,6 +50,8 @@ final class AdminAppTest extends DbTestCase
             $this->session,
             $clock,
             $logger,
+            new \Guardia\Api\Pricing\PriceRepository($this->pdo),
+            10,
         );
     }
 
@@ -244,7 +246,7 @@ final class AdminAppTest extends DbTestCase
     public function testAdminTemplatesOnlyOutputThroughEscapeHelper(): void
     {
         $files = glob(__DIR__ . '/../../templates/admin/*.php');
-        $this->assertCount(4, $files);
+        $this->assertCount(8, $files);
         foreach ($files as $f) {
             $src = (string) file_get_contents($f);
             $this->assertDoesNotMatchRegularExpression('/\becho\b|\bprint\b|<script|style=/i', $src, $f);

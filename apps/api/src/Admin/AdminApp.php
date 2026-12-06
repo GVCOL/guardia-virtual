@@ -8,6 +8,9 @@ use Closure;
 use DateTimeImmutable;
 use Guardia\Api\Log\Logger;
 use Guardia\Api\Mail\Money;
+use Guardia\Api\Pricing\PriceItems;
+use Guardia\Api\Pricing\PriceRepository;
+use Guardia\Api\Pricing\PriceValidator;
 
 /**
  * Owners view router (front controller logic). Routes by ?a=: list (default), detail, export,
@@ -30,6 +33,8 @@ final class AdminApp
         private readonly SessionStore $session,
         private readonly Closure $clock,
         private readonly Logger $logger,
+        private readonly PriceRepository $prices,
+        private readonly int $minMarginPct,
     ) {
     }
 
@@ -85,6 +90,9 @@ final class AdminApp
         if (!$authed) {
             // No data bytes: empty body, redirect only.
             return $this->redirect('./?a=login');
+        }
+        if (in_array($action, ['prices', 'prices_publish', 'prices_history', 'price_detail'], true)) {
+            return $this->pricesRoute($action, $method, $get, $post, $now);
         }
         if ($method !== 'GET') {
             return $this->methodNotAllowed('GET');
@@ -177,5 +185,164 @@ final class AdminApp
     {
         $v = $a[$k] ?? '';
         return is_string($v) ? $v : '';
+    }
+
+    /**
+     * Daily prices screens. Admin-only (the caller already checked the session); every POST needs the CSRF token.
+     *
+     * @param array<string, mixed> $get
+     * @param array<string, mixed> $post
+     */
+    private function pricesRoute(string $action, string $method, array $get, array $post, int $now): Response
+    {
+        $csrf = (string) $this->session->get('csrf');
+        if ($action === 'prices_history' || $action === 'price_detail') {
+            if ($method !== 'GET') {
+                return $this->methodNotAllowed('GET');
+            }
+            if ($action === 'prices_history') {
+                $rows = array_map(static fn (array $h): array => [
+                    'id' => $h['id'], 'when' => $h['publishedAt']->format('Y-m-d H:i'),
+                    'who' => $h['adminEmail'] ?? '-', 'note' => $h['note'] ?? '',
+                ], $this->prices->history(30));
+                return $this->html(200, $this->view->render('priceshistory', ['rows' => $rows, 'csrf' => $csrf]));
+            }
+            $idRaw = self::str($get, 'id');
+            $detail = preg_match('/^\d{1,10}$/D', $idRaw) === 1 ? $this->prices->detail((int) $idRaw) : null;
+            if ($detail === null) {
+                return $this->html(404, $this->view->render('error', ['message' => 'Publicación no encontrada.']));
+            }
+            $items = [];
+            foreach (PriceItems::labels() as $key => $label) {
+                $it = $detail['items'][$key] ?? null;
+                if ($it === null) {
+                    continue;
+                }
+                $items[] = [
+                    'label' => $label, 'cost' => Money::cop($it['costCop']), 'discount' => $it['discountPct'],
+                    'reference' => Money::cop($it['referenceCop']), 'unit' => Money::cop($it['unitCop']),
+                    'floor' => $it['floorApplied'],
+                    'refs' => array_map(static fn (array $r): array => ['price' => Money::cop($r['priceCop']), 'source' => $r['source']], $it['refs']),
+                ];
+            }
+            return $this->html(200, $this->view->render('pricedetail', [
+                'id' => $detail['id'], 'when' => $detail['publishedAt']->format('Y-m-d H:i'),
+                'who' => $detail['adminEmail'] ?? '-', 'note' => $detail['note'] ?? '', 'items' => $items, 'csrf' => $csrf,
+            ]));
+        }
+
+        if ($action === 'prices' && $method === 'GET') {
+            return $this->priceForm(200, $this->prefill(), [], $csrf);
+        }
+        $allow = $action === 'prices' ? 'GET, POST' : 'POST';
+        if ($method !== 'POST') {
+            return $this->methodNotAllowed($allow);
+        }
+        if (!$this->csrfOk($post)) {
+            return $this->html(403, $this->view->render('error', ['message' => 'Solicitud no válida.']));
+        }
+        $values = self::formValues($post);
+        $latest = $this->prices->latest();
+        $result = PriceValidator::validate($post, $this->minMarginPct, $latest['units'] ?? null);
+        if ($result['errors'] !== []) {
+            return $this->priceForm(422, $values, $result['errors'], $csrf);
+        }
+        $needConfirm = $result['warnings'] !== [] && self::str($post, 'confirm') !== '1';
+        if ($action === 'prices' || $needConfirm) {
+            return $this->html(200, $this->view->render('pricespreview', [
+                'csrf' => $csrf, 'warnings' => $result['warnings'], 'needConfirm' => $result['warnings'] !== [],
+                'rows' => $this->previewRows($result['items']), 'hidden' => self::hiddenFields($values),
+            ]));
+        }
+        $adminId = $this->session->get('admin_id');
+        $id = $this->prices->publish($result['items'], is_int($adminId) ? $adminId : null, ($this->clock)(), null);
+        $this->logger->event('admin.prices_published');
+        return $this->redirect('./?a=price_detail&id=' . $id);
+    }
+
+    /** @param array<string, array<string, mixed>> $values @param array<string,string> $errors */
+    private function priceForm(int $status, array $values, array $errors, string $csrf): Response
+    {
+        $rows = [];
+        foreach (PriceItems::labels() as $key => $label) {
+            $refs = [];
+            for ($i = 0; $i < PriceValidator::REF_SLOTS; $i++) {
+                $refs[] = [
+                    'i' => $i, 'price' => $values['ref'][$key][$i]['price'] ?? '', 'source' => $values['ref'][$key][$i]['source'] ?? '',
+                    'priceError' => $errors["ref.$key.$i.price"] ?? '', 'sourceError' => $errors["ref.$key.$i.source"] ?? '',
+                ];
+            }
+            $rows[] = [
+                'key' => $key, 'label' => $label, 'cost' => $values['cost'][$key] ?? '', 'discount' => $values['discount'][$key] ?? '',
+                'costError' => $errors["cost.$key"] ?? '', 'discountError' => $errors["discount.$key"] ?? '',
+                'refsError' => $errors["ref.$key"] ?? '', 'refs' => $refs,
+            ];
+        }
+        return $this->html($status, $this->view->render('prices', [
+            'rows' => $rows, 'csrf' => $csrf, 'errorCount' => count($errors), 'min' => PriceValidator::MIN_REFS,
+        ]));
+    }
+
+    /** Costs and discounts of the last publication; the references are always today's. @return array<string, array<string, mixed>> */
+    private function prefill(): array
+    {
+        $values = ['cost' => [], 'discount' => [], 'ref' => []];
+        $latest = $this->prices->latest();
+        $detail = $latest === null ? null : $this->prices->detail($latest['id']);
+        foreach ($detail['items'] ?? [] as $key => $it) {
+            $values['cost'][$key] = (string) $it['costCop'];
+            $values['discount'][$key] = (string) $it['discountPct'];
+        }
+        return $values;
+    }
+
+    /** Only the known fields, always as strings. @return array<string, array<string, mixed>> */
+    private static function formValues(array $post): array
+    {
+        $out = ['cost' => [], 'discount' => [], 'ref' => []];
+        foreach (PriceItems::KEYS as $key) {
+            foreach (['cost', 'discount'] as $g) {
+                $v = is_array($post[$g] ?? null) ? ($post[$g][$key] ?? '') : '';
+                $out[$g][$key] = is_string($v) ? mb_substr($v, 0, 40, 'UTF-8') : '';
+            }
+            for ($i = 0; $i < PriceValidator::REF_SLOTS; $i++) {
+                $slot = is_array($post['ref'] ?? null) && is_array($post['ref'][$key] ?? null) && is_array($post['ref'][$key][$i] ?? null) ? $post['ref'][$key][$i] : [];
+                foreach (['price' => 40, 'source' => 300] as $f => $max) {
+                    $v = $slot[$f] ?? '';
+                    $out['ref'][$key][$i][$f] = is_string($v) ? mb_substr($v, 0, $max, 'UTF-8') : '';
+                }
+            }
+        }
+        return $out;
+    }
+
+    /** @return list<array{name:string, value:string}> */
+    private static function hiddenFields(array $values): array
+    {
+        $out = [];
+        foreach (PriceItems::KEYS as $key) {
+            $out[] = ['name' => "cost[$key]", 'value' => (string) $values['cost'][$key]];
+            $out[] = ['name' => "discount[$key]", 'value' => (string) $values['discount'][$key]];
+            foreach ($values['ref'][$key] as $i => $slot) {
+                $out[] = ['name' => "ref[$key][$i][price]", 'value' => (string) $slot['price']];
+                $out[] = ['name' => "ref[$key][$i][source]", 'value' => (string) $slot['source']];
+            }
+        }
+        return $out;
+    }
+
+    /** @param array<string, array<string, mixed>> $items @return list<array<string, mixed>> */
+    private function previewRows(array $items): array
+    {
+        $rows = [];
+        foreach (PriceItems::labels() as $key => $label) {
+            $it = $items[$key];
+            $rows[] = [
+                'label' => $label, 'count' => count($it['refs']), 'reference' => Money::cop($it['referenceCop']),
+                'discount' => $it['discountPct'], 'cost' => Money::cop($it['costCop']),
+                'unit' => Money::cop($it['unitCop']), 'floor' => $it['floorApplied'],
+            ];
+        }
+        return $rows;
     }
 }

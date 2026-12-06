@@ -49,3 +49,10 @@ td {
 .pager a {
   margin-right: 12px;
 }
+fieldset {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+}
+.error {
+  color: #a40000;
+}
