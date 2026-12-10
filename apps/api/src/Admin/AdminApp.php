@@ -11,6 +11,7 @@ use Guardia\Api\Mail\Money;
 use Guardia\Api\Pricing\PriceItems;
 use Guardia\Api\Pricing\PriceRepository;
 use Guardia\Api\Pricing\PriceValidator;
+use Guardia\Api\Repo\ReviewRepository;
 
 /**
  * Owners view router (front controller logic). Routes by ?a=: list (default), detail, export,
@@ -35,6 +36,7 @@ final class AdminApp
         private readonly Logger $logger,
         private readonly PriceRepository $prices,
         private readonly int $minMarginPct,
+        private readonly ?ReviewRepository $reviews = null,
     ) {
     }
 
@@ -93,6 +95,9 @@ final class AdminApp
         }
         if (in_array($action, ['prices', 'prices_publish', 'prices_history', 'price_detail'], true)) {
             return $this->pricesRoute($action, $method, $get, $post, $now);
+        }
+        if (in_array($action, ['reviews', 'review_set'], true) && $this->reviews !== null) {
+            return $this->reviewsRoute($action, $method, $post);
         }
         if ($method !== 'GET') {
             return $this->methodNotAllowed('GET');
@@ -185,6 +190,49 @@ final class AdminApp
     {
         $v = $a[$k] ?? '';
         return is_string($v) ? $v : '';
+    }
+
+    /**
+     * Reviews moderation: pending list plus the published ones as ready-to-commit JSON.
+     * Publishing here only marks the row; the site shows a review once its JSON is added to
+     * apps/web/content/reviews (the site is a static export).
+     *
+     * @param array<string, mixed> $post
+     */
+    private function reviewsRoute(string $action, string $method, array $post): Response
+    {
+        $csrf = (string) $this->session->get('csrf');
+        if ($action === 'reviews') {
+            if ($method !== 'GET') {
+                return $this->methodNotAllowed('GET');
+            }
+            $published = array_map(static fn (array $r): array => $r + ['json' => self::reviewJson($r)], $this->reviews->list('published'));
+            return $this->html(200, $this->view->render('reviews', [
+                'pending' => $this->reviews->list('pending'), 'published' => $published, 'csrf' => $csrf,
+            ]));
+        }
+        if ($method !== 'POST') {
+            return $this->methodNotAllowed('POST');
+        }
+        $to = self::str($post, 'to');
+        $id = self::str($post, 'id');
+        if (!$this->csrfOk($post) || !in_array($to, ['publish', 'reject'], true) || preg_match('/^[A-Za-z0-9]{12}$/D', $id) !== 1) {
+            return $this->html(403, $this->view->render('error', ['message' => 'Solicitud no válida.']));
+        }
+        $this->reviews->moderate($id, $to === 'publish', ($this->clock)());
+        $this->logger->event('admin.review_' . $to);
+        return $this->redirect('./?a=reviews');
+    }
+
+    /** @param array{public_id: string, created_at: string, category: string, detail: ?string, rating: int, body: string} $r */
+    private static function reviewJson(array $r): string
+    {
+        $slug = 'resena-' . strtolower($r['public_id']);
+        // The author's name is internal (moderation only): it never goes into the public file.
+        $doc = ['slug' => $slug, 'category' => $r['category']]
+            + ($r['detail'] !== null && $r['detail'] !== '' ? ['detail' => $r['detail']] : [])
+            + ['rating' => $r['rating'], 'text' => $r['body'], 'date' => substr($r['created_at'], 0, 10), 'consent' => true, 'draft' => false];
+        return (string) json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     }
 
     /**

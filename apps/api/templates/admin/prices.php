@@ -7,7 +7,7 @@
 <form method="post" action="./?a=logout"><input type="hidden" name="csrf" value="<?= $e($v['csrf']) ?>"><button type="submit">Salir</button></form>
 </header>
 <main>
-<p><a href="./">Cotizaciones</a> | <a href="./?a=prices">Precios del día</a> | <a href="./?a=prices_history">Historial de precios</a></p>
+<p><a href="./">Cotizaciones</a> | <a href="./?a=prices">Precios del día</a> | <a href="./?a=reviews">Reseñas</a> | <a href="./?a=prices_history">Historial de precios</a></p>
 <p>Escriba el costo del proveedor, el descuento y al menos <?= $e($v['min']) ?> precios de mercado de hoy (con su fuente: enlace https o texto). Los precios se escriben en pesos, por ejemplo 1.200.000.</p>
 <?php if ($v['errorCount'] > 0) { ?><p class="error" role="alert">Hay <?= $e($v['errorCount']) ?> dato(s) por corregir; están marcados abajo.</p><?php } ?>
 <form method="post" action="./?a=prices">

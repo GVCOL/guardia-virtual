@@ -129,3 +129,10 @@ apps/api/bin/dev serve   # http://127.0.0.1:8080/api/quote, token de Turnstile d
 ### PDF de la cotización
 
 `Guardia\Api\Pdf\QuotePdf::render($fila, $estimado)` devuelve los bytes del PDF (carta) con Dompdf. Recalcula el desglose con `CameraEstimator` solo si `rules_version` de la fila coincide con las reglas vigentes (y suma el total guardado); si no, imprime solo el total. Vigencia: `QuotePdf::VALIDITY_DAYS` (15) desde `created_at`. Los datos de contacto salen de la clave opcional `company_contact` de `config.php` (`phone`, `whatsapp`, `email`; las tres obligatorias si se define, `email` válido, sin caracteres de control, máx. 120) mediante `CompanyContact::fromConfig`; si falta se imprime `{{pendiente}}` (cargarla antes del lanzamiento, sin redespliegue de código). El logo es `templates/assets/logo.jpg` (reducido a 700 px de ancho, 17 KB; el original pesa 144 KB).
+
+## Reseñas de clientes
+
+- `POST /api/review` (`public/review.php`, `ReviewController`): mismas protecciones que la cotización (solo POST con JSON, Turnstile, honeypot `website`, límite de 3 envíos por hora y por IP con clave propia, para no gastar el cupo de cotizaciones). Guarda la reseña como `pending` con su `consent` (versión y hash de la política); nada es público hasta que los dueños la aprueben.
+- No se pide correo ni teléfono: solo nombre, empresa o barrio opcional, categoría, calificación y texto (hasta 400 caracteres).
+- Panel de los dueños (`?a=reviews`): lista pendientes con Aprobar o Rechazar (POST con CSRF) y muestra las aprobadas como JSON listo para guardar en `apps/web/content/reviews/<slug>.json`. El sitio es una exportación estática: la reseña aparece cuando ese archivo se publica con el sitio.
+- Retención: las pendientes y rechazadas llevan `purge_after` (un año y el día siguiente, respectivamente) y `Purger` las borra junto con su `consent`; las aprobadas no caducan y se retiran a solicitud del autor (borrar el JSON y la fila).

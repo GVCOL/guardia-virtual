@@ -8,15 +8,19 @@ DirectoryIndex disabled
 
   # Only POST reaches the endpoint. No CORS headers anywhere: same-origin only.
   RewriteCond %{REQUEST_METHOD} !^POST$
-  RewriteRule ^(quote/?|quote\.php)$ - [R=405,E=GUARDIA_METHOD:1,L]
+  RewriteRule ^(quote/?|quote\.php|review/?|review\.php)$ - [R=405,E=GUARDIA_METHOD:1,L]
 
   # Body must be JSON.
   RewriteCond %{HTTP:Content-Type} !^application/json\s*(;.*)?$ [NC]
-  RewriteRule ^(quote/?|quote\.php)$ - [R=415,L]
+  RewriteRule ^(quote/?|quote\.php|review/?|review\.php)$ - [R=415,L]
 
   # /api/quote and /api/quote/ -> quote.php
   RewriteRule ^quote/?$ quote.php [L]
   RewriteRule ^quote\.php$ - [L]
+
+  # /api/review and /api/review/ -> review.php (same POST + JSON rules as the quote).
+  RewriteRule ^review/?$ review.php [L]
+  RewriteRule ^review\.php$ - [L]
 
   # Public daily prices: GET only, no body, no JSON requirement.
   RewriteCond %{REQUEST_METHOD} !^GET$

@@ -7,7 +7,7 @@
 <form method="post" action="./?a=logout"><input type="hidden" name="csrf" value="<?= $e($v['csrf']) ?>"><button type="submit">Salir</button></form>
 </header>
 <main>
-<p><a href="./">Cotizaciones</a> | <a href="./?a=prices">Precios del día</a> | <a href="./?a=prices_history">Historial de precios</a></p>
+<p><a href="./">Cotizaciones</a> | <a href="./?a=prices">Precios del día</a> | <a href="./?a=reviews">Reseñas</a> | <a href="./?a=prices_history">Historial de precios</a></p>
 <p>Revise antes de publicar. Todavía no se ha guardado nada.</p>
 <?php if ($v['warnings'] !== []) { ?>
 <div class="error" role="alert"><p>Advertencias:</p><ul>
