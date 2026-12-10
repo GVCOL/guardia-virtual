@@ -7,7 +7,7 @@ import { pageMetadata } from '../../lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Nosotros',
   description:
-    'Guardia Virtual: más de 20 años en seguridad electrónica y tecnología. Venta, instalación y soporte hechos por sus dueños en Antioquia.',
+    'Guardia Virtual: seguridad electrónica y tecnología desde 2020. Venta, instalación y soporte hechos por sus dueños en Antioquia.',
   path: '/nosotros/',
 });
 
@@ -58,11 +58,11 @@ export default function AboutPage() {
           </h2>
           <div className="space-y-4 text-body-lg text-on-surface-variant md:col-span-2">
             <p>
-              Llevamos más de 20 años en seguridad electrónica, redes y
-              tecnología.
+              Desde 2020 instalamos seguridad electrónica, redes y tecnología.
             </p>
             <p>
-              Somos los dueños: quien le cotiza es quien lo instala y quien le responde después.
+              Somos los dueños: quien le cotiza es quien lo instala y quien le
+              responde después.
             </p>
           </div>
         </div>

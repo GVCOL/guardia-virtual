@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { hasPublished } from './sample-content';
 
 test('home has a single h1 and the two main buttons', async ({ page }) => {
   await page.goto('/');
