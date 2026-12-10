@@ -1,0 +1,96 @@
+{
+  "id": "2025-10-21-club-los-almendros",
+  "client": "Club Los Almendros",
+  "date": "2025-10-21",
+  "totalCop": 20545000,
+  "warrantyMonths": 12,
+  "payment": "50% al iniciar, 50% al entregar",
+  "lines": [
+    {
+      "item": "cam-hik-ds-2ce16k0t-lfs",
+      "qty": 18,
+      "unitCop": 120000
+    },
+    {
+      "item": "dvr-hik-32ch-ids-7332huhi-m4s",
+      "qty": 1,
+      "unitCop": 3800000
+    },
+    {
+      "item": "monitor-hik-32-ds-d5032f3-1v0s",
+      "qty": 2,
+      "unitCop": 1200000
+    },
+    {
+      "item": "video-balun-8mp",
+      "qty": 18,
+      "unitCop": 10000
+    },
+    {
+      "item": "adaptador-12v-2a-regleta",
+      "qty": 18,
+      "unitCop": 10000
+    },
+    {
+      "item": "cable-utp-cat5e-ext-100m",
+      "qty": 1,
+      "unitCop": 150000
+    },
+    {
+      "item": "cable-utp-cat5e-ext-305m",
+      "qty": 2,
+      "unitCop": 500000
+    },
+    {
+      "item": "cable-neopreno-2x22-rollo-700m",
+      "qty": 1,
+      "unitCop": 700000
+    },
+    {
+      "item": "caja-paso-10x10-ip55",
+      "qty": 18,
+      "unitCop": 10000
+    },
+    {
+      "item": "disco-6tb-seagate-skyhawk",
+      "qty": 1,
+      "unitCop": 800000
+    },
+    {
+      "item": "rack-metalico-7ru-52x52",
+      "qty": 1,
+      "unitCop": 210000
+    },
+    {
+      "item": "ups-hik-3000va",
+      "qty": 1,
+      "unitCop": 980000
+    },
+    {
+      "item": "poste-metalico",
+      "qty": 3,
+      "unitCop": 100000
+    },
+    {
+      "item": "tuberia-pvc-1-2-enterrar",
+      "qty": 30,
+      "unitCop": 3500
+    },
+    {
+      "item": "cable-hdmi-4k-15m",
+      "qty": 2,
+      "unitCop": 75000
+    },
+    {
+      "item": "accesorios-electricos-varios-unidad",
+      "qty": 25,
+      "unitCop": 10000
+    },
+    {
+      "item": "instalacion-cctv-global",
+      "qty": 1,
+      "unitCop": 7000000,
+      "note": "18 camaras"
+    }
+  ]
+}

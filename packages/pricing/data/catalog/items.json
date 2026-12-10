@@ -1,0 +1,386 @@
+[
+  {
+    "id": "cam-hik-ds-2ce16k0t-lfs",
+    "category": "camara",
+    "name": "Camara bala mini 3K Smart Hybrid Light con audio, 4 senales (TVI/AHD/CVI/CVBS), IP67",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "DS-2CE16K0T-LFS"
+  },
+  {
+    "id": "cam-ip-hik-ds-2cd1043g2-liu",
+    "category": "camara",
+    "name": "Camara IP bala fija 4 MP Smart Hybrid Light con microfono, IP67",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "DS-2CD1043G2-LIU(F)"
+  },
+  {
+    "id": "dvr-hik-32ch-ids-7332huhi-m4s",
+    "category": "grabador",
+    "name": "DVR Turbo 32 canales 8MP/4K H265+ AcuSense",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "IDS-7332HUHI-M4/S"
+  },
+  {
+    "id": "nvr-hik-16ch-poe-ds-7616ni-k2-16p",
+    "category": "grabador",
+    "name": "NVR 4K 16 canales con 16 PoE, 1U",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "DS-7616NI-K2/16P"
+  },
+  {
+    "id": "monitor-hik-32-ds-d5032f3-1v0s",
+    "category": "monitor",
+    "name": "Monitor VA FHD 75Hz 32 pulgadas con altavoz",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "DS-D5032F3-1V0S"
+  },
+  {
+    "id": "monitor-21-5-fhd-100hz",
+    "category": "monitor",
+    "name": "Monitor FHD 100Hz VA 21.5 pulgadas, HDMI y VGA, soporte VESA",
+    "unit": "unidad",
+    "ref": "MHGV"
+  },
+  {
+    "id": "disco-6tb-seagate-skyhawk",
+    "category": "almacenamiento",
+    "name": "Disco duro 6 TB Seagate SkyHawk Surveillance",
+    "unit": "unidad",
+    "brand": "Seagate",
+    "ref": "ST6000GV"
+  },
+  {
+    "id": "disco-2tb",
+    "category": "almacenamiento",
+    "name": "Disco duro 2 TB",
+    "unit": "unidad",
+    "ref": "DDGV"
+  },
+  {
+    "id": "ups-hik-3000va",
+    "category": "energia",
+    "name": "UPS Hikvision 3000 VA / 1800 W, pantalla LCD, 6 tomas NEMA",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "UPS3000GV"
+  },
+  {
+    "id": "ups-oversea-2000",
+    "category": "energia",
+    "name": "UPS Oversea 2000 con AVR, pantalla LCD, puerto USB",
+    "unit": "unidad",
+    "brand": "Oversea",
+    "ref": "UPSHGV"
+  },
+  {
+    "id": "ups-unitec-1000va",
+    "category": "energia",
+    "name": "UPS interactiva 1000VA, 600W, 6 tomas reguladas y 4 con respaldo",
+    "unit": "unidad",
+    "brand": "Unitec"
+  },
+  {
+    "id": "adaptador-12v-2a-regleta",
+    "category": "energia",
+    "name": "Adaptador 12V 2 amperios tipo regleta",
+    "unit": "unidad",
+    "ref": "F12VGV"
+  },
+  {
+    "id": "switch-poe-8p-gigabit-administrable",
+    "category": "red",
+    "name": "Switch Gigabit PoE+ administrable, 8 puertos PoE+ y 2 uplink",
+    "unit": "unidad",
+    "ref": "SW8PGV"
+  },
+  {
+    "id": "switch-hik-poe-16p-ds-3e1326p-ei",
+    "category": "red",
+    "name": "Switch de sobremesa PoE 16 puertos RJ45 10/100 Mbps",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "DS-3E1326P-EI"
+  },
+  {
+    "id": "video-balun-8mp",
+    "category": "accesorio",
+    "name": "Video balun 8 MPX combinable de alta calidad",
+    "unit": "unidad",
+    "ref": "BALNGV"
+  },
+  {
+    "id": "cable-utp-cat5e-ext-100m",
+    "category": "cableado",
+    "name": "Cable UTP categoria 5e exterior 100% cobre, carreta 100 m",
+    "unit": "carreta",
+    "ref": "CABLE UTP"
+  },
+  {
+    "id": "cable-utp-cat5e-ext-305m",
+    "category": "cableado",
+    "name": "Cable UTP categoria 5e exterior 100% cobre, carreta 305 m",
+    "unit": "carreta",
+    "ref": "CABLE UTP",
+    "lengthM": 305
+  },
+  {
+    "id": "cable-utp-cat5e-int-305m",
+    "category": "cableado",
+    "name": "Cable UTP categoria 5e interior 100% cobre, carreta 305 m",
+    "unit": "carreta",
+    "ref": "CABLE UTP"
+  },
+  {
+    "id": "cable-utp-cat6-ext-100m",
+    "category": "cableado",
+    "name": "Cable UTP categoria 6 exterior 100% cobre, 100 m",
+    "unit": "carreta",
+    "ref": "UTPC6GV"
+  },
+  {
+    "id": "cable-utp-cat6-ext-305m",
+    "category": "cableado",
+    "name": "Cable UTP categoria 6 exterior 100% cobre, 305 m",
+    "unit": "carreta",
+    "ref": "UTPC6GV",
+    "lengthM": 305
+  },
+  {
+    "id": "cable-neopreno-2x22-rollo-700m",
+    "category": "cableado",
+    "name": "Cable neopreno 100% cobre 2x22, rollo 700 m",
+    "unit": "rollo",
+    "ref": "NEOPREN2X22-100%COBRE",
+    "lengthM": 700
+  },
+  {
+    "id": "cable-neopreno-100-cobre-metro",
+    "category": "cableado",
+    "name": "Neopreno 100% cobre",
+    "unit": "metro",
+    "ref": "NEOGV"
+  },
+  {
+    "id": "cable-hdmi-4k-15m",
+    "category": "accesorio",
+    "name": "Cable HDMI 4K 15 metros",
+    "unit": "unidad",
+    "ref": "HDMI4KGV"
+  },
+  {
+    "id": "cable-hdmi-3m-trenzado",
+    "category": "accesorio",
+    "name": "Cable HDMI 8K 3 m (10 pies) nailon trenzado",
+    "unit": "unidad",
+    "brand": "Highwings",
+    "ref": "DHMIGV"
+  },
+  {
+    "id": "caja-paso-10x10-ip55",
+    "category": "canalizacion",
+    "name": "Caja de paso 10x10 IP55",
+    "unit": "unidad",
+    "brand": "ACME Leon",
+    "ref": "CDPGV"
+  },
+  {
+    "id": "caja-plastica-10x10",
+    "category": "canalizacion",
+    "name": "Caja plastica 10x10",
+    "unit": "unidad",
+    "ref": "CPGV"
+  },
+  {
+    "id": "caja-plastica-20x20",
+    "category": "canalizacion",
+    "name": "Caja plastica 20x20",
+    "unit": "unidad",
+    "ref": "CPGV"
+  },
+  {
+    "id": "canaleta-plastica-40x25",
+    "category": "canalizacion",
+    "name": "Canaleta plastica 40x25",
+    "unit": "unidad",
+    "ref": "CPGV"
+  },
+  {
+    "id": "tuberia-emt-3-4",
+    "category": "canalizacion",
+    "name": "Tuberia EMT 3/4 pulgada con accesorios",
+    "unit": "unidad",
+    "ref": "TMTGV"
+  },
+  {
+    "id": "tuberia-pvc-1-2-enterrar",
+    "category": "canalizacion",
+    "name": "Tuberia PVC 1/2 para enterrar",
+    "unit": "unidad",
+    "ref": "PVCGV"
+  },
+  {
+    "id": "rack-metalico-7ru-52x52",
+    "category": "gabinete",
+    "name": "Gabinete rack metalico 7RU negro, alto 37, fondo 52, ancho 52 cm",
+    "unit": "unidad",
+    "ref": "RACK 52X52"
+  },
+  {
+    "id": "rack-30x55x45",
+    "category": "gabinete",
+    "name": "Rack aproximado 30x55x45 cm",
+    "unit": "unidad",
+    "ref": "RACKGV"
+  },
+  {
+    "id": "poste-metalico",
+    "category": "soporte",
+    "name": "Poste metalico",
+    "unit": "unidad",
+    "ref": "PMGV"
+  },
+  {
+    "id": "poste-madera-inmunizada-4m",
+    "category": "soporte",
+    "name": "Poste de madera inmunizada aprox. 4 m x 10 cm",
+    "unit": "unidad",
+    "ref": "PIGV"
+  },
+  {
+    "id": "brazo-ajustable-camara-exterior",
+    "category": "soporte",
+    "name": "Brazo ajustable para camara, apto exterior",
+    "unit": "unidad",
+    "ref": "BAGV"
+  },
+  {
+    "id": "conector-rj45-cat6",
+    "category": "accesorio",
+    "name": "Conector RJ45 CAT 6E",
+    "unit": "unidad",
+    "ref": "RJGV"
+  },
+  {
+    "id": "plug-rj45-cat5e-hik",
+    "category": "accesorio",
+    "name": "Conector Hikvision plug RJ45 categoria 5e",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "PLUG RJ45/CAT5E"
+  },
+  {
+    "id": "multitoma",
+    "category": "electrico",
+    "name": "Multitoma",
+    "unit": "unidad",
+    "ref": "MTGV"
+  },
+  {
+    "id": "toma-sobreponer",
+    "category": "electrico",
+    "name": "Toma de sobreponer",
+    "unit": "unidad",
+    "ref": "TSGV"
+  },
+  {
+    "id": "accesorios-electricos-varios-unidad",
+    "category": "electrico",
+    "name": "Accesorios electricos varios (por unidad)",
+    "unit": "unidad",
+    "ref": "ACEGV"
+  },
+  {
+    "id": "accesorios-electricos-varios-global",
+    "category": "electrico",
+    "name": "Accesorios electricos varios: cinta, tornillos, brocas, chazos, discos de corte y consumibles",
+    "unit": "global",
+    "ref": "ACEGV"
+  },
+  {
+    "id": "instalacion-cctv-global",
+    "category": "instalacion",
+    "name": "Servicio de instalacion video CCTV (mano de obra)",
+    "unit": "global",
+    "ref": "INSTALACION"
+  },
+  {
+    "id": "videoportero-pantalla-7-ds-kh6320-wte1",
+    "category": "citofonia",
+    "name": "Estacion de pantalla tactil a color 7 pulgadas, Ethernet y WiFi, app Hik-Connect",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "DS-KH6320-WTE1"
+  },
+  {
+    "id": "videoportero-frente-calle-ds-kd8003-ime1",
+    "category": "citofonia",
+    "name": "Frente de calle IP 2 MP para videoportero modular, PoE, 180 grados, IP65",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "DS-KD8003-IME1"
+  },
+  {
+    "id": "contacto-magnetico-300kg-ds-k4h250s",
+    "category": "citofonia",
+    "name": "Contacto magnetico de una puerta 300 kg, 12/24V, con base",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "DS-K4H250S"
+  },
+  {
+    "id": "boton-salida-sin-contacto-k11gv",
+    "category": "citofonia",
+    "name": "Boton de salida sin contacto, NC y NO, deteccion hasta 10 cm",
+    "unit": "unidad",
+    "ref": "K11GV"
+  },
+  {
+    "id": "tarjeta-magnetica-apertura",
+    "category": "citofonia",
+    "name": "Tarjeta magnetica de apertura (2 por apartamento)",
+    "unit": "unidad",
+    "ref": "TARJETA"
+  },
+  {
+    "id": "instalacion-videoportero-por-dispositivo",
+    "category": "instalacion",
+    "name": "Instalacion videocitofonia en red con apertura por tarjeta y app personalizada, por dispositivo",
+    "unit": "dispositivo",
+    "ref": "INSTALACION"
+  },
+  {
+    "id": "videoportero-monitor-ip-lite-ds-kh6320-le1",
+    "category": "citofonia",
+    "name": "Monitor IP Lite color touch para videoportero IP, apertura remota y video en vivo, PoE, principal o esclavo",
+    "unit": "unidad",
+    "brand": "Hikvision",
+    "ref": "DS-KH6320-LE1"
+  },
+  {
+    "id": "rack-mini",
+    "category": "gabinete",
+    "name": "Rack mini",
+    "unit": "unidad",
+    "ref": "RKMGV"
+  },
+  {
+    "id": "switch-poe-8p-greennet",
+    "category": "red",
+    "name": "Switch PoE de 8 puertos GREENnet",
+    "unit": "unidad",
+    "brand": "GREENnet",
+    "ref": "SWPOEGV"
+  },
+  {
+    "id": "fuente-centralizada-12v-30a-18ch",
+    "category": "energia",
+    "name": "Fuente centralizada 18 canales 12V 30 amperios",
+    "unit": "unidad",
+    "ref": "TRANS12V30A18S"
+  }
+]
