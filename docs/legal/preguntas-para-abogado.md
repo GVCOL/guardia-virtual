@@ -16,6 +16,15 @@ Nota: estas preguntas acompañan los borradores; no son asesoría legal.
 11. Fase 3: ¿qué obligaciones de facturación electrónica aplican?
 12. Plazos de consultas (10 días hábiles, prórroga de 5) y reclamos (15 días hábiles, prórroga de 8): ¿son correctos?
 
+## Reseñas de clientes
+
+1. Reseña sin nombre: la reseña se publica sin nombre, con el tipo de espacio y un municipio opcional. ¿Sigue siendo dato personal? ¿Basta la autorización de la casilla o hace falta más?
+2. Quien envía la reseña no deja correo ni teléfono; el nombre se guarda solo para verificarla. ¿Es suficiente para atender una solicitud de retiro? ¿Cómo verificar que quien pide retirarla es el autor?
+3. Conservación: las no aprobadas se borran a los 12 meses y las rechazadas al día siguiente; las aprobadas no caducan hasta que el autor pida retirarla. ¿Es aceptable?
+4. Veracidad y publicidad: el sistema no puede comprobar que el autor fue cliente. ¿Qué debe decir el sitio y qué riesgo hay con el Estatuto del Consumidor (publicidad engañosa) si se muestran reseñas no verificadas?
+5. Criterio de moderación: se propone rechazar solo reseñas ofensivas, con datos de terceros o de contacto, ajenas al servicio o sospechosas de ser falsas, y publicar también las reseñas negativas que cumplan. ¿Es correcto? ¿Se puede editar una reseña (por ejemplo, quitar un teléfono) o solo aprobar o rechazar?
+6. Calificación en los datos estructurados del sitio (aggregateRating): se calcula solo con reseñas aprobadas y publicadas. ¿Hay alguna obligación o riesgo adicional?
+
 ## Flujos de datos reales de la implementación (cotizador)
 
 Lista de lo que el sistema hace de verdad, para que el abogado ajuste la política y la autorización. Son hechos técnicos, no afirmaciones legales.

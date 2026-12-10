@@ -28,6 +28,8 @@ Cuando usted usa el cotizador del sitio web recogemos:
 - Municipio de Antioquia.
 - Detalle de la cotización: tipo de inmueble, zonas, cantidad de cámaras, nivel y estimado.
 
+Cuando usted deja una reseña en la página de proyectos recogemos: nombre (solo para que los propietarios verifiquen la reseña; no se publica), municipio (opcional), tipo de espacio, calificación y el texto de la reseña. Al enviarla guardamos el mismo registro de autorización descrito abajo. [VALIDAR CON ABOGADO: si una reseña sin nombre, pero con municipio y texto, sigue siendo dato personal.]
+
 No solicitamos cédula, dirección, datos de pago ni datos sensibles. No solicitamos datos de menores de edad ni el sitio está dirigido a ellos.
 
 Al dar su autorización guardamos un registro: fecha, versión de esta política, huella SHA-256 del texto de la política e IP en forma de hash (HMAC). Nunca guardamos la IP sin transformar.
@@ -39,6 +41,8 @@ Al dar su autorización guardamos un registro: fecha, versión de esta política
 3. Avisar internamente a los propietarios de la empresa sobre la solicitud.
 4. Conservar la prueba de su autorización.
 5. Atender consultas, reclamos y solicitudes legales.
+
+6. Para las reseñas: verificar la reseña y, si la aprobamos, publicarla en el sitio sin su nombre, junto con el tipo de espacio y el municipio si usted lo escribió. Pedimos no incluir en el texto datos de terceros ni datos de contacto; si aparecen, no publicamos la reseña o los retiramos.
 
 No usamos sus datos para enviar mensajes de mercadeo. Si en el futuro lo hiciéramos, pediremos una autorización separada.
 
@@ -69,7 +73,9 @@ Para corregir, actualizar o suprimir datos, o por presunto incumplimiento, el re
 
 ## 7. Vigencia y conservación
 
-Los datos de las cotizaciones se conservan 12 meses y luego se eliminan automáticamente. [VALIDAR CON ABOGADO: si 12 meses es adecuado.] Si usted se convierte en cliente, los datos del contrato se conservarán según la ley aplicable.
+Los datos de las cotizaciones se conservan 12 meses y luego se eliminan automáticamente. [VALIDAR CON ABOGADO: si 12 meses es adecuado.] Las reseñas no aprobadas se eliminan a los 12 meses y las rechazadas al día siguiente de rechazarlas. Las reseñas aprobadas se publican sin plazo y se retiran cuando su autor lo solicite, escribiendo a {{correo_privacidad}} e indicando su nombre, la fecha aproximada y el contenido de la reseña. [VALIDAR CON ABOGADO: plazo de conservación de reseñas publicadas y cómo verificar que quien pide retirarla es su autor, ya que no se pide correo.]
+
+Si usted se convierte en cliente, los datos del contrato se conservarán según la ley aplicable.
 
 ## 8. Medidas de seguridad
 

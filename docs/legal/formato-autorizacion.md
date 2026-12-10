@@ -9,6 +9,12 @@ Autorizo a {{razon_social}} a tratar mis datos personales para enviarme la cotiz
 
 [VALIDAR CON ABOGADO: redacción exacta y si debe mencionar la transferencia a Alemania.]
 
+## Texto de la casilla para reseñas (no premarcada)
+
+Autorizo publicar mi reseña en este sitio sin mi nombre, y el tratamiento de mis datos según la [política de datos](enlace a la política en el sitio web).
+
+El formulario indica junto a cada campo que el nombre no se publica y que el municipio, si se escribe, sí se publica. [VALIDAR CON ABOGADO: redacción exacta; si la autorización de reseñas debe ser separada de la de cotizaciones (hoy lo es: cada formulario registra su propia autorización).]
+
 ## Registro de la autorización
 
 El sistema guarda con cada cotización:
