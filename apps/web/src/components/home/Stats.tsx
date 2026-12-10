@@ -2,8 +2,14 @@ import { Reveal } from '../ui/Reveal';
 
 // Facts taken from Guardia Virtual's own quotes: founded in 2020, one-year warranty,
 // coverage across Antioquia's 125 municipios.
+// Years since the company started in 2020, computed at build time.
+const years = new Date().getFullYear() - 2020;
+
 const stats = [
-  { value: '2020', label: 'instalando y dando soporte desde ese año' },
+  {
+    value: `${years}+`,
+    label: 'años de trayectoria instalando y dando soporte',
+  },
   { value: '1 año', label: 'de garantía en equipos e instalación' },
   { value: '125', label: 'municipios de Antioquia con cobertura' },
 ];
