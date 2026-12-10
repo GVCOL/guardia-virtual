@@ -159,3 +159,64 @@ export async function submitQuote(
   }
   return { status: 'error' };
 }
+
+export type ReviewPayload = {
+  author: string;
+  detail: string;
+  category: 'hogar' | 'negocios' | 'constructoras';
+  rating: number;
+  text: string;
+  consent: { accepted: true; policyVersion: string };
+  turnstileToken: string;
+  /** Honeypot: must stay empty. */
+  website: string;
+};
+
+export type ReviewResponse =
+  | { status: 'ok' }
+  | { status: 'invalid'; errors: Record<string, string> }
+  | { status: 'rate_limited' }
+  | { status: 'network' }
+  | { status: 'timeout' }
+  | { status: 'error' };
+
+export async function submitReview(
+  payload: ReviewPayload,
+  { timeoutMs = 15_000 }: { timeoutMs?: number } = {},
+): Promise<ReviewResponse> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let res: Response;
+  try {
+    res = await fetch(`${apiBase()}/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+  } catch (e) {
+    return e instanceof DOMException && e.name === 'AbortError'
+      ? { status: 'timeout' }
+      : { status: 'network' };
+  } finally {
+    clearTimeout(timer);
+  }
+  if (res.status === 429) return { status: 'rate_limited' };
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch {
+    return { status: 'error' };
+  }
+  if (!isRecord(body)) return { status: 'error' };
+  if (res.status === 422 && isRecord(body.errors)) {
+    const errors: Record<string, string> = {};
+    for (const [k, v] of Object.entries(body.errors)) {
+      if (typeof v === 'string') errors[k] = v;
+    }
+    return { status: 'invalid', errors };
+  }
+  if ((res.status === 201 || res.status === 200) && body.ok === true)
+    return { status: 'ok' };
+  return { status: 'error' };
+}

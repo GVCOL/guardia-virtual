@@ -38,9 +38,9 @@ export function ProductCard({
   return (
     <Link
       href={`/productos/${product.slug}/`}
-      className="group flex h-full flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest transition duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-md motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="group flex h-full flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
     >
-      <div className="aspect-[4/3] w-full overflow-hidden bg-surface-container [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105 motion-reduce:group-hover:[&_img]:scale-100">
+      <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-container [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105 motion-reduce:group-hover:[&_img]:scale-100">
         <Picture
           name={product.images[0]}
           decorative
@@ -48,7 +48,7 @@ export function ProductCard({
           sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
         />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-6">
+      <div className="flex flex-1 flex-col gap-2 pt-5">
         <p className="text-label-md text-primary">
           {categorySingular(product.category)}
         </p>

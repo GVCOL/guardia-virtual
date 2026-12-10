@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { CtaBand } from '../../components/home/CtaBand';
 import { ProjectCard } from '../../components/projects/ProjectCard';
+import { ReviewCard } from '../../components/projects/ReviewCard';
+import { ReviewLoader } from '../../components/reviews/ReviewLoader';
 import { ComingSoonBanner } from '../../components/ui/ComingSoonBanner';
 import { Section } from '../../components/ui/Section';
-import { getProjects } from '../../content/load';
+import { getProjects, getReviews } from '../../content/load';
 import { pageMetadata } from '../../lib/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -15,6 +17,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function ProjectsPage() {
   const projects = getProjects();
+  const reviews = getReviews();
   return (
     <div>
       <Section className="pb-0 md:pb-0">
@@ -41,6 +44,22 @@ export default function ProjectsPage() {
           </ul>
         )}
       </Section>
+      {reviews.length > 0 && (
+        <Section
+          id="resenas"
+          title="Lo que dicen nuestros clientes"
+          className="pt-8 md:pt-8"
+        >
+          <ul className="grid gap-6 md:grid-cols-3">
+            {reviews.map((r) => (
+              <li key={r.slug}>
+                <ReviewCard review={r} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      <ReviewLoader />
       {projects.length > 0 && <CtaBand />}
     </div>
   );

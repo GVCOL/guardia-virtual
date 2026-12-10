@@ -8,6 +8,29 @@ import {
 
 const products = [{ slug: 'camara-a' }, { slug: 'grabador-b' }];
 
+describe('buildLocalBusinessJsonLd rating', () => {
+  it('adds aggregateRating only with at least one real review', () => {
+    const none = buildLocalBusinessJsonLd({}) as Record<string, unknown>;
+    expect(none.aggregateRating).toBeUndefined();
+    const zero = buildLocalBusinessJsonLd({}, { value: 0, count: 0 }) as Record<
+      string,
+      unknown
+    >;
+    expect(zero.aggregateRating).toBeUndefined();
+    const some = buildLocalBusinessJsonLd(
+      {},
+      { value: 4.5, count: 2 },
+    ) as Record<string, unknown>;
+    expect(some.aggregateRating).toEqual({
+      '@type': 'AggregateRating',
+      ratingValue: 4.5,
+      reviewCount: 2,
+      bestRating: 5,
+      worstRating: 1,
+    });
+  });
+});
+
 describe('buildLocalBusinessJsonLd', () => {
   it('is a LocalBusiness covering Antioquia, with no personal or review data', () => {
     const ld = buildLocalBusinessJsonLd({}) as Record<string, unknown>;

@@ -35,9 +35,25 @@ export const projectSchema = z.strictObject({
   summary: text,
   images: z.array(text),
   year: z.number().int(),
+  category: z.enum(['hogar', 'negocios', 'constructoras']).optional(),
+  draft: z.boolean(),
+});
+
+// A review is published only with the author's consent (Ley 1581 de 2012) and never with their
+// name: the author's name stays in the API database for moderation and is not part of this file.
+export const reviewSchema = z.strictObject({
+  slug,
+  category: z.enum(['hogar', 'negocios', 'constructoras']),
+  detail: text.optional(),
+  rating: z.number().int().min(1).max(5),
+  text: text.max(400),
+  date: z.iso.date(),
+  project: slug.optional(),
+  consent: z.literal(true),
   draft: z.boolean(),
 });
 
 export type Product = z.infer<typeof productSchema>;
 export type Service = z.infer<typeof serviceSchema>;
 export type Project = z.infer<typeof projectSchema>;
+export type Review = z.infer<typeof reviewSchema>;

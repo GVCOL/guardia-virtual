@@ -7,6 +7,8 @@ import {
   type Project,
   productSchema,
   projectSchema,
+  type Review,
+  reviewSchema,
   type Service,
   serviceSchema,
 } from './schema';
@@ -109,4 +111,22 @@ export function getProjects(contentDir: string = defaultDir()): Project[] {
     .sort(byText((p) => p.title));
   for (const p of projects) refusePlaceholders(p.slug, p.images);
   return projects;
+}
+
+/** Published reviews, newest first. Drafts (pending moderation) are excluded. */
+export function getReviews(contentDir: string = defaultDir()): Review[] {
+  return loadAll(contentDir, 'reviews', reviewSchema)
+    .filter((r) => !r.draft)
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function averageRating(
+  reviews: Review[],
+): { value: number; count: number } | undefined {
+  if (reviews.length === 0) return undefined;
+  const sum = reviews.reduce((s, r) => s + r.rating, 0);
+  return {
+    value: Math.round((sum / reviews.length) * 10) / 10,
+    count: reviews.length,
+  };
 }

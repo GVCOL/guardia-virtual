@@ -5,6 +5,10 @@ const quoterEntry = quoterEnabled
   ? './src/components/quoter/entry-on.tsx'
   : './src/components/quoter/entry-off.tsx';
 
+const reviewEntry = quoterEnabled
+  ? './src/components/reviews/entry-on.tsx'
+  : './src/components/reviews/entry-off.tsx';
+
 // build-policy.mjs writes the policy modules here (per build, so parallel
 // builds never share files).
 const policyDir = process.env.POLICY_GENERATED_DIR || 'src/generated';
@@ -31,6 +35,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
       '#quoter-entry': quoterEntry,
+      '#review-entry': reviewEntry,
       '#policy-meta': `./${policyDir}/policy-meta.ts`,
       '#policy-text': `./${policyDir}/policy-text.ts`,
     },

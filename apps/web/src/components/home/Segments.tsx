@@ -1,61 +1,75 @@
 import Link from 'next/link';
+import { Picture } from '../ui/Picture';
 import { Reveal } from '../ui/Reveal';
-import { Section } from '../ui/Section';
-import { BuildingIcon, HomeIcon, StoreIcon } from './Icons';
+import { SectionHeader } from '../ui/SectionHeader';
 
-// Each card opens the quoter at the zones step with the property already chosen.
+// Each item opens the quoter at the zones step with the property already chosen.
 const segments = [
   {
-    icon: <HomeIcon />,
+    image: 'placeholder/segmento-hogar',
     title: 'Hogar',
-    text: 'Casas y fincas: entrada, patio y parqueadero bajo vigilancia.',
+    text: 'Vigile su casa o finca desde el celular.',
     href: '/cotizar/?tipo=camaras&inmueble=casa',
   },
   {
-    icon: <StoreIcon />,
+    image: 'placeholder/segmento-negocios',
     title: 'Negocios',
-    text: 'Locales y bodegas: caja, pasillos y bodega bajo control.',
+    text: 'Cuide la caja, la bodega y la entrada.',
     href: '/cotizar/?tipo=camaras&inmueble=local',
   },
   {
-    icon: <BuildingIcon />,
+    image: 'placeholder/segmento-conjuntos',
     title: 'Edificios y conjuntos',
-    text: 'Accesos, parqueaderos y pasillos de edificios y conjuntos residenciales.',
+    text: 'Cámaras, videocitofonía y control de acceso.',
     href: '/cotizar/?tipo=camaras&inmueble=edificio',
   },
 ];
 
 export function Segments() {
   return (
-    <Section
+    <section
       id="soluciones"
-      title="Una solución para cada espacio"
-      className="pb-8 md:pb-12"
+      className="bg-surface-container-low py-16 md:py-24"
     >
-      <ul className="grid gap-4 md:grid-cols-3">
-        {segments.map((s, i) => (
-          <li key={s.title}>
-            <Reveal delay={i * 0.08} variant="zoom" className="h-full">
-              <Link
-                href={s.href}
-                className="group flex h-full flex-col rounded-lg border border-outline-variant bg-surface-container-lowest p-6 transition duration-300 hover:-translate-y-1 hover:border-outline hover:shadow-md motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <span className="mb-4 inline-flex size-11 items-center justify-center rounded-full bg-primary-fixed text-primary">
-                  {s.icon}
-                </span>
-                <h3 className="text-headline-sm text-on-surface">{s.title}</h3>
-                <p className="mt-2 flex-1 text-body-md text-on-surface-variant">
-                  {s.text}
-                </p>
-                <span className="mt-6 inline-flex items-center gap-2 text-label-md text-primary">
-                  Cotizar <span aria-hidden="true">&rarr;</span>
-                  <span className="sr-only"> para {s.title.toLowerCase()}</span>
-                </span>
-              </Link>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
-    </Section>
+      <div className="mx-auto max-w-6xl px-margin md:px-margin-desktop">
+        <SectionHeader
+          eyebrow="Soluciones"
+          title="Diseñadas a la medida de su espacio"
+        />
+        <ul className="grid gap-10 md:grid-cols-3 md:gap-8">
+          {segments.map((s, i) => (
+            <li key={s.title}>
+              <Reveal delay={i * 0.08} className="h-full">
+                <Link
+                  href={s.href}
+                  className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                >
+                  <div className="overflow-hidden rounded-xl [&_img]:aspect-[4/3] [&_img]:w-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105 motion-reduce:group-hover:[&_img]:scale-100">
+                    <Picture
+                      name={s.image}
+                      decorative
+                      sizes="(min-width: 768px) 360px, 100vw"
+                    />
+                  </div>
+                  <h3 className="mt-5 text-headline-sm text-on-surface">
+                    {s.title}
+                  </h3>
+                  <p className="mt-1 text-body-md text-on-surface-variant">
+                    {s.text}
+                  </p>
+                  <span className="mt-3 inline-block text-label-md text-primary">
+                    Cotizar &rsaquo;
+                    <span className="sr-only">
+                      {' '}
+                      para {s.title.toLowerCase()}
+                    </span>
+                  </span>
+                </Link>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

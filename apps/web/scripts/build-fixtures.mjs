@@ -11,6 +11,8 @@ const distDir = 'out-fixtures';
 const env = {
   ...process.env,
   NEXT_PUBLIC_SITE_URL: 'https://example.test',
+  // Page photos are placeholders until the owners send real ones.
+  ALLOW_PLACEHOLDERS: 'true',
   CONTENT_DIR: path.join(root, 'tests', 'fixtures', 'content'),
   IMAGES_SRC_DIR: path.join(root, 'tests', 'fixtures', 'images-src'),
   IMAGES_OUT_DIR: imgOut,

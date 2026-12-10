@@ -15,6 +15,7 @@
     "incremental": true,
     "paths": {
       "#quoter-entry": ["./src/components/quoter/entry-off.tsx"],
+      "#review-entry": ["./src/components/reviews/entry-off.tsx"],
       "#policy-meta": ["./src/generated/policy-meta.ts"],
       "#policy-text": ["./src/generated/policy-text.ts"]
     },

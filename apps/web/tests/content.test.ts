@@ -3,9 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  averageRating,
   getProduct,
   getProducts,
   getProjects,
+  getReviews,
   getServices,
 } from '../src/content/load';
 
@@ -127,5 +129,44 @@ describe('content loaders', () => {
     write('projects', 'q.json', { ...prj, slug: 'q', images: [] });
     expect(getServices(dir).map((s) => s.slug)).toEqual(['s']);
     expect(getProjects(dir).map((p) => p.slug)).toEqual(['p']);
+  });
+
+  it('publishes only non-draft reviews with consent, newest first', () => {
+    const rev = {
+      slug: 'a',
+      category: 'hogar',
+      rating: 5,
+      text: 'Buen trabajo',
+      date: '2026-01-01',
+      consent: true,
+      draft: false,
+    };
+    write('reviews', 'a.json', rev);
+    write('reviews', 'b.json', {
+      ...rev,
+      slug: 'b',
+      date: '2026-03-01',
+      rating: 4,
+    });
+    write('reviews', 'c.json', { ...rev, slug: 'c', draft: true });
+    const got = getReviews(dir);
+    expect(got.map((r) => r.slug)).toEqual(['b', 'a']);
+    expect(averageRating(got)).toEqual({ value: 4.5, count: 2 });
+    expect(averageRating([])).toBeUndefined();
+  });
+
+  it('rejects a review without consent or with a rating out of range', () => {
+    const rev = {
+      slug: 'a',
+      category: 'hogar',
+      rating: 5,
+      text: 'x',
+      date: '2026-01-01',
+      draft: false,
+    };
+    write('reviews', 'a.json', { ...rev, consent: false });
+    expect(() => getReviews(dir)).toThrow(/consent/);
+    write('reviews', 'a.json', { ...rev, consent: true, rating: 6 });
+    expect(() => getReviews(dir)).toThrow(/rating/);
   });
 });

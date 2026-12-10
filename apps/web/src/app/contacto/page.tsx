@@ -14,8 +14,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/contacto/',
 });
 
-const card =
-  'rounded-lg border border-outline-variant bg-surface-container-lowest p-6';
+const card = 'border-t border-outline-variant pt-6';
 
 export default function ContactPage() {
   const whatsappUrl = buildWhatsAppUrl('Hola, quiero información');

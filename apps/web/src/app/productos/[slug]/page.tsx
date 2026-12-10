@@ -94,7 +94,7 @@ export default async function ProductPage({
             {product.images.map((name, i) => (
               <div
                 key={name}
-                className="aspect-[4/3] overflow-hidden rounded-lg border border-outline-variant bg-surface-container"
+                className="aspect-[4/3] overflow-hidden rounded-lg bg-surface-container"
               >
                 <Picture
                   name={name}
@@ -147,12 +147,9 @@ export default async function ProductPage({
                 >
                   Especificaciones
                 </h2>
-                <dl className="mt-4 divide-y divide-outline-variant rounded-lg border border-outline-variant bg-surface-container-lowest">
+                <dl className="mt-4 divide-y divide-outline-variant border-y border-outline-variant">
                   {product.specs.map((s) => (
-                    <div
-                      key={s.label}
-                      className="grid grid-cols-2 gap-4 px-4 py-3"
-                    >
+                    <div key={s.label} className="grid grid-cols-2 gap-4 py-3">
                       <dt className="text-body-md text-on-surface-variant">
                         {s.label}
                       </dt>

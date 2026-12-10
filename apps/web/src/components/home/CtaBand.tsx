@@ -1,27 +1,37 @@
+import { buildWhatsAppUrl } from '../../lib/site';
 import { Button } from '../ui/Button';
 import { Reveal } from '../ui/Reveal';
-export function CtaBand() {
+
+type Props = { title?: string; text?: string };
+
+export function CtaBand({
+  title = 'Cotice en menos de 2 minutos.',
+  text = 'Instalación incluida y trato directo con los dueños.',
+}: Props) {
+  const whatsapp = buildWhatsAppUrl('Hola, quiero información');
   return (
-    <section className="bg-primary-container text-on-primary">
-      <div className="mx-auto max-w-6xl px-margin py-16 md:px-margin-desktop md:py-20">
-        <Reveal className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-headline-lg-mobile md:text-headline-lg">
-              Cotice su instalación hoy
-            </h2>
-            <p className="mt-2 max-w-xl text-body-lg text-on-primary-container">
-              Pocos pasos, instalación incluida y trato directo con los dueños.
-            </p>
-          </div>
-          <Button
-            href="/cotizar/?tipo=camaras"
-            variant="light"
-            className="shrink-0 px-8"
-          >
-            Cotizar
+    <section className="bg-surface-container-low">
+      <Reveal className="mx-auto max-w-3xl px-margin py-16 text-center md:px-margin-desktop md:py-24">
+        <h2 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
+          {title}
+        </h2>
+        <p className="mt-3 text-body-lg text-on-surface-variant">{text}</p>
+        <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <Button href="/cotizar/?tipo=camaras" className="px-8">
+            Cotizar ahora
           </Button>
-        </Reveal>
-      </div>
+          {whatsapp && (
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-label-md text-on-surface hover:text-primary"
+            >
+              Escríbanos por WhatsApp &rsaquo;
+            </a>
+          )}
+        </div>
+      </Reveal>
     </section>
   );
 }

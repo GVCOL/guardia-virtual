@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { CtaBand } from '../../components/home/CtaBand';
-import { overviewServices } from '../../components/services/overview';
 import { ServiceSteps } from '../../components/services/ServiceSteps';
 import { Picture } from '../../components/ui/Picture';
 import { Reveal } from '../../components/ui/Reveal';
@@ -11,73 +11,137 @@ import { pageMetadata } from '../../lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Servicios de seguridad e internet satelital',
   description:
-    'Venta e instalación de cámaras de seguridad e instalación de internet satelital en Antioquia.',
+    'Venta e instalación de cámaras de seguridad, videocitofonía e internet satelital en Antioquia.',
   path: '/servicios/',
 });
 
-// Generic and true to the business: owners install, installation is included.
-const genericSteps = [
-  'Solicite su cotización.',
-  'Confirmamos con usted los detalles de la instalación.',
-  'Los dueños realizan la instalación en su sitio, en Antioquia.',
+const offer = [
+  {
+    title: 'Cámaras de seguridad',
+    text: 'Su sistema completo de videovigilancia, listo para usar.',
+    image: 'placeholder/servicio-camaras',
+    alt: 'Cámara de seguridad tipo domo en una fachada',
+    includes: [
+      'Cámaras, grabador y disco duro',
+      'Cableado ordenado y protegido',
+      'Respaldo de energía y configuración',
+    ],
+    cta: true,
+  },
+  {
+    title: 'Videocitofonía y control de acceso',
+    text: 'Para edificios y conjuntos: quién entra, cuándo y cómo.',
+    image: 'placeholder/servicio-citofonia',
+    alt: 'Entrada de un edificio con frente de calle para videoportero',
+    includes: [
+      'Pantalla en cada apartamento',
+      'Apertura con tarjeta o desde la aplicación',
+      'Aplicación instalada a cada propietario',
+    ],
+    cta: true,
+  },
+  {
+    title: 'Internet satelital',
+    text: 'Conexión donde el internet tradicional no llega.',
+    image: 'placeholder/internet',
+    alt: 'Antena de internet satelital',
+    includes: ['Instalación en Antioquia', 'Planes y precios próximamente'],
+    cta: false,
+  },
+];
+
+const steps = [
+  { title: 'Cotización', text: 'En línea o por WhatsApp, sin compromiso.' },
+  { title: 'Visita', text: 'Revisamos el espacio y acordamos fecha.' },
+  { title: 'Instalación', text: 'Montaje limpio y configuración completa.' },
+  { title: 'Soporte', text: 'Garantía de un año y respuesta directa.' },
 ];
 
 export default function ServicesPage() {
   const services = getServices();
   return (
     <div>
-      <Section className="pb-0 md:pb-0">
-        <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
-          Servicios
+      <section className="mx-auto max-w-3xl px-margin pt-16 pb-12 text-center md:px-margin-desktop md:pt-24 md:pb-16">
+        <h1 className="text-display-hero-mobile text-on-surface md:text-display-hero">
+          Instalamos y respondemos.
         </h1>
-        <p className="mt-3 max-w-2xl text-body-lg text-on-surface-variant">
-          Instalamos y damos soporte nosotros mismos. La instalación siempre
-          está incluida y la cobertura es solo Antioquia.
+        <p className="mt-4 text-body-lg text-on-surface-variant">
+          Un solo equipo, desde la visita hasta el soporte.
         </p>
-      </Section>
-      {services.length === 0 ? (
-        <>
-          <Section className="pb-0 md:pb-0">
-            <div className="grid gap-6 md:grid-cols-2">
-              {overviewServices.map((s, i) => (
-                <Reveal key={s.title} delay={i * 0.1} className="h-full">
-                  <article className="h-full rounded-lg border border-outline-variant bg-surface-container-lowest p-6 md:p-8">
-                    <div className="mb-5 flex items-center justify-between">
-                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary-fixed text-primary">
-                        {s.icon}
-                      </span>
-                      <span className="rounded-full bg-surface-container px-3 py-1 text-label-sm text-on-surface-variant">
-                        {s.tag}
-                      </span>
-                    </div>
-                    <h2 className="text-headline-md text-on-surface">
-                      {s.title}
-                    </h2>
-                    <p className="mt-2 text-body-md text-on-surface-variant">
-                      {s.text}
-                    </p>
-                  </article>
+      </section>
+
+      {services.length === 0
+        ? offer.map((s, i) => (
+            <section
+              key={s.title}
+              className={`py-14 md:py-20 ${i % 2 === 1 ? 'bg-surface-container-low' : ''}`}
+            >
+              <div className="mx-auto grid max-w-6xl items-center gap-8 px-margin md:grid-cols-2 md:gap-16 md:px-margin-desktop">
+                <Reveal
+                  variant={i % 2 === 1 ? 'right' : 'left'}
+                  className={`overflow-hidden rounded-xl [&_img]:aspect-[4/3] [&_img]:w-full [&_img]:object-cover ${i % 2 === 1 ? 'md:order-2' : ''}`}
+                >
+                  <Picture
+                    name={s.image}
+                    alt={s.alt}
+                    sizes="(min-width: 768px) 520px, 100vw"
+                  />
                 </Reveal>
-              ))}
-            </div>
-          </Section>
-          <Section title="Cómo funciona">
-            <ServiceSteps steps={genericSteps} label="Pasos del servicio" />
-          </Section>
-        </>
-      ) : (
-        services.map((s) => (
-          <Section key={s.slug} className="pb-0 md:pb-0">
-            <article className="rounded-lg border border-outline-variant bg-surface-container-lowest p-6 md:p-8">
-              <div className="grid gap-8 md:grid-cols-2 md:items-start">
+                <div>
+                  <h2 className="text-headline-md text-on-surface">
+                    {s.title}
+                  </h2>
+                  <p className="mt-2 text-body-md text-on-surface-variant">
+                    {s.text}
+                  </p>
+                  <p className="mt-6 text-label-md text-on-surface">
+                    Qué incluye
+                  </p>
+                  <ul className="mt-2 space-y-1">
+                    {s.includes.map((line) => (
+                      <li
+                        key={line}
+                        className="text-body-md text-on-surface-variant"
+                      >
+                        &mdash; {line}
+                      </li>
+                    ))}
+                  </ul>
+                  {s.cta ? (
+                    <Link
+                      href="/cotizar/?tipo=camaras"
+                      className="mt-6 inline-block text-label-md text-primary hover:underline"
+                    >
+                      Cotizar este servicio &rsaquo;
+                    </Link>
+                  ) : (
+                    <p className="mt-6 text-label-md text-on-surface-variant">
+                      Próximamente
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+          ))
+        : services.map((s) => (
+            <Section key={s.slug} className="pb-0 md:pb-0">
+              <article className="grid gap-8 md:grid-cols-2 md:items-start md:gap-16">
                 <div>
                   <h2 className="text-headline-md text-on-surface">{s.name}</h2>
                   <p className="mt-2 text-body-md text-on-surface-variant">
                     {s.summary}
                   </p>
+                  {s.steps.length > 0 && (
+                    <div className="mt-8">
+                      <ServiceSteps
+                        steps={s.steps}
+                        label={`Pasos de ${s.name}`}
+                      />
+                    </div>
+                  )}
                 </div>
                 {s.image && (
-                  <div className="overflow-hidden rounded-lg [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
+                  <div className="overflow-hidden rounded-xl [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
                     <Picture
                       name={s.image}
                       alt={s.name}
@@ -85,19 +149,44 @@ export default function ServicesPage() {
                     />
                   </div>
                 )}
-              </div>
-              {s.steps.length > 0 && (
-                <div className="mt-8">
-                  <ServiceSteps steps={s.steps} label={`Pasos de ${s.name}`} />
-                </div>
-              )}
-            </article>
-          </Section>
-        ))
-      )}
-      <div className="mt-16 md:mt-24">
-        <CtaBand />
-      </div>
+              </article>
+            </Section>
+          ))}
+
+      <section className="py-16 md:py-24">
+        <div className="mx-auto max-w-6xl px-margin md:px-margin-desktop">
+          <h2 className="mb-12 text-center text-headline-lg-mobile text-on-surface md:text-headline-lg">
+            Cómo trabajamos
+          </h2>
+          <ol
+            aria-label="Pasos del servicio"
+            className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {steps.map((st, i) => (
+              <li key={st.title} data-step>
+                <Reveal delay={i * 0.08}>
+                  <span
+                    aria-hidden="true"
+                    className="block text-headline-lg text-outline-variant"
+                  >
+                    {i + 1}
+                  </span>
+                  <h3 className="mt-2 text-headline-sm text-on-surface">
+                    {st.title}
+                  </h3>
+                  <p className="mt-1 text-body-md text-on-surface-variant">
+                    {st.text}
+                  </p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <CtaBand
+        title="¿No sabe qué necesita?"
+        text="Le ayudamos a elegir los equipos justos para su espacio."
+      />
     </div>
   );
 }

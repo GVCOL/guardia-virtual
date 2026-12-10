@@ -20,6 +20,7 @@ function origin(url: string | undefined): string {
  */
 export function buildLocalBusinessJsonLd(
   config: SeoConfig = siteConfig,
+  rating?: { value: number; count: number },
 ): object {
   const base = origin(config.url);
   const digits = config.whatsappNumber?.replace(/\D/g, '');
@@ -33,6 +34,17 @@ export function buildLocalBusinessJsonLd(
     ...(base && { url: base, image: `${base}${LOGO_PATH}` }),
     ...(digits && { telephone: `+${digits}` }),
     ...(config.email && { email: config.email }),
+    // Only real, published reviews: never emitted without at least one.
+    ...(rating &&
+      rating.count > 0 && {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: rating.value,
+          reviewCount: rating.count,
+          bestRating: 5,
+          worstRating: 1,
+        },
+      }),
   };
 }
 

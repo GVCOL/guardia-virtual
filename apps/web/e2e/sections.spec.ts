@@ -30,9 +30,9 @@ test.describe('default content', () => {
     const main = page.getByRole('main');
     await expect(main).toContainText('Cámaras de seguridad');
     await expect(main).toContainText('Internet satelital');
-    await expect(main).toContainText('Cotización próximamente');
+    await expect(main).toContainText('Próximamente');
     await expect(main.getByRole('list', { name: /pasos/i })).toBeVisible();
-    await expect(main.locator('[data-step]')).toHaveCount(3);
+    await expect(main.locator('[data-step]')).toHaveCount(4);
   });
 
   test('about page states owners do everything and the coverage', async ({
@@ -51,9 +51,9 @@ test.describe('default content', () => {
   });
 
   const h1s: Record<string, string> = {
-    '/servicios/': 'Servicios',
+    '/servicios/': 'Instalamos y respondemos.',
     '/proyectos/': 'Proyectos',
-    '/nosotros/': 'Nosotros',
+    '/nosotros/': 'Una empresa antioqueña.',
   };
   for (const route of pages) {
     test(`no reviews and no forms on ${route}`, async ({ page }) => {
@@ -120,7 +120,7 @@ test.describe('published content', () => {
     const main = page.getByRole('main');
     await expect(main).toContainText('Servicio de prueba publicado');
     await expect(main).toContainText('Primer paso de prueba');
-    await expect(main.locator('[data-step]')).toHaveCount(2);
+    await expect(main.locator('article [data-step]')).toHaveCount(2);
     await expect(main).not.toContainText('Servicio de prueba borrador');
     await expectHeadingOrder(page);
   });

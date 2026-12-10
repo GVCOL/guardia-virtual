@@ -34,7 +34,7 @@ export function ProductGrid({ items }: ProductGridProps) {
       {visible.length === 0 && (
         <p
           role="status"
-          className="rounded-lg border border-outline-variant bg-surface-container-low p-6 text-center text-body-md text-on-surface-variant"
+          className="py-8 text-center text-body-md text-on-surface-variant"
         >
           Aún no hay productos en esta categoría. Pronto publicaremos más.
         </p>
