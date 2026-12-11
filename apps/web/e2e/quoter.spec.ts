@@ -392,6 +392,9 @@ test.describe('quoter', () => {
     await expect(
       page.getByRole('main').getByRole('link', { name: /WhatsApp/ }),
     ).toBeVisible();
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'Volver al inicio' }),
+    ).toHaveAttribute('href', '/');
     expect(api.requests).toBe(1);
     expect(api.bodies[0]).toMatchObject({
       kind: 'cameras',
@@ -427,6 +430,15 @@ test.describe('quoter', () => {
     await expect(
       page.getByRole('heading', { name: 'Le enviamos su cotización' }),
     ).toBeFocused();
+    // The page does not end here: the visitor can keep exploring.
+    const main = page.getByRole('main');
+    await expect(
+      main.getByRole('link', { name: 'Volver al inicio' }),
+    ).toHaveAttribute('href', '/');
+    await expect(
+      main.getByRole('link', { name: 'Ver proyectos' }),
+    ).toHaveAttribute('href', '/proyectos/');
+    await expect(main.getByRole('link', { name: /WhatsApp/ })).toHaveCount(0);
   });
 
   test('the price comes from /api/prices and the snapshot id travels with the quote', async ({

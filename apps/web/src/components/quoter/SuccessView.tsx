@@ -3,6 +3,7 @@
 import type { Estimate, Level, PropertyType, ZoneId } from '@guardia/pricing';
 import { useEffect, useRef } from 'react';
 import { formatCop } from '../../lib/format';
+import { Button } from '../ui/Button';
 import { FallbackActions } from './FallbackActions';
 import {
   LEVEL_LABELS,
@@ -36,6 +37,23 @@ export function SuccessView({
       aria-labelledby="success-title"
       className="rounded-lg border border-outline-variant bg-surface-container-low p-6 md:p-8"
     >
+      <span
+        aria-hidden="true"
+        className="mb-4 inline-flex size-12 items-center justify-center rounded-full bg-primary-fixed text-primary"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+      </span>
       <h2
         id="success-title"
         ref={heading}
@@ -88,14 +106,20 @@ export function SuccessView({
         Este valor es un estimado. El precio final se confirma tras una visita
         técnica.
       </p>
-      {!notified && (
-        <div className="mt-6">
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        {!notified && (
           <FallbackActions
             message={summaryMessage({ property, zones, cameras, level })}
             label="Hablar por WhatsApp"
           />
-        </div>
-      )}
+        )}
+        <Button href="/" variant="secondary">
+          Volver al inicio
+        </Button>
+        <Button href="/proyectos/" variant="secondary">
+          Ver proyectos
+        </Button>
+      </div>
     </section>
   );
 }
