@@ -37,6 +37,7 @@ final class AdminApp
         private readonly PriceRepository $prices,
         private readonly int $minMarginPct,
         private readonly ?ReviewRepository $reviews = null,
+        private readonly ?QuoteFollowUp $followUp = null,
     ) {
     }
 
@@ -99,23 +100,28 @@ final class AdminApp
         if (in_array($action, ['reviews', 'review_set'], true) && $this->reviews !== null) {
             return $this->reviewsRoute($action, $method, $post);
         }
+        if ($action === 'quote_update' && $this->followUp !== null) {
+            return $this->quoteUpdateRoute($method, $post);
+        }
         if ($method !== 'GET') {
             return $this->methodNotAllowed('GET');
         }
         $csrf = (string) $this->session->get('csrf');
+        $filter = self::str($get, 'f');
+        $filter = in_array($filter, QuoteFollowUp::STATES, true) ? $filter : '';
         $search = mb_substr(self::str($get, 'q'), 0, QuoteListQuery::MAX_SEARCH_CHARS, 'UTF-8');
 
         if ($action === 'list') {
             $page = max(1, min(1_000_000, (int) self::str($get, 'p')));
-            $result = $this->query->page($page, $search);
+            $result = $this->query->page($page, $search, $filter);
             $pages = max(1, (int) ceil($result['total'] / QuoteListQuery::PER_PAGE));
             $rows = array_map(static fn (array $r): array => $r + ['total' => Money::cop((int) $r['estimate_cop'])], $result['rows']);
             return $this->html(200, $this->view->render('list', [
                 'rows' => $rows, 'total' => $result['total'], 'page' => $page, 'pages' => $pages,
-                'search' => $search, 'csrf' => $csrf,
-                'prev' => $page > 1 ? './?' . http_build_query(['p' => $page - 1, 'q' => $search]) : '',
-                'next' => $page < $pages ? './?' . http_build_query(['p' => $page + 1, 'q' => $search]) : '',
-                'export' => './?' . http_build_query(['a' => 'export', 'q' => $search]),
+                'search' => $search, 'filter' => $filter, 'csrf' => $csrf,
+                'prev' => $page > 1 ? './?' . http_build_query(['p' => $page - 1, 'q' => $search, 'f' => $filter]) : '',
+                'next' => $page < $pages ? './?' . http_build_query(['p' => $page + 1, 'q' => $search, 'f' => $filter]) : '',
+                'export' => './?' . http_build_query(['a' => 'export', 'q' => $search, 'f' => $filter]),
             ]));
         }
         if ($action === 'detail') {
@@ -124,10 +130,11 @@ final class AdminApp
                 return $this->html(404, $this->view->render('error', ['message' => 'Cotización no encontrada.']));
             }
             $row['total'] = Money::cop((int) $row['estimate_cop']);
-            return $this->html(200, $this->view->render('detail', ['q' => $row, 'csrf' => $csrf]));
+            $saved = self::str($get, 'saved') === '1';
+            return $this->html(200, $this->view->render('detail', ['q' => $row, 'csrf' => $csrf, 'canEdit' => $this->followUp !== null, 'saved' => $saved]));
         }
         if ($action === 'export') {
-            $csv = CsvExporter::toCsv($this->query->forExport($search));
+            $csv = CsvExporter::toCsv($this->query->forExport($search, QuoteListQuery::EXPORT_CAP, $filter));
             $this->logger->event('admin.export_csv');
             return new Response(200, self::SECURITY_HEADERS + [
                 'Content-Type' => 'text/csv; charset=utf-8',
@@ -135,6 +142,23 @@ final class AdminApp
             ], $csv);
         }
         return $this->html(404, $this->view->render('error', ['message' => 'Página no encontrada.']));
+    }
+
+    /** @param array<string, mixed> $post */
+    private function quoteUpdateRoute(string $method, array $post): Response
+    {
+        if ($method !== 'POST') {
+            return $this->methodNotAllowed('POST');
+        }
+        $id = self::str($post, 'id');
+        if (!$this->csrfOk($post)) {
+            return $this->html(403, $this->view->render('error', ['message' => 'Solicitud no válida.']));
+        }
+        if (!$this->followUp->update($id, self::str($post, 'follow_up'), self::str($post, 'note'))) {
+            return $this->html(404, $this->view->render('error', ['message' => 'Cotización no encontrada.']));
+        }
+        $this->logger->event('admin.quote_update', $id);
+        return $this->redirect('./?' . http_build_query(['a' => 'detail', 'id' => $id, 'saved' => '1']));
     }
 
     private function checkSession(int $now): bool
