@@ -1,3 +1,5 @@
+import { type HitEvent, sendHit } from './hits';
+
 /**
  * Cookie-free analytics (Plausible-compatible: Plausible Cloud or a
  * self-hosted Plausible/Umami script). Off unless NEXT_PUBLIC_ANALYTICS_DOMAIN
@@ -38,6 +40,8 @@ export type AnalyticsEvent =
 /** Sends a custom event; does nothing when analytics is off or blocked. */
 export function trackEvent(name: AnalyticsEvent): void {
   if (typeof window === 'undefined') return;
+  // First-party counter: the quoter steps feed the funnel (the sent quote comes from the database).
+  if (name !== 'cotizacion_enviada') sendHit(name as HitEvent);
   (window as unknown as { plausible?: (event: string) => void }).plausible?.(
     name,
   );

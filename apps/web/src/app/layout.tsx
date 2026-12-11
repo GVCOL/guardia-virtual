@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { PageViewsEntry } from '#page-views-entry';
 import { Analytics } from '../components/layout/Analytics';
 import { BackToTop } from '../components/layout/BackToTop';
 import { Footer } from '../components/layout/Footer';
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <WhatsAppButton />
         <BackToTop />
         <Analytics />
+        <PageViewsEntry />
       </body>
     </html>
   );
