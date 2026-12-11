@@ -40,6 +40,7 @@ Cuando usted usa el cotizador del sitio web recogemos:
 - Teléfono (WhatsApp).
 - Municipio de Antioquia.
 - Detalle de la cotización: tipo de inmueble, zonas, cantidad de cámaras, nivel y estimado.
+- Notas de seguimiento: los propietarios pueden anotar el estado de su solicitud (por ejemplo, "contactado" o "pidió llamada en la tarde"). No anotamos datos sensibles.
 
 Cuando usted deja una reseña en la página de proyectos recogemos: nombre (solo para que los propietarios verifiquen la reseña; no se publica), municipio (opcional), tipo de espacio, calificación y el texto de la reseña. Al enviarla guardamos el mismo registro de autorización descrito abajo. [VALIDAR CON ABOGADO: si una reseña sin nombre, pero con municipio y texto, sigue siendo dato personal.]
 
@@ -58,7 +59,7 @@ Usted puede revocar la autorización en cualquier momento, escribiendo a {{corre
 ## 7. Finalidades
 
 1. Preparar y enviarle la cotización por correo electrónico.
-2. Contactarlo por correo, teléfono o WhatsApp para dar seguimiento a la cotización.
+2. Contactarlo por correo, teléfono o WhatsApp para dar seguimiento a la cotización y llevar el registro de ese seguimiento.
 3. Avisar internamente a los propietarios de la empresa sobre la solicitud.
 4. Conservar la prueba de su autorización.
 5. Atender consultas, reclamos y solicitudes legales.
@@ -102,7 +103,7 @@ Si no está conforme con nuestra respuesta, puede acudir a la Superintendencia d
 
 ## 11. Vigencia y conservación
 
-Los datos de las cotizaciones se conservan 12 meses y luego se eliminan automáticamente. [VALIDAR CON ABOGADO: si 12 meses es adecuado.] Las reseñas no aprobadas se eliminan a los 12 meses y las rechazadas al día siguiente de rechazarlas. Las reseñas aprobadas se publican sin plazo y se retiran cuando su autor lo solicite, escribiendo a {{correo_privacidad}} e indicando su nombre, la fecha aproximada y el contenido de la reseña. [VALIDAR CON ABOGADO: plazo de conservación de reseñas publicadas y cómo verificar que quien pide retirarla es su autor, ya que no se pide correo.]
+Los datos de las cotizaciones, incluidas las notas de seguimiento, se conservan 12 meses y luego se eliminan automáticamente. [VALIDAR CON ABOGADO: si 12 meses es adecuado.] Las reseñas no aprobadas se eliminan a los 12 meses y las rechazadas al día siguiente de rechazarlas. Las reseñas aprobadas se publican sin plazo y se retiran cuando su autor lo solicite, escribiendo a {{correo_privacidad}} e indicando su nombre, la fecha aproximada y el contenido de la reseña. [VALIDAR CON ABOGADO: plazo de conservación de reseñas publicadas y cómo verificar que quien pide retirarla es su autor, ya que no se pide correo.]
 
 Los datos del contador de visitas se eliminan a los 120 días.
 
@@ -135,11 +136,13 @@ Esto implica una transferencia o transmisión internacional de datos. No vendemo
 
 No usamos cookies de seguimiento ni herramientas de analítica de terceros.
 
-Para saber cuántas personas visitan el sitio y en qué paso del cotizador se detienen, usamos un contador propio. Cuando usted abre una página, el sitio nos envía el nombre de la página (sin parámetros), el sitio desde el que llegó (solo el dominio, por ejemplo google.com) y, en el cotizador, el paso en que va. Con la dirección IP y el navegador generamos un código de visitante que cambia cada día, no se puede revertir a su IP ni vincular con otros días, y no se relaciona con sus cotizaciones. No guardamos la dirección IP ni su identidad.
+Para saber cuántas personas visitan el sitio y en qué paso del cotizador se detienen, usamos un contador propio. Cuando usted abre una página, el sitio nos envía el nombre de la página (sin parámetros), el sitio desde el que llegó (solo el dominio, por ejemplo google.com) y, en el cotizador, el paso en que va.
 
-No contamos a quien tenga activado "No rastrear" (Do Not Track) o Global Privacy Control en su navegador. Estos datos se eliminan a los 120 días y solo se usan para estadísticas.
+Para no contar dos veces a la misma persona el mismo día, el servidor combina su dirección IP y su navegador con una clave aleatoria que existe solo durante ese día y luego se borra. El resultado es un código corto que no guardamos junto a la IP. Como la clave se destruye, ni nosotros podemos volver a calcular ese código ni asociarlo a una persona, a otro día o a una cotización. No guardamos la dirección IP ni su identidad en estas estadísticas.
 
-[VALIDAR CON ABOGADO: si este contador se considera tratamiento de datos personales, si basta con informarlo aquí o requiere autorización previa, y si debe haber un aviso visible antes de la primera visita. No activar el contador (variable NEXT_PUBLIC_HITS_ENABLED) hasta resolverlo; si no se activa, eliminar este tema de la política.]
+No contamos a quien tenga activado "No rastrear" (Do Not Track) o Global Privacy Control en su navegador, ni a los robots. Estos datos se eliminan a los 120 días y solo se usan para estadísticas agregadas.
+
+[VALIDAR CON ABOGADO: confirmar que, al destruirse la clave, estos códigos dejan de ser datos personales y basta con informarlos aquí, o si requiere autorización previa. Si no se activa el contador (variable NEXT_PUBLIC_HITS_ENABLED), eliminar este tema de la política.]
 
 ## 15. Cambios a esta política
 

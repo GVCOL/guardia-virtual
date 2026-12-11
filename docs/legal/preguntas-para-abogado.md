@@ -58,7 +58,7 @@ Puntos que el abogado debe definir obligatoriamente: texto de transferencia inte
 El sitio puede contar visitas con un contador propio, sin cookies. Está apagado hasta que usted responda (variable `NEXT_PUBLIC_HITS_ENABLED`). Qué hace, en concreto:
 
 - Por cada página abierta guarda: el día, la ruta sin parámetros, el dominio de referencia (por ejemplo google.com) y un código de visitante de 16 caracteres.
-- El código es un HMAC de (día, IP, navegador) con una clave secreta del servidor. Cambia cada día, no se puede cruzar entre días ni revertir a la IP. La IP nunca se guarda.
+- El código es un HMAC de (IP, navegador) con una sal aleatoria que dura un día (hora de Colombia) y se borra después, por la primera visita del día siguiente o por la tarea de limpieza. Sin la sal nadie, ni nosotros, puede recalcular un código desde una IP; no se puede cruzar entre días ni revertir. La IP nunca se guarda. (La sal vive en la base de datos y puede quedar en copias de seguridad hasta que roten.)
 - No hay ningún identificador compartido con las cotizaciones: no se puede saber qué visita produjo cuál cotización.
 - No cuenta a quien envía las señales "No rastrear" o Global Privacy Control, ni a robots.
 - Se eliminan a los 120 días. Los datos están en el mismo servidor de Alemania.
@@ -66,7 +66,7 @@ El sitio puede contar visitas con un contador propio, sin cookies. Está apagado
 
 Preguntas:
 
-1. ¿Este código de visitante es dato personal, dado que el servidor conoce la clave y podría recalcularlo para una IP y navegador conocidos el mismo día? La SIC tiene un concepto sobre cuándo una IP es dato personal; ¿aplica aquí aunque la IP no se guarde?
+1. ¿Este código de visitante es dato personal? Durante el día en curso el servidor podría recalcularlo para una IP y navegador conocidos, porque la sal aún existe; después de borrarla, no. La SIC tiene un concepto sobre cuándo una IP es dato personal; ¿aplica a la IP que el servidor recibe de forma momentánea para calcular el código, aunque no se guarde?
 2. Si es dato personal: ¿basta con informarlo en la política o se necesita autorización previa antes de la primera visita? ¿Debe haber un aviso visible (por ejemplo, un banner o un enlace fijo) para quien nunca llega al formulario?
 3. Si no es dato personal: ¿qué debe quedar documentado para sustentarlo?
 4. ¿Hay que modificar el aviso de privacidad o la autorización del formulario, o solo la sección 14 de la política?
