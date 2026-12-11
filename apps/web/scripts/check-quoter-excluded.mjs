@@ -14,6 +14,11 @@ export const MARKERS = [
   'San Pedro de los Milagros',
 ];
 
+// The static .htaccess always allows the Turnstile host in its CSP header. That is
+// server configuration, not quoter code, so only this exact pair is exempt: any other
+// marker in .htaccess, or this host in any other file, still fails.
+const EXEMPT = [{ base: '.htaccess', marker: 'challenges.cloudflare.com' }];
+
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -31,6 +36,12 @@ export function findQuoterMarkers(dir) {
     scanned += 1;
     const text = readFileSync(file).toString('latin1');
     for (const marker of MARKERS) {
+      if (
+        EXEMPT.some(
+          (e) => e.base === path.basename(file) && e.marker === marker,
+        )
+      )
+        continue;
       if (text.includes(marker)) hits.push({ file, marker });
     }
   }
