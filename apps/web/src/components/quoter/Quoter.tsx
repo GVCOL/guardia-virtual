@@ -1,9 +1,16 @@
 'use client';
 
-import { estimateCameras, type Level, suggestCameras } from '@guardia/pricing';
+import {
+  estimateCameras,
+  type Level,
+  type PriceMap,
+  suggestCameras,
+} from '@guardia/pricing';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { trackEvent } from '../../lib/analytics';
 import type { QuoteResponse } from '../../lib/api';
 import { ContactStep } from './ContactStep';
+import { FallbackActions } from './FallbackActions';
 import { LevelStep } from './LevelStep';
 import { PriceChip, PriceSummary } from './LivePrice';
 import { LEVEL_LABELS, PROPERTY_LABELS } from './labels';
@@ -21,6 +28,7 @@ import {
   serializeToQuery,
 } from './state';
 import { loadStoredQuery, saveStoredQuery } from './storage';
+import { usePrices } from './usePrices';
 import { ZonesStep } from './ZonesStep';
 
 type Done = Extract<QuoteResponse, { status: 'ok' }>;
@@ -32,24 +40,24 @@ type Step = 0 | 1 | 2 | 3 | 4;
 
 const TITLES: Record<Step, [string, string]> = {
   0: [
-    '¿Qué quieres cotizar?',
+    '¿Qué desea cotizar?',
     'La instalación siempre está incluida. Atendemos únicamente en Antioquia.',
   ],
   1: [
-    '¿Qué quieres proteger?',
-    'Elige el tipo de inmueble para calcular tu sistema de seguridad.',
+    '¿Qué desea proteger?',
+    'Elija el tipo de inmueble para calcular su sistema de seguridad.',
   ],
   2: [
-    '¿Qué zonas quieres vigilar?',
-    'Elige una o más zonas. Calculamos las cámaras sugeridas por zona.',
+    '¿Qué zonas desea vigilar?',
+    'Elija una o más zonas. Calculamos las cámaras sugeridas por zona.',
   ],
   3: [
-    '¿Qué nivel de equipo necesitas?',
-    'Elige la calidad de imagen y cobertura que mejor se ajusta a ti.',
+    '¿Qué nivel de equipo necesita?',
+    'Elija la calidad de imagen y cobertura que mejor se ajusta a sus necesidades.',
   ],
   4: [
-    'Tu cotización estimada',
-    'Déjanos tus datos y te enviamos la cotización en PDF.',
+    'Su cotización estimada',
+    'Déjenos sus datos y le enviamos la cotización en PDF.',
   ],
 };
 
@@ -65,8 +73,17 @@ function firstOpenStep(s: {
   return 3;
 }
 
-function estimateForLevel(state: QuoterState, level: Level) {
-  if (state.kind !== 'cameras' || !state.property || state.zones.length === 0)
+function estimateForLevel(
+  state: QuoterState,
+  level: Level,
+  prices: PriceMap | null,
+) {
+  if (
+    !prices ||
+    state.kind !== 'cameras' ||
+    !state.property ||
+    state.zones.length === 0
+  )
     return null;
   try {
     return estimateCameras(
@@ -77,6 +94,7 @@ function estimateForLevel(state: QuoterState, level: Level) {
         level,
       },
       getRules(),
+      prices,
     );
   } catch {
     return null;
@@ -88,6 +106,8 @@ export function Quoter() {
   const [hydrated, setHydrated] = useState(false);
   const [step, setStep] = useState<Step>(0);
   const [done, setDone] = useState<Done | null>(null);
+  const [prices, setPrices] = usePrices();
+  const unit = prices.state === 'ready' ? prices.prices : null;
   const titleRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
@@ -120,19 +140,27 @@ export function Quoter() {
   const go = (next: Step) => {
     moved.current = true;
     setStep(next);
+    if (next >= 2) trackEvent(`cotizador_paso_${next}` as 'cotizador_paso_2');
     window.scrollTo({ top: 0 });
   };
 
   const suggested = suggestCameras(state.zones, getRules());
-  const estimate = useMemo(() => estimateForLevel(state, state.level), [state]);
+  const estimate = useMemo(
+    () => estimateForLevel(state, state.level, unit),
+    [state, unit],
+  );
   const totals = useMemo(() => {
     const t: Partial<Record<Level, number>> = {};
     for (const l of Object.keys(getRules().levels) as Level[]) {
-      const e = estimateForLevel(state, l);
+      const e = estimateForLevel(state, l, unit);
       if (e) t[l] = e.totalCop;
     }
     return t;
-  }, [state]);
+  }, [state, unit]);
+  const pricesDown =
+    prices.state === 'unavailable' && state.kind === 'cameras' && step >= 2;
+  const pricesLoading =
+    prices.state === 'loading' && state.kind === 'cameras' && step >= 2;
 
   const [title, subtitle] = done
     ? ['Cotización enviada', '']
@@ -172,12 +200,38 @@ export function Quoter() {
             level={state.level}
           />
         </div>
+      ) : pricesLoading ? (
+        <p
+          role="status"
+          className="mx-auto mt-10 max-w-2xl text-center text-body-md text-on-surface-variant"
+        >
+          Cargando precios…
+        </p>
+      ) : pricesDown ? (
+        <div
+          role="status"
+          className="mx-auto mt-10 max-w-2xl rounded-lg border border-outline-variant bg-surface-container-low p-6 text-center"
+        >
+          <p className="text-headline-sm text-on-surface">
+            Los precios se están actualizando
+          </p>
+          <p className="mt-2 text-body-md text-on-surface-variant">
+            Ahora mismo no podemos calcular su cotización en línea. Escríbanos
+            por WhatsApp y le cotizamos enseguida.
+          </p>
+          <div className="mt-4">
+            <FallbackActions message="Hola, quiero cotizar cámaras de seguridad." />
+          </div>
+          <StepNav nextLabel="" onBack={() => go(1)} />
+        </div>
       ) : (
-        <div className="mt-10">
+        <div key={step} className="step-in mt-10">
           {step === 0 && (
             <>
+              {/* Cameras is shown selected from the start, but the saved state stays
+                  empty until the user continues: ?tipo=camaras skips this step. */}
               <ProductFilter
-                kind={state.kind}
+                kind={state.kind ?? 'cameras'}
                 onChange={(kind) => dispatch({ type: 'setKind', kind })}
               />
               <StepNav
@@ -186,8 +240,11 @@ export function Quoter() {
                     ? 'Continuar'
                     : 'Continuar a inmueble'
                 }
-                missing={state.kind ? undefined : 'Elige qué quieres cotizar.'}
-                onNext={() => go(1)}
+                onNext={() => {
+                  if (!state.kind)
+                    dispatch({ type: 'setKind', kind: 'cameras' });
+                  go(1);
+                }}
               />
             </>
           )}
@@ -210,7 +267,7 @@ export function Quoter() {
               <StepNav
                 nextLabel="Continuar a zonas"
                 missing={
-                  state.property ? undefined : 'Elige un tipo de inmueble.'
+                  state.property ? undefined : 'Elija un tipo de inmueble.'
                 }
                 onBack={() => go(0)}
                 onNext={() => go(2)}
@@ -234,7 +291,7 @@ export function Quoter() {
                 missing={
                   state.zones.length > 0
                     ? undefined
-                    : 'Elige al menos una zona.'
+                    : 'Elija al menos una zona.'
                 }
                 aside={estimate && <PriceChip estimate={estimate} />}
                 onBack={() => go(1)}
@@ -269,7 +326,18 @@ export function Quoter() {
                 onMunicipio={(municipio) =>
                   dispatch({ type: 'setMunicipio', municipio })
                 }
-                onSuccess={setDone}
+                snapshotId={prices.state === 'ready' ? prices.snapshotId : 0}
+                onPricesChanged={(next) =>
+                  setPrices({
+                    state: 'ready',
+                    snapshotId: next.snapshotId,
+                    prices: next.prices,
+                  })
+                }
+                onSuccess={(result) => {
+                  trackEvent('cotizacion_enviada');
+                  setDone(result);
+                }}
               />
               <StepNav nextLabel="" onBack={() => go(3)} />
             </div>

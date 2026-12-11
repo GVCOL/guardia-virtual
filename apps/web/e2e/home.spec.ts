@@ -8,23 +8,28 @@ test('home has a single h1 and the two main buttons', async ({ page }) => {
     main.getByRole('link', { name: 'Cotizar ahora', exact: true }).first(),
   ).toHaveAttribute('href', '/cotizar/?tipo=camaras');
   await expect(
-    main.getByRole('link', { name: 'Ver productos', exact: true }),
-  ).toHaveAttribute('href', '/productos/');
+    main.getByRole('link', { name: /ver proyectos/i }),
+  ).toHaveAttribute('href', '/proyectos/');
 });
 
-test('featured products shows the coming soon banner without published products', async ({
+test('segments open the quoter with the property already chosen', async ({
   page,
 }) => {
   await page.goto('/');
-  const section = page.locator('#productos-destacados');
-  await expect(section.getByRole('status')).toContainText(/próximamente/i);
-});
-
-test('services preview links to /servicios/', async ({ page }) => {
-  await page.goto('/');
-  await expect(
-    page.locator('#servicios').getByRole('link', { name: /ver servicios/i }),
-  ).toHaveAttribute('href', '/servicios/');
+  const links = page.locator('#soluciones').getByRole('link');
+  await expect(links).toHaveCount(3);
+  await expect(links.nth(0)).toHaveAttribute(
+    'href',
+    '/cotizar/?tipo=camaras&inmueble=casa',
+  );
+  await expect(links.nth(1)).toHaveAttribute(
+    'href',
+    '/cotizar/?tipo=camaras&inmueble=local',
+  );
+  await expect(links.nth(2)).toHaveAttribute(
+    'href',
+    '/cotizar/?tipo=camaras&inmueble=edificio',
+  );
 });
 
 test.describe('reduced motion', () => {
@@ -50,7 +55,7 @@ test('below-the-fold Reveal hides after hydration, shows on scroll and stays', a
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  const target = page.locator('#productos-destacados [data-reveal]');
+  const target = page.locator('#soluciones [data-reveal]').first();
   await target.waitFor({ state: 'attached' });
   await page.locator('[data-reveal][data-hydrated]').last().waitFor({
     state: 'attached',

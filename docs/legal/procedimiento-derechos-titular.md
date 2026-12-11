@@ -1,6 +1,6 @@
 # Procedimiento: derechos del titular de los datos
 
-Para los dueños. Cubre consulta (acceso), supresión (borrado) y rectificación de los datos de las cotizaciones. Plazos legales: confirmar con el abogado (ver `preguntas-para-abogado.md`); este documento no fija días. Como regla práctica, atender cada solicitud lo antes posible y anotar la fecha de recepción.
+Para los dueños. Cubre consulta (acceso), supresión (borrado) y rectificación de los datos de las cotizaciones. Plazos: los de la política de datos (consultas, 10 días hábiles prorrogables por 5; reclamos, 15 días hábiles prorrogables por 8). Como regla práctica, atender cada solicitud lo antes posible y anotar la fecha de recepción.
 
 ## 1. Recibir la solicitud
 
@@ -67,3 +67,12 @@ El sistema no tiene vía de escritura sobre cotizaciones, por diseño. Forma ope
 2. Ejecutar `delete` con el correo y pedir al titular que envíe una nueva cotización con los datos correctos. El borrado queda en `privacy_log`.
 3. Si el titular no desea rehacer la cotización, un dueño puede corregir el campo en phpMyAdmin (tabla `quotes`, por `public_id`) bajo la misma verificación. Esa edición manual NO queda en `privacy_log`: anotarla en el registro interno del caso.
 4. Si el dato incorrecto es el correo, borrar y rehacer la cotización; no editar el correo a mano.
+
+## Reseñas de clientes
+
+Las reseñas no llevan correo, por lo que `subject-request.php` no las encuentra. Para una solicitud de retiro o corrección de una reseña:
+
+1. Pedir al autor su nombre, la fecha aproximada y el texto o una frase de la reseña. Compararlos con la pestaña Reseñas del panel (el nombre se ve ahí, no en el sitio). Si hay dudas, no retirar y pedir más datos; anotar el caso.
+2. Si la reseña está aprobada y publicada: borrar `apps/web/content/reviews/resena-<id>.json`, volver a publicar el sitio y borrar la fila en la tabla `reviews` (phpMyAdmin, por `public_id`) junto con su `consent` si queda sin uso. Esa edición manual NO queda en `privacy_log`: anotarla en el registro interno del caso.
+3. Si todavía está pendiente: rechazarla desde el panel (se borra en la siguiente ejecución de la limpieza).
+4. Responder al autor confirmando el retiro y recordar lo de las copias de seguridad (sección anterior).

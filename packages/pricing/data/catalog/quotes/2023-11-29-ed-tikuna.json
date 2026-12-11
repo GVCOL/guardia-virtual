@@ -1,0 +1,77 @@
+{
+  "id": "2023-11-29-ed-tikuna",
+  "client": "Edificio Tikuna",
+  "date": "2023-11-29",
+  "totalCop": 13575000,
+  "warrantyMonths": 12,
+  "payment": "50% al iniciar, 50% al entregar",
+  "lines": [
+    {
+      "item": "videoportero-monitor-ip-lite-ds-kh6320-le1",
+      "qty": 16,
+      "unitCop": 450000
+    },
+    {
+      "item": "videoportero-frente-calle-ds-kd8003-ime1",
+      "qty": 1,
+      "unitCop": 1200000,
+      "note": "puerta peatonal"
+    },
+    {
+      "item": "contacto-magnetico-300kg-ds-k4h250s",
+      "qty": 1,
+      "unitCop": 250000
+    },
+    {
+      "item": "boton-salida-sin-contacto-k11gv",
+      "qty": 1,
+      "unitCop": 50000
+    },
+    {
+      "item": "ups-unitec-1000va",
+      "qty": 1,
+      "unitCop": 350000
+    },
+    {
+      "item": "cable-utp-cat5e-int-305m",
+      "qty": 2,
+      "unitCop": 420000
+    },
+    {
+      "item": "rack-mini",
+      "qty": 1,
+      "unitCop": 150000
+    },
+    {
+      "item": "switch-poe-8p-greennet",
+      "qty": 1,
+      "unitCop": 250000
+    },
+    {
+      "item": "switch-hik-poe-16p-ds-3e1326p-ei",
+      "qty": 3,
+      "unitCop": 450000
+    },
+    {
+      "item": "fuente-centralizada-12v-30a-18ch",
+      "qty": 1,
+      "unitCop": 150000
+    },
+    {
+      "item": "tarjeta-magnetica-apertura",
+      "qty": 32,
+      "unitCop": 5000,
+      "note": "3 por apartamento"
+    },
+    {
+      "item": "plug-rj45-cat5e-hik",
+      "qty": 100,
+      "unitCop": 500
+    },
+    {
+      "item": "instalacion-videoportero-por-dispositivo",
+      "qty": 21,
+      "unitCop": 75000
+    }
+  ]
+}

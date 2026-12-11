@@ -21,7 +21,7 @@ El e-commerce (carrito, pagos con Wompi, pedidos) queda para una fase posterior,
 **Metas**
 - Sitio público rápido, en español, con la identidad del mockup (Tailwind, Inter, rojo de marca).
 - Portada limpia que muestra lo que ofrecen, con el botón "Cotizar" siempre visible en el menú.
-- Cotizador en su propia página (`/cotizar`) con un primer filtro: cámaras de seguridad o internet satelital. Meta: máximo 3 clics hasta ver el precio estimado, con valores por defecto inteligentes, precio en vivo y datos de contacto solo al final.
+- Cotizador en su propia página (`/cotizar`) con un primer filtro: cámaras de seguridad o internet satelital. Es un asistente de 4 pasos (inmueble, zonas, nivel, resumen) con botones "Continuar" y "Atrás", valores por defecto inteligentes, precio en vivo desde el paso de zonas y datos de contacto solo en el resumen. Meta: pocos clics hasta ver el precio estimado: con `/cotizar/?tipo=camaras` (enlace desde las páginas de cámaras) el precio aparece tras 3 clics; desde `/cotizar/` sin parámetros, tras 5. La maqueta aprobada (asistente por pasos) prevalece sobre la meta anterior de 3 clics.
 - Visual cuidado e interactivo: animaciones y fotos reales. **Sin emojis** en el sitio.
 - Cobertura inicial solo en Antioquia.
 - Datos personales protegidos, con consentimiento registrado y respaldos propios.

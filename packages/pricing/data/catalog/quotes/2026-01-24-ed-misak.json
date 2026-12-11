@@ -1,0 +1,61 @@
+{
+  "id": "2026-01-24-ed-misak",
+  "client": "Edificio Misak",
+  "date": "2026-01-24",
+  "totalCop": 17466000,
+  "warrantyMonths": 12,
+  "payment": "50% al iniciar, 50% al entregar",
+  "lines": [
+    {
+      "item": "videoportero-pantalla-7-ds-kh6320-wte1",
+      "qty": 17,
+      "unitCop": 508000
+    },
+    {
+      "item": "videoportero-frente-calle-ds-kd8003-ime1",
+      "qty": 1,
+      "unitCop": 1500000,
+      "note": "entrada vehicular"
+    },
+    {
+      "item": "contacto-magnetico-300kg-ds-k4h250s",
+      "qty": 1,
+      "unitCop": 250000
+    },
+    {
+      "item": "boton-salida-sin-contacto-k11gv",
+      "qty": 1,
+      "unitCop": 80000
+    },
+    {
+      "item": "ups-unitec-1000va",
+      "qty": 1,
+      "unitCop": 550000
+    },
+    {
+      "item": "cable-utp-cat5e-int-305m",
+      "qty": 2,
+      "unitCop": 550000
+    },
+    {
+      "item": "switch-hik-poe-16p-ds-3e1326p-ei",
+      "qty": 2,
+      "unitCop": 550000
+    },
+    {
+      "item": "tarjeta-magnetica-apertura",
+      "qty": 40,
+      "unitCop": 10000
+    },
+    {
+      "item": "plug-rj45-cat5e-hik",
+      "qty": 100,
+      "unitCop": 1000
+    },
+    {
+      "item": "instalacion-videoportero-por-dispositivo",
+      "qty": 25,
+      "unitCop": 150000
+    }
+  ]
+}

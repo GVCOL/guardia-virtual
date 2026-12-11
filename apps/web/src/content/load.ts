@@ -7,6 +7,8 @@ import {
   type Project,
   productSchema,
   projectSchema,
+  type Review,
+  reviewSchema,
   type Service,
   serviceSchema,
 } from './schema';
@@ -58,15 +60,32 @@ function loadAll<T extends { slug: string }>(
   return items;
 }
 
+/**
+ * Placeholder photos (images-src/placeholder/) exist only to preview the
+ * design. A real deploy (NEXT_PUBLIC_SITE_URL set) refuses to include them,
+ * unless ALLOW_PLACEHOLDERS=true is set on purpose.
+ */
+function refusePlaceholders(slug: string, images: string[]): void {
+  if (!process.env.NEXT_PUBLIC_SITE_URL) return;
+  if (process.env.ALLOW_PLACEHOLDERS === 'true') return;
+  if (images.some((i) => i.startsWith('placeholder/'))) {
+    throw new Error(
+      `Content "${slug}" uses a placeholder image. Replace it with a real photo before deploying (or set ALLOW_PLACEHOLDERS=true for a preview).`,
+    );
+  }
+}
+
 const byText =
   <T>(key: (x: T) => string) =>
   (a: T, b: T) =>
     key(a).localeCompare(key(b), 'es');
 
 export function getProducts(contentDir: string = defaultDir()): Product[] {
-  return loadAll(contentDir, 'products', productSchema)
+  const products = loadAll(contentDir, 'products', productSchema)
     .filter((p) => !p.draft && p.images.length > 0)
     .sort(byText((p) => p.name));
+  for (const p of products) refusePlaceholders(p.slug, p.images);
+  return products;
 }
 
 export function getProduct(
@@ -78,13 +97,36 @@ export function getProduct(
 
 // Services have an optional image, so only the draft flag excludes them.
 export function getServices(contentDir: string = defaultDir()): Service[] {
-  return loadAll(contentDir, 'services', serviceSchema)
+  const services = loadAll(contentDir, 'services', serviceSchema)
     .filter((s) => !s.draft)
     .sort(byText((s) => s.name));
+  for (const s of services)
+    refusePlaceholders(s.slug, s.image ? [s.image] : []);
+  return services;
 }
 
 export function getProjects(contentDir: string = defaultDir()): Project[] {
-  return loadAll(contentDir, 'projects', projectSchema)
+  const projects = loadAll(contentDir, 'projects', projectSchema)
     .filter((p) => !p.draft && p.images.length > 0)
     .sort(byText((p) => p.title));
+  for (const p of projects) refusePlaceholders(p.slug, p.images);
+  return projects;
+}
+
+/** Published reviews, newest first. Drafts (pending moderation) are excluded. */
+export function getReviews(contentDir: string = defaultDir()): Review[] {
+  return loadAll(contentDir, 'reviews', reviewSchema)
+    .filter((r) => !r.draft)
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function averageRating(
+  reviews: Review[],
+): { value: number; count: number } | undefined {
+  if (reviews.length === 0) return undefined;
+  const sum = reviews.reduce((s, r) => s + r.rating, 0);
+  return {
+    value: Math.round((sum / reviews.length) * 10) / 10,
+    count: reviews.length,
+  };
 }

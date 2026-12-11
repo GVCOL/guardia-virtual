@@ -68,7 +68,7 @@ final class CsvExporterTest extends TestCase
         $this->assertStringContainsString("\r\n", $csv);
         $this->assertStringContainsString('"Ana ""la"", de' . "\n" . 'Medellín"', $csv);
         $rows = $this->parse($csv);
-        $this->assertSame(['ID', 'Fecha (UTC)', 'Nombre', 'Correo', 'Telefono', 'Municipio', 'Tipo de lugar', 'Zonas', 'Camaras', 'Nivel', 'Total estimado COP', 'Estado'], $rows[0]);
+        $this->assertSame(['ID', 'Fecha (UTC)', 'Nombre', 'Correo', 'Telefono', 'Municipio', 'Tipo de lugar', 'Zonas', 'Camaras', 'Nivel', 'Total estimado COP', 'Estado', 'Seguimiento', 'Nota interna'], $rows[0]);
         $this->assertSame("Ana \"la\", de\nMedellín", $rows[1][2]);
         $this->assertCount(2, $rows);
         $this->assertStringEndsWith("\r\n", $csv);

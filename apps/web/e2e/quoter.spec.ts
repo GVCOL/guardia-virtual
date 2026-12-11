@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import {
   type APIRequestContext,
@@ -30,6 +32,24 @@ window.turnstile = {
   remove: function () {}
 };`;
 
+const UNITS: Record<string, number> = JSON.parse(
+  readFileSync(
+    path.join(
+      process.cwd(),
+      '../../packages/pricing/fixtures/cameras-prices.json',
+    ),
+    'utf8',
+  ),
+);
+
+/** What GET /api/prices answers; `items` can be partly overridden. */
+const PRICES_BODY = (items: Record<string, number> = {}) => ({
+  ok: true,
+  snapshotId: 5,
+  publishedAt: '2026-12-05T09:00:00Z',
+  items: { ...UNITS, ...items },
+});
+
 const OK_BODY = (notified: boolean) => ({
   ok: true,
   quoteId: 'abc123',
@@ -45,19 +65,25 @@ const OK_BODY = (notified: boolean) => ({
   },
 });
 
-type Api = { bodies: unknown[]; requests: number };
+type Api = { bodies: unknown[]; requests: number; priceRequests: number };
 
 /** Intercepts Turnstile and /api/quote: nothing here ever reaches the network. */
 async function stub(
   page: Page,
   handler: (route: Route) => Promise<void> | void = (route) =>
     route.fulfill({ status: 201, json: OK_BODY(false) }),
+  prices: (route: Route) => Promise<void> | void = (route) =>
+    route.fulfill({ status: 200, json: PRICES_BODY() }),
 ) {
-  const api: Api = { bodies: [], requests: 0 };
+  const api: Api = { bodies: [], requests: 0, priceRequests: 0 };
   const external: string[] = [];
   await page.route(`${TURNSTILE_URL}**`, (route) =>
     route.fulfill({ contentType: 'text/javascript', body: FAKE_TURNSTILE }),
   );
+  await page.route('**/api/prices', async (route) => {
+    api.priceRequests += 1;
+    await prices(route);
+  });
   await page.route('**/api/quote', async (route) => {
     api.requests += 1;
     api.bodies.push(route.request().postDataJSON());
@@ -85,7 +111,7 @@ async function pickPrice(page: Page) {
   await page.goto('/cotizar/');
   // The saved state is restored right after mount; wait for it before clicking.
   await expect(
-    page.getByRole('heading', { name: '¿Qué quieres cotizar?' }),
+    page.getByRole('heading', { name: '¿Qué desea cotizar?' }),
   ).toBeVisible();
   await page.getByRole('radio', { name: /Cámaras de seguridad/ }).click();
   await next(page);
@@ -104,7 +130,7 @@ async function openContact(page: Page) {
 
 async function waitSummary(page: Page) {
   await expect(
-    page.getByRole('heading', { name: 'Tu cotización estimada' }),
+    page.getByRole('heading', { name: 'Su cotización estimada' }),
   ).toBeFocused();
   await page.waitForFunction(
     () => (window as unknown as { __tsRenders: number }).__tsRenders > 0,
@@ -215,14 +241,36 @@ test.describe('quoter', () => {
     ).toBeVisible();
   });
 
-  test('Continuar is disabled until the step is complete, and Atrás goes back', async ({
+  test('cameras start selected without touching the URL until Continuar', async ({
+    page,
+  }) => {
+    await stub(page);
+    await page.goto('/cotizar/');
+    await expect(
+      page.getByRole('radio', { name: /Cámaras de seguridad/ }),
+    ).toBeChecked();
+    await expect(
+      page.getByRole('button', { name: /^Continuar/ }),
+    ).toBeEnabled();
+    expect(new URL(page.url()).search).toBe('');
+    await next(page);
+    await expect(page).toHaveURL(/tipo=camaras/);
+    // Picking internet instead is still possible and is remembered when going back.
+    await page.getByRole('button', { name: /Atrás/ }).click();
+    await page.getByRole('radio', { name: /Internet satelital/ }).click();
+    await next(page);
+    await page.getByRole('button', { name: /Atrás/ }).click();
+    await expect(
+      page.getByRole('radio', { name: /Internet satelital/ }),
+    ).toBeChecked();
+  });
+
+  test('Continuar is disabled until each step is complete, and Atrás goes back', async ({
     page,
   }) => {
     await stub(page);
     await page.goto('/cotizar/');
     const go = page.getByRole('button', { name: /^Continuar/ });
-    await expect(go).toBeDisabled();
-    await page.getByRole('radio', { name: /Cámaras de seguridad/ }).click();
     await expect(go).toBeEnabled();
     await go.click();
     await expect(go).toBeDisabled();
@@ -239,7 +287,7 @@ test.describe('quoter', () => {
     await stub(page);
     await page.goto('/cotizar/?tipo=camaras');
     await expect(
-      page.getByRole('heading', { name: '¿Qué quieres proteger?' }),
+      page.getByRole('heading', { name: '¿Qué desea proteger?' }),
     ).toBeVisible();
     await page.getByRole('radio', { name: 'Local comercial' }).click();
     await next(page);
@@ -299,7 +347,7 @@ test.describe('quoter', () => {
     await expect(consent).toHaveAttribute('aria-invalid', 'true');
     await expect(
       page
-        .getByText('Debes autorizar el tratamiento de tus datos para continuar')
+        .getByText('Debe autorizar el tratamiento de sus datos para continuar')
         .first(),
     ).toBeVisible();
     expect(api.requests).toBe(0);
@@ -333,17 +381,20 @@ test.describe('quoter', () => {
     await fillContact(page);
     await page.getByRole('button', { name: 'Enviar cotización' }).click();
     const heading = page.getByRole('heading', {
-      name: 'Recibimos tu solicitud',
+      name: 'Recibimos su solicitud',
     });
     await expect(heading).toBeFocused();
     await expect(page.getByTestId('final-total')).toHaveText('$1.470.000');
     await expect(page.getByText('La instalación está incluida.')).toBeVisible();
     await expect(page.getByText(/Este valor es un estimado/)).toBeVisible();
-    await expect(page.getByText(/te contactará pronto/)).toBeVisible();
-    await expect(page.getByText(/Te enviamos/)).toHaveCount(0);
+    await expect(page.getByText(/le contactará pronto/)).toBeVisible();
+    await expect(page.getByText(/Le enviamos/)).toHaveCount(0);
     await expect(
       page.getByRole('main').getByRole('link', { name: /WhatsApp/ }),
     ).toBeVisible();
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'Volver al inicio' }),
+    ).toHaveAttribute('href', '/');
     expect(api.requests).toBe(1);
     expect(api.bodies[0]).toMatchObject({
       kind: 'cameras',
@@ -377,8 +428,138 @@ test.describe('quoter', () => {
     await fillContact(page);
     await page.getByRole('button', { name: 'Enviar cotización' }).click();
     await expect(
-      page.getByRole('heading', { name: 'Te enviamos tu cotización' }),
+      page.getByRole('heading', { name: 'Le enviamos su cotización' }),
     ).toBeFocused();
+    // The page does not end here: the visitor can keep exploring.
+    const main = page.getByRole('main');
+    await expect(
+      main.getByRole('link', { name: 'Volver al inicio' }),
+    ).toHaveAttribute('href', '/');
+    await expect(
+      main.getByRole('link', { name: 'Ver proyectos' }),
+    ).toHaveAttribute('href', '/proyectos/');
+    await expect(main.getByRole('link', { name: /WhatsApp/ })).toHaveCount(0);
+  });
+
+  test('the price comes from /api/prices and the snapshot id travels with the quote', async ({
+    page,
+  }) => {
+    const { api } = await stub(page, undefined, (r) =>
+      r.fulfill({
+        status: 200,
+        json: PRICES_BODY({ camara_estandar: UNITS.camara_estandar + 100000 }),
+      }),
+    );
+    await pickPrice(page);
+    await next(page);
+    await expect(page.getByRole('radio', { name: /^Estándar/ })).toBeChecked();
+    // 2 cameras: fixture units give (260000 + 70000) * 2 + 480000 = 1.140.000; with +100000 per camera it is 1.340.000.
+    await expect(price(page)).toHaveText('$1.340.000');
+    await next(page);
+    await waitSummary(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(page.getByTestId('final-total')).toBeVisible();
+    expect(api.priceRequests).toBeGreaterThan(0);
+    expect(api.bodies[0]).toMatchObject({ snapshotId: 5 });
+  });
+
+  test('without prices there is no total, only the notice and WhatsApp', async ({
+    page,
+  }) => {
+    await stub(page, undefined, (r) =>
+      r.fulfill({
+        status: 503,
+        json: { ok: false, error: 'prices_unavailable' },
+      }),
+    );
+    await page.goto('/cotizar/?tipo=camaras&inmueble=casa&zonas=patio');
+    await expect(
+      page.getByText('Los precios se están actualizando'),
+    ).toBeVisible();
+    await expect(page.getByTestId('price')).toHaveCount(0);
+    await expect(
+      page.getByRole('main').getByRole('link', { name: /WhatsApp/ }),
+    ).toBeVisible();
+  });
+
+  test('while prices load there is a loading message, then the quote', async ({
+    page,
+  }) => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    await stub(page, undefined, async (r) => {
+      await gate;
+      await r.fulfill({ status: 200, json: PRICES_BODY() });
+    });
+    await page.goto('/cotizar/?tipo=camaras&inmueble=casa&zonas=patio');
+    await expect(page.getByText('Cargando precios')).toBeVisible();
+    await expect(page.getByTestId('price')).toHaveCount(0);
+    release();
+    await expect(page.getByText('Cargando precios')).toHaveCount(0);
+    await expect(page.getByTestId('price').first()).toBeVisible();
+  });
+
+  test('a network error on /api/prices also shows the notice', async ({
+    page,
+  }) => {
+    await stub(page, undefined, (r) => r.abort());
+    await page.goto('/cotizar/?tipo=camaras&inmueble=casa&zonas=patio');
+    await expect(
+      page.getByText('Los precios se están actualizando'),
+    ).toBeVisible();
+    await expect(page.getByTestId('price')).toHaveCount(0);
+  });
+
+  test('a 409 prices_changed swaps the prices, warns and does not resend by itself', async ({
+    page,
+  }) => {
+    let first = true;
+    const { api } = await stub(page, (r) => {
+      if (first) {
+        first = false;
+        return r.fulfill({
+          status: 409,
+          json: {
+            ...PRICES_BODY({ camara_estandar: UNITS.camara_estandar + 50000 }),
+            ok: false,
+            error: 'prices_changed',
+            snapshotId: 6,
+          },
+        });
+      }
+      return r.fulfill({ status: 201, json: OK_BODY(false) });
+    });
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(page.getByText(/Los precios cambiaron/)).toBeVisible();
+    expect(api.requests).toBe(1);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(page.getByTestId('final-total')).toBeVisible();
+    expect(api.requests).toBe(2);
+    expect(api.bodies[1]).toMatchObject({ snapshotId: 6 });
+  });
+
+  test('a 503 when sending shows the updating notice and WhatsApp', async ({
+    page,
+  }) => {
+    await stub(page, (r) =>
+      r.fulfill({
+        status: 503,
+        json: { ok: false, error: 'prices_unavailable' },
+      }),
+    );
+    await pickPrice(page);
+    await openContact(page);
+    await fillContact(page);
+    await page.getByRole('button', { name: 'Enviar cotización' }).click();
+    await expect(
+      page.getByText(/Los precios se están actualizando/),
+    ).toBeVisible();
   });
 
   test('a 422 on municipio shows the message and WhatsApp', async ({
@@ -414,7 +595,7 @@ test.describe('quoter', () => {
     await stub(page, (r) =>
       r.fulfill({
         status: 422,
-        json: { ok: false, errors: { email: 'Escribe un correo válido' } },
+        json: { ok: false, errors: { email: 'Escriba un correo válido' } },
       }),
     );
     await pickPrice(page);
@@ -424,7 +605,7 @@ test.describe('quoter', () => {
     const email = page.getByLabel('Correo electrónico');
     await expect(email).toBeFocused();
     await expect(email).toHaveAttribute('aria-invalid', 'true');
-    await expect(email).toHaveAccessibleDescription('Escribe un correo válido');
+    await expect(email).toHaveAccessibleDescription('Escriba un correo válido');
   });
 
   test('429 shows a friendly message with WhatsApp', async ({ page }) => {
@@ -465,7 +646,7 @@ test.describe('quoter', () => {
     fail = false;
     await page.getByRole('button', { name: 'Reintentar' }).click();
     await expect(
-      page.getByRole('heading', { name: 'Recibimos tu solicitud' }),
+      page.getByRole('heading', { name: 'Recibimos su solicitud' }),
     ).toBeVisible();
   });
 
@@ -612,6 +793,33 @@ test.describe('quoter', () => {
     ).toHaveCount(0);
   });
 
+  test('the progress line never paints over the step circles', async ({
+    page,
+  }) => {
+    await stub(page);
+    await pickPrice(page);
+    await openContact(page);
+    // Step 4 of 4: three circles with a check and the active one with a number.
+    const circles = page.locator(
+      'nav[aria-label="Progreso de la cotización"] li span.rounded-full',
+    );
+    await expect(circles).toHaveCount(4);
+    const covered = await circles.evaluateAll((els) =>
+      els.flatMap((el, i) => {
+        const r = el.getBoundingClientRect();
+        // Centre (where the number or check is) and both sides of it.
+        return [r.width / 2 - 8, r.width / 2, r.width / 2 + 8].flatMap((dx) => {
+          const top = document.elementFromPoint(
+            r.left + dx,
+            r.top + r.height / 2,
+          );
+          return top && el.contains(top) ? [] : [`circle ${i + 1} at ${dx}px`];
+        });
+      }),
+    );
+    expect(covered).toEqual([]);
+  });
+
   test.describe('reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
     test('price jumps without animating', async ({ page }) => {
@@ -638,7 +846,7 @@ test.describe('quoter', () => {
       await stub(page, (r) =>
         r.fulfill({
           status: 422,
-          json: { ok: false, errors: { email: 'Escribe un correo válido' } },
+          json: { ok: false, errors: { email: 'Escriba un correo válido' } },
         }),
       );
       const report: string[] = [];
@@ -665,7 +873,7 @@ test.describe('quoter', () => {
       );
       await page.getByRole('button', { name: 'Enviar cotización' }).click();
       await expect(
-        page.getByRole('heading', { name: 'Recibimos tu solicitud' }),
+        page.getByRole('heading', { name: 'Recibimos su solicitud' }),
       ).toBeVisible();
       await check('success');
       expect(report, report.join('\n')).toEqual([]);
@@ -702,13 +910,60 @@ test.describe('quoter', () => {
       });
       await page.getByRole('button', { name: 'Enviar cotización' }).click();
       await expect(
-        page.getByRole('heading', { name: 'Recibimos tu solicitud' }),
+        page.getByRole('heading', { name: 'Recibimos su solicitud' }),
       ).toBeVisible();
       expect(await overflow()).toBeLessThanOrEqual(0);
       await info.attach('mobile-success', {
         body: await page.screenshot({ fullPage: true }),
         contentType: 'image/png',
       });
+    });
+
+    test('keyboard focus is never hidden under the sticky bar or header', async ({
+      page,
+    }) => {
+      // A short phone screen: the bottom bar covers a large part of the form.
+      await page.setViewportSize({ width: 375, height: 600 });
+      await stub(page);
+      await pickPrice(page);
+      await openContact(page);
+      await page.getByLabel('Nombre').focus();
+      const seen = new Set<string>();
+      const hidden: string[] = [];
+      for (let i = 0; i < 14; i++) {
+        const r = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          const bar = document.querySelector('.sticky.bottom-0');
+          if (!el || el === document.body || bar?.contains(el)) return null;
+          const rc = el.getBoundingClientRect();
+          const head = document
+            .querySelector('header')
+            ?.getBoundingClientRect();
+          const barRect = bar?.getBoundingClientRect();
+          const under = (r?: DOMRect) =>
+            r
+              ? Math.max(
+                  0,
+                  Math.min(rc.bottom, r.bottom) - Math.max(rc.top, r.top),
+                )
+              : 0;
+          return {
+            tag: el.tagName,
+            type: el.getAttribute('type'),
+            px: Math.max(under(barRect), under(head)),
+          };
+        });
+        if (r) {
+          seen.add(`${r.tag}:${r.type ?? ''}`);
+          if (r.px > 1) hidden.push(`${r.tag}:${r.type ?? ''} (${r.px}px)`);
+        }
+        await page.keyboard.press('Tab');
+      }
+      // The run must really have crossed the select and the submit button.
+      expect([...seen]).toEqual(
+        expect.arrayContaining(['SELECT:', 'BUTTON:submit']),
+      );
+      expect(hidden).toEqual([]);
     });
 
     test('interactive controls are at least 44 px high', async ({ page }) => {

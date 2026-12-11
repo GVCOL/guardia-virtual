@@ -100,10 +100,11 @@ describe('build-policy.mjs', () => {
   };
   const on = { ...base, NEXT_PUBLIC_QUOTER_ENABLED: 'true' };
 
-  it('fails on the real draft when the quoter is enabled', () => {
-    const r = runScript([], on);
-    expect(r.code).not.toBe(0);
-    expect(r.stderr).toContain('Estado: BORRADOR');
+  it('builds the real reviewed policy when the quoter is enabled', () => {
+    const r = runScript([], { ...on, POLICY_EFFECTIVE_DATE: '2026-12-11' });
+    expect(r.code).toBe(0);
+    const meta = readFileSync(path.join(gen, 'policy-meta.ts'), 'utf8');
+    expect(meta).toMatch(/"2026-12-11-[0-9a-f]{8}"/);
   });
 
   it.each([
@@ -149,8 +150,11 @@ describe('build-policy.mjs', () => {
     );
   });
 
-  it('--check is strict even with the quoter disabled', () => {
-    expect(runScript(['--check'], base).code).not.toBe(0);
+  it('--check passes on the real reviewed policy even with the quoter disabled', () => {
+    expect(
+      runScript(['--check'], { ...base, POLICY_EFFECTIVE_DATE: '2026-12-11' })
+        .code,
+    ).toBe(0);
   });
 
   it('passes with the clean fixture and writes version and sha', () => {

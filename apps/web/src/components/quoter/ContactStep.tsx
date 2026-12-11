@@ -27,6 +27,12 @@ type Props = {
   state: QuoterState;
   onMunicipio: (m: string | undefined) => void;
   onSuccess: (r: Extract<QuoteResponse, { status: 'ok' }>) => void;
+  /** The prices the user saw. */
+  snapshotId: number;
+  /** The server answered 409: show the new prices before the user sends again. */
+  onPricesChanged: (
+    r: Extract<QuoteResponse, { status: 'prices_changed' }>,
+  ) => void;
 };
 
 const FIELD_ORDER = [
@@ -87,7 +93,7 @@ export function ContactStep(props: Props) {
         tabIndex={-1}
         className="text-headline-sm text-on-surface outline-none"
       >
-        Tus datos de contacto
+        Sus datos de contacto
       </h2>
       {siteKey ? (
         <ContactForm {...props} siteKey={siteKey} />
@@ -97,7 +103,7 @@ export function ContactStep(props: Props) {
             El envío en línea no está disponible en este momento.
           </p>
           <p className="mt-1 text-body-md text-on-surface-variant">
-            Puedes recibir tu cotización escribiéndonos por WhatsApp.
+            Puede recibir su cotización escribiéndonos por WhatsApp.
           </p>
           <div className="mt-4">
             <FallbackActions message={summaryMessage(props.state)} />
@@ -112,6 +118,8 @@ function ContactForm({
   state,
   onMunicipio,
   onSuccess,
+  snapshotId,
+  onPricesChanged,
   siteKey,
 }: Props & { siteKey: string }) {
   const {
@@ -134,7 +142,13 @@ function ContactForm({
   const [general, setGeneral] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<
-    'rate_limited' | 'network' | 'timeout' | 'error' | null
+    | 'rate_limited'
+    | 'network'
+    | 'timeout'
+    | 'error'
+    | 'prices_changed'
+    | 'unavailable'
+    | null
   >(null);
   const [focusReq, setFocusReq] = useState<{ id: string; n: number }>();
   const submitting = useRef(false);
@@ -164,12 +178,12 @@ function ContactForm({
 
   function extraErrors(): Partial<Record<FieldId, string>> {
     const e: Partial<Record<FieldId, string>> = {};
-    if (!state.municipio) e.municipio = 'Selecciona tu municipio';
+    if (!state.municipio) e.municipio = 'Seleccione su municipio';
     else if (otherDept)
       e.municipio = 'Solo cotizamos en línea para municipios de Antioquia';
     if (!token)
       e.turnstile =
-        'Espera a que termine la verificación de seguridad o recarga la página';
+        'Espere a que termine la verificación de seguridad o recargue la página';
     return e;
   }
 
@@ -199,6 +213,7 @@ function ContactForm({
         phone: values.phone.trim(),
       },
       consent: { accepted: true, policyVersion: POLICY_VERSION },
+      snapshotId,
       turnstileToken: token as string,
       website: values.website,
     };
@@ -228,6 +243,7 @@ function ContactForm({
       else setFocusReq((r) => ({ id: 'form-errors', n: (r?.n ?? 0) + 1 }));
       return;
     }
+    if (res.status === 'prices_changed') onPricesChanged(res);
     setFailure(res.status);
     setFocusReq((r) => ({ id: 'form-failure', n: (r?.n ?? 0) + 1 }));
   }
@@ -256,7 +272,7 @@ function ContactForm({
           className="rounded-lg border border-error bg-error-container p-4 text-on-error-container outline-none"
         >
           <p id="form-errors-title" className="text-label-md">
-            Revisa estos datos para continuar
+            Revise estos datos para continuar
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm">
             {orderedErrors.map((f) => (
@@ -293,7 +309,7 @@ function ContactForm({
           aria-describedby={describe('name')}
           {...register('name', {
             validate: (v) =>
-              v.trim().length >= 2 || 'Escribe tu nombre completo',
+              v.trim().length >= 2 || 'Escriba su nombre completo',
           })}
         />
         <FieldError id="name" message={errors.name} />
@@ -313,7 +329,7 @@ function ContactForm({
           {...register('email', {
             validate: (v) =>
               /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ||
-              'Escribe un correo válido',
+              'Escriba un correo válido',
           })}
         />
         <FieldError id="email" message={errors.email} />
@@ -337,7 +353,7 @@ function ContactForm({
                 (/^\+?[\d\s()-]+$/.test(v.trim()) &&
                   digits.length >= 7 &&
                   digits.length <= 15) ||
-                'Escribe un teléfono válido'
+                'Escriba un teléfono válido'
               );
             },
           })}
@@ -362,7 +378,7 @@ function ContactForm({
           }}
         >
           <option value="" disabled>
-            Selecciona tu municipio
+            Seleccione su municipio
           </option>
           {antioquiaMunicipios.map((m) => (
             <option key={m} value={m}>
@@ -379,7 +395,7 @@ function ContactForm({
             className="mt-3 rounded-lg border border-outline-variant bg-surface-container-lowest p-4"
           >
             <p className="text-body-md text-on-surface">
-              Por ahora solo atendemos en Antioquia. Escríbenos y revisamos tu
+              Por ahora solo atendemos en Antioquia. Escríbanos y revisamos su
               caso.
             </p>
             <div className="mt-3">
@@ -394,11 +410,16 @@ function ContactForm({
         data-testid="privacy-notice"
         className="text-body-sm text-on-surface-variant"
       >
-        {siteConfig.name} es responsable de tus datos. Los usamos solo para
-        preparar y enviarte esta cotización y para contactarte sobre ella; te
-        pedimos únicamente los datos mínimos necesarios y los conservamos 12
-        meses. Puedes consultar, corregir o suprimir tus datos escribiéndonos;
-        el detalle está en la{' '}
+        {siteConfig.name} es responsable de sus datos. Los usamos solo para
+        preparar y enviarle esta cotización y para contactarle sobre ella; le
+        pedimos únicamente los datos mínimos necesarios, no pedimos datos
+        sensibles y los conservamos 12 meses en un servidor en Alemania.
+        Responder es voluntario. Puede consultar, corregir o suprimir sus datos
+        y revocar su autorización{' '}
+        {siteConfig.email
+          ? `escribiendo a ${siteConfig.email}`
+          : 'escribiéndonos'}
+        ; el detalle está en la{' '}
         <a href={POLICY_PATH} className={policyLinkClass}>
           política de datos
         </a>
@@ -418,7 +439,7 @@ function ContactForm({
             {...register('consent', {
               validate: (v) =>
                 v ||
-                'Debes autorizar el tratamiento de tus datos para continuar',
+                'Debe autorizar el tratamiento de sus datos para continuar',
             })}
           />
           <label htmlFor="consent" className="text-body-md text-on-surface">
@@ -462,8 +483,12 @@ function ContactForm({
         >
           <p className="text-body-md">
             {failure === 'rate_limited'
-              ? 'Hiciste demasiados intentos. Espera un rato e inténtalo de nuevo, o escríbenos por WhatsApp.'
-              : 'No pudimos enviar tu cotización. Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.'}
+              ? 'Hizo demasiados intentos. Espere un rato e inténtelo de nuevo, o escríbanos por WhatsApp.'
+              : failure === 'prices_changed'
+                ? 'Los precios cambiaron mientras llenaba el formulario. Revise el nuevo valor arriba y vuelva a enviar.'
+                : failure === 'unavailable'
+                  ? 'Los precios se están actualizando. Escríbanos por WhatsApp y le cotizamos enseguida.'
+                  : 'No pudimos enviar su cotización. Revise su conexión e inténtelo de nuevo, o escríbanos por WhatsApp.'}
           </p>
           <div className="mt-3">
             <FallbackActions message={whatsapp} />
@@ -479,7 +504,9 @@ function ContactForm({
       >
         {sending
           ? 'Enviando...'
-          : failure && failure !== 'rate_limited'
+          : failure &&
+              failure !== 'rate_limited' &&
+              failure !== 'prices_changed'
             ? 'Reintentar'
             : 'Enviar cotización'}
       </button>

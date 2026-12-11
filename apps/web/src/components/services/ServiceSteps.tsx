@@ -4,19 +4,17 @@ type ServiceStepsProps = { steps: string[]; label: string };
 
 export function ServiceSteps({ steps, label }: ServiceStepsProps) {
   return (
-    <ol aria-label={label} className="grid gap-4 md:grid-cols-3">
+    <ol aria-label={label} className="grid gap-8 md:grid-cols-3">
       {steps.map((step, i) => (
         <li key={step} data-step className="h-full">
           <Reveal delay={i * 0.1} className="h-full">
-            <div className="flex h-full gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-6">
-              <span
-                aria-hidden="true"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-label-md text-on-primary"
-              >
-                {i + 1}
-              </span>
-              <p className="text-body-md text-on-surface">{step}</p>
-            </div>
+            <span
+              aria-hidden="true"
+              className="block text-headline-lg text-outline-variant"
+            >
+              {i + 1}
+            </span>
+            <p className="mt-2 text-body-md text-on-surface">{step}</p>
           </Reveal>
         </li>
       ))}

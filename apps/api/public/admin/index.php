@@ -75,6 +75,11 @@ $app = new AdminApp(
     PhpSessionStore::start(),
     $clock,
     $logger,
+    new \Guardia\Api\Pricing\PriceRepository($pdo),
+    \Guardia\Api\Pricing\Rules::load(GUARDIA_APP_ROOT . '/rules/cameras.json')['pricing']['minMarginPct'],
+    new \Guardia\Api\Repo\ReviewRepository($pdo),
+    new \Guardia\Api\Admin\QuoteFollowUp($pdo),
+    new \Guardia\Api\Admin\StatsQuery($pdo),
 );
 // REMOTE_ADDR only: forwarded-for headers are client-controlled and are never trusted.
 $response = $app->handle(

@@ -32,7 +32,7 @@ final class QuotePdfAttachmentTest extends TestCase
     {
         return ['publicId' => 'ABCDEFGH2345', 'createdAt' => new DateTimeImmutable('2026-12-05 10:30:00', new DateTimeZone('UTC')),
             'name' => 'Ana Pérez', 'email' => 'ana@example.com', 'phone' => '3001234567', 'municipio' => 'Medellín',
-            'property' => 'casa', 'zones' => ['patio', 'entrada'], 'cameras' => 3, 'level' => 'estandar'];
+            'property' => 'casa', 'zones' => ['patio', 'entrada'], 'cameras' => 3, 'level' => 'estandar', 'snapshotId' => 7];
     }
 
     private function notify(FakeMailer $mailer, QuotePdf|\Closure|null $pdf): bool
@@ -44,13 +44,13 @@ final class QuotePdfAttachmentTest extends TestCase
         $builder = new QuoteMailBuilder('https://example.com', 'Guardia Virtual', null,
             ['owner@example.com'], 'owner@example.com', __DIR__ . '/../../templates');
         $q = $this->quote();
-        $est = CameraEstimator::estimate(['property' => 'casa', 'zones' => $q['zones'], 'cameras' => 3, 'level' => 'estandar'], $this->rules);
+        $est = CameraEstimator::estimate(['property' => 'casa', 'zones' => $q['zones'], 'cameras' => 3, 'level' => 'estandar'], $this->rules, \Guardia\Api\Tests\Support\PriceFixtures::units());
         return (new MailQuoteNotifier($mailer, $builder, $logger, null, $pdf))->notify($q, $est);
     }
 
     private function real(): QuotePdf
     {
-        return new QuotePdf($this->rules, __DIR__ . '/../../templates');
+        return new QuotePdf($this->rules, __DIR__ . '/../../templates', snapshotFor: \Guardia\Api\Tests\Pdf\QuotePdfTest::snap());
     }
 
     private function split(FakeMailer $m): array
@@ -71,14 +71,14 @@ final class QuotePdfAttachmentTest extends TestCase
         $this->assertSame('cotizacion-guardia-virtual-ABCDEFGH2345.pdf', $a->name);
         $this->assertSame('application/pdf', $a->mime);
         $this->assertStringStartsWith('%PDF-', $a->bytes);
-        $this->assertStringContainsString('Adjuntamos tu cotización en PDF', $client->html);
-        $this->assertStringContainsString('Adjuntamos tu cotización en PDF', $client->text);
+        $this->assertStringContainsString('Adjuntamos su cotización en PDF', $client->html);
+        $this->assertStringContainsString('Adjuntamos su cotización en PDF', $client->text);
         $this->assertStringNotContainsString('Adjuntamos', $owners->html);
     }
 
     public function testRenderFailureSendsClientWithoutAttachmentAndLogsCleanly(): void
     {
-        $pdf = new QuotePdf($this->rules, __DIR__ . '/../../templates', logoPath: '/nonexistent/logo.jpg');
+        $pdf = new QuotePdf($this->rules, __DIR__ . '/../../templates', logoPath: '/nonexistent/logo.jpg', snapshotFor: \Guardia\Api\Tests\Pdf\QuotePdfTest::snap());
         $m = new FakeMailer();
         $this->assertTrue($this->notify($m, $pdf));
         [$owners, $client] = $this->split($m);

@@ -43,7 +43,7 @@ export function StepNav({ onBack, onNext, nextLabel, missing, aside }: Props) {
               onClick={onNext}
               disabled={Boolean(missing)}
               aria-describedby={missing ? 'step-missing' : undefined}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-8 py-3 text-label-md text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-8 py-3 text-label-md text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:hover:bg-surface-container-high"
             >
               {nextLabel} <span aria-hidden="true">&rarr;</span>
             </button>

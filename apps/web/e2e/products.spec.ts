@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test';
+import { hasPublished } from './sample-content';
 
 // The default project builds the real content (all drafts): empty state.
 // The fixtures project builds tests/fixtures/content (see playwright.config.ts).
 
 test.describe('empty catalog', () => {
   test.beforeEach(() => {
-    test.skip(test.info().project.name !== 'default');
+    test.skip(
+      test.info().project.name !== 'default' || hasPublished('products'),
+      'sample content is published',
+    );
   });
 
   test('shows the coming soon banner and no product links', async ({
@@ -37,12 +41,14 @@ test.describe('published catalog', () => {
     ).toBe(404);
   });
 
-  test('product without price shows Cotiza and no figure', async ({ page }) => {
+  test('product without price shows Cotizar and no figure', async ({
+    page,
+  }) => {
     await page.goto('/productos/');
     const card = page.locator('[data-product-card]', {
       hasText: 'Cámara de prueba sin precio',
     });
-    await expect(card).toContainText('Cotiza');
+    await expect(card).toContainText('Cotizar');
     await expect(card).not.toContainText('$');
     const priced = page.locator('[data-product-card]', {
       hasText: 'Cámara de prueba con precio',
@@ -107,20 +113,30 @@ test.describe('published catalog', () => {
     await expect(
       page.getByRole('navigation', { name: /ruta de navegación/i }),
     ).toBeVisible();
-    await expect(page.getByRole('main').locator('picture img')).toHaveCount(2);
+    // The first section is the product itself; "Otros productos" follows it.
+    const own = page.getByRole('main').locator('section').first();
+    await expect(own.locator('picture img')).toHaveCount(2);
     await expect(page.getByText('Resolución')).toBeVisible();
     await expect(page.getByText('$1.850.000')).toBeVisible();
     await expect(
-      page.getByRole('main').getByRole('link', { name: 'Cotizar' }),
+      page
+        .getByRole('main')
+        .getByRole('link', { name: 'Cotizar', exact: true }),
     ).toHaveAttribute('href', '/cotizar/?tipo=camaras');
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
   });
 
-  test('detail page without price shows Cotiza', async ({ page }) => {
+  test('detail page without price says the price is to be quoted', async ({
+    page,
+  }) => {
     await page.goto('/productos/fixture-camara-cotiza/');
-    await expect(page.getByRole('main')).toContainText('Cotiza');
-    await expect(page.getByRole('main')).not.toContainText('$');
+    const own = page.getByRole('main').locator('section').first();
+    await expect(own).toContainText('Precio a cotizar');
+    await expect(
+      own.getByRole('link', { name: 'Cotizar', exact: true }),
+    ).toBeVisible();
+    await expect(own).not.toContainText('$');
   });
 
   test('every product has a unique title', async ({ page }) => {

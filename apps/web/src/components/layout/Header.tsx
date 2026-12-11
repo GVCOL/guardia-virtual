@@ -8,6 +8,7 @@ const links = [
   { href: '/servicios/', label: 'Servicios' },
   { href: '/proyectos/', label: 'Proyectos' },
   { href: '/nosotros/', label: 'Nosotros' },
+  { href: '/contacto/', label: 'Contacto' },
 ];
 
 const focusRing =
@@ -30,12 +31,12 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur">
+    <header className="header-scroll sticky top-0 z-40 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-margin md:px-margin-desktop">
         <Link href="/" className={`shrink-0 rounded-sm ${focusRing}`}>
           {/* biome-ignore lint/performance/noImgElement: static export, plain img */}
           <img
-            src="/brand/logo-ojo-rojo-sin-eslogan.jpg"
+            src="/brand/logo-ojo-rojo-sin-eslogan.png"
             alt="Guardia Virtual, seguridad electrónica"
             width={140}
             height={41}
@@ -92,11 +93,22 @@ export function Header() {
         </button>
       </div>
 
-      {open && (
+      <div
+        aria-hidden="true"
+        className="scroll-progress absolute inset-x-0 bottom-[-1px] h-0.5 bg-primary-container"
+      />
+      <div
+        className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none md:hidden ${
+          open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+        }`}
+      >
         <nav
           id="mobile-menu"
           aria-label="Principal móvil"
-          className="border-t border-outline-variant bg-surface-container-lowest px-margin pb-5 pt-2 md:hidden"
+          inert={!open}
+          className={`overflow-hidden bg-surface-container-lowest px-margin ${
+            open ? 'border-t border-outline-variant pb-5 pt-2' : ''
+          }`}
         >
           <ul className="flex flex-col">
             {links.map((link) => (
@@ -119,7 +131,7 @@ export function Header() {
             Cotizar
           </Link>
         </nav>
-      )}
+      </div>
     </header>
   );
 }

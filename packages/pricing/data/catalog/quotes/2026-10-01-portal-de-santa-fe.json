@@ -1,0 +1,122 @@
+{
+  "id": "2026-10-01-portal-de-santa-fe",
+  "client": "Condominio Campestre Portal de Santa Fe",
+  "date": "2026-10-01",
+  "totalCop": 10498000,
+  "warrantyMonths": 12,
+  "payment": "50% al iniciar, 50% al entregar",
+  "lines": [
+    {
+      "item": "nvr-hik-16ch-poe-ds-7616ni-k2-16p",
+      "qty": 1,
+      "unitCop": 2200000
+    },
+    {
+      "item": "monitor-21-5-fhd-100hz",
+      "qty": 1,
+      "unitCop": 550000
+    },
+    {
+      "item": "cable-hdmi-3m-trenzado",
+      "qty": 1,
+      "unitCop": 70000
+    },
+    {
+      "item": "cam-ip-hik-ds-2cd1043g2-liu",
+      "qty": 7,
+      "unitCop": 350000
+    },
+    {
+      "item": "ups-oversea-2000",
+      "qty": 1,
+      "unitCop": 750000
+    },
+    {
+      "item": "disco-2tb",
+      "qty": 1,
+      "unitCop": 550000
+    },
+    {
+      "item": "switch-poe-8p-gigabit-administrable",
+      "qty": 1,
+      "unitCop": 350000
+    },
+    {
+      "item": "brazo-ajustable-camara-exterior",
+      "qty": 1,
+      "unitCop": 75000
+    },
+    {
+      "item": "rack-30x55x45",
+      "qty": 1,
+      "unitCop": 350000
+    },
+    {
+      "item": "cable-utp-cat6-ext-305m",
+      "qty": 2,
+      "unitCop": 850000
+    },
+    {
+      "item": "cable-utp-cat6-ext-100m",
+      "qty": 1,
+      "unitCop": 320000
+    },
+    {
+      "item": "cable-neopreno-100-cobre-metro",
+      "qty": 10,
+      "unitCop": 3000
+    },
+    {
+      "item": "tuberia-emt-3-4",
+      "qty": 1,
+      "unitCop": 70000
+    },
+    {
+      "item": "canaleta-plastica-40x25",
+      "qty": 1,
+      "unitCop": 40000
+    },
+    {
+      "item": "poste-madera-inmunizada-4m",
+      "qty": 2,
+      "unitCop": 150000
+    },
+    {
+      "item": "conector-rj45-cat6",
+      "qty": 20,
+      "unitCop": 2000
+    },
+    {
+      "item": "caja-plastica-10x10",
+      "qty": 10,
+      "unitCop": 15000
+    },
+    {
+      "item": "caja-plastica-20x20",
+      "qty": 2,
+      "unitCop": 30000
+    },
+    {
+      "item": "multitoma",
+      "qty": 1,
+      "unitCop": 35000
+    },
+    {
+      "item": "toma-sobreponer",
+      "qty": 9,
+      "unitCop": 12000
+    },
+    {
+      "item": "accesorios-electricos-varios-global",
+      "qty": 1,
+      "unitCop": 300000
+    },
+    {
+      "item": "instalacion-cctv-global",
+      "qty": 1,
+      "unitCop": 5500000,
+      "note": "7 camaras, incluye transporte"
+    }
+  ],
+  "totalNote": "El PDF imprime 10.498.000, que omite la linea de instalacion (5.500.000). La suma real de las lineas es 15.998.000."
+}

@@ -11,8 +11,8 @@ use PDO;
 use Throwable;
 
 /**
- * Retention purge. Deletes expired quotes (purge_after strictly before today),
- * then consents left without any quote, in bounded batches inside ONE
+ * Retention purge. Deletes expired quotes and non-published reviews (purge_after strictly before
+ * today), then consents left without any quote or review, in bounded batches inside ONE
  * transaction: any failure rolls everything back.
  */
 final class Purger
@@ -20,7 +20,7 @@ final class Purger
     public const BATCH = 500;
     public const RATE_LIMIT_DAYS = 2;
 
-    /** @return int quotes deleted + consents deleted */
+    /** @return int quotes + reviews + consents deleted */
     public static function run(PDO $pdo, DateTimeImmutable $today, int $batch = self::BATCH): int
     {
         if ($batch < 1) {
@@ -28,8 +28,10 @@ final class Purger
         }
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $quotes = $pdo->prepare('DELETE FROM quotes WHERE purge_after < ? LIMIT ' . $batch);
+        $reviews = $pdo->prepare('DELETE FROM reviews WHERE purge_after IS NOT NULL AND purge_after < ? LIMIT ' . $batch);
         $consents = $pdo->prepare(
-            'DELETE FROM consents WHERE NOT EXISTS (SELECT 1 FROM quotes q WHERE q.consent_id = consents.id) LIMIT ' . $batch
+            'DELETE FROM consents WHERE NOT EXISTS (SELECT 1 FROM quotes q WHERE q.consent_id = consents.id)'
+            . ' AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.consent_id = consents.id) LIMIT ' . $batch
         );
         $total = 0;
         $pdo->beginTransaction();
@@ -37,6 +39,11 @@ final class Purger
             do { // quotes first: consents are referenced by quotes (FK)
                 $quotes->execute([$today->format('Y-m-d')]);
                 $n = $quotes->rowCount();
+                $total += $n;
+            } while ($n >= $batch);
+            do {
+                $reviews->execute([$today->format('Y-m-d')]);
+                $n = $reviews->rowCount();
                 $total += $n;
             } while ($n >= $batch);
             do {

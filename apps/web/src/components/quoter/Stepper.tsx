@@ -15,6 +15,7 @@ export function Stepper({ current }: { current: 1 | 2 | 3 | 4 }) {
               aria-current={active ? 'step' : undefined}
               className="relative flex flex-1 flex-col items-center gap-2 text-center"
             >
+              {/* The line reaches the centre of both circles; the circles sit above it. */}
               {i > 0 && (
                 <span
                   aria-hidden="true"
@@ -22,7 +23,7 @@ export function Stepper({ current }: { current: 1 | 2 | 3 | 4 }) {
                 />
               )}
               <span
-                className={`relative inline-flex size-8 items-center justify-center rounded-full text-label-md ${
+                className={`relative z-10 inline-flex size-8 items-center justify-center rounded-full text-label-md ${
                   active
                     ? 'bg-primary-container text-on-primary ring-4 ring-primary-fixed'
                     : done

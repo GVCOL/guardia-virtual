@@ -1,21 +1,11 @@
 import municipiosJson from '../data/antioquia-municipios.json';
 import rulesJson from '../rules/cameras.json';
+import { QuoteInputError } from './errors';
+import { assertPriceMap, type PriceMap } from './prices';
 import { type PricingRules, pricingRulesSchema } from './rules-schema';
-import type {
-  CameraQuoteInput,
-  Estimate,
-  QuoteInputErrorCode,
-  ZoneId,
-} from './types';
+import type { CameraQuoteInput, Estimate, Level, ZoneId } from './types';
 
-export class QuoteInputError extends Error {
-  readonly code: QuoteInputErrorCode;
-  constructor(code: QuoteInputErrorCode, message?: string) {
-    super(message ?? code);
-    this.name = 'QuoteInputError';
-    this.code = code;
-  }
-}
+export { QuoteInputError };
 
 export const antioquiaMunicipios: string[] = municipiosJson;
 
@@ -29,6 +19,7 @@ const has = (o: object, k: unknown): boolean =>
 export function estimateCameras(
   input: CameraQuoteInput,
   rules: PricingRules,
+  prices: PriceMap,
 ): Estimate {
   const { property, zones, cameras, level } = input as unknown as Record<
     string,
@@ -49,6 +40,7 @@ export function estimateCameras(
   )
     throw new QuoteInputError('cameras_out_of_range');
 
+  assertPriceMap(prices);
   const n = cameras as number;
   const lv = rules.levels[level as keyof PricingRules['levels']];
   const pct = Math.round(
@@ -56,12 +48,13 @@ export function estimateCameras(
       property as keyof PricingRules['propertyMultiplier']
     ] * 100,
   );
-  const subtotal = n * (lv.cameraUnitCop + lv.installPerCameraCop);
+  const cameraUnit = prices[`camara_${level as Level}`];
+  const recorder = prices[`grabador_${level as Level}`];
+  const subtotal = n * (cameraUnit + lv.installPerCameraCop);
   // Integer math: (subtotal * pct / 100 + recorder) rounded up to a multiple of 1000.
   const totalCop =
-    Math.ceil((subtotal * pct + lv.recorderBaseCop * 100) / 100_000) * 1000;
-  const equipment = Math.floor((n * lv.cameraUnitCop * pct) / 100);
-  const recorder = lv.recorderBaseCop;
+    Math.ceil((subtotal * pct + recorder * 100) / 100_000) * 1000;
+  const equipment = Math.floor((n * cameraUnit * pct) / 100);
   return {
     totalCop,
     breakdown: [

@@ -53,7 +53,7 @@ test.describe('without contact env vars', () => {
     await page.goto('/contacto/');
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(
-      'Contacto',
+      '¿En qué le ayudamos?',
     );
     await expect(main.getByRole('status')).toContainText(
       /estamos habilitando/i,
@@ -117,7 +117,7 @@ test.describe('with contact env vars', () => {
 
   test('floating WhatsApp button is present and safe', async ({ page }) => {
     await page.goto('/contacto/');
-    const fab = page.getByRole('link', { name: 'Escríbenos por WhatsApp' });
+    const fab = page.getByRole('link', { name: 'Escríbanos por WhatsApp' });
     await expect(fab).toHaveCount(1);
     await expect(fab).toHaveAttribute('rel', 'noopener noreferrer');
   });

@@ -8,6 +8,7 @@ use Closure;
 use DateTimeImmutable;
 use Guardia\Api\Log\Logger;
 use Guardia\Api\Mail\QuoteNotifier;
+use Guardia\Api\Pricing\PriceBook;
 use Guardia\Api\Repo\QuoteRepository;
 use PDO;
 use Throwable;
@@ -18,7 +19,7 @@ final class QuoteController
     private readonly QuoteRepository $repo;
 
     /**
-     * @param Closure(array, array): array $estimator
+     * @param Closure(array, array, array): array $estimator
      * @param list<string> $municipios
      * @param array<string, string> $policyVersions version => sha256
      * @param Closure(): DateTimeImmutable $clock
@@ -28,6 +29,7 @@ final class QuoteController
         PDO $pdo,
         private readonly Closure $estimator,
         private readonly array $rules,
+        private readonly PriceBook $priceBook,
         array $municipios,
         private readonly TurnstileVerifier $turnstile,
         private readonly RateLimiter $rateLimiter,
@@ -71,17 +73,23 @@ final class QuoteController
             return ['status' => 422, 'body' => ['ok' => false, 'errors' => $errors]];
         }
 
+        // Prices before Turnstile: when they are unavailable the token must not be spent.
+        $resolved = $this->resolvePrices($d['snapshotId'], $now);
+        if (isset($resolved['response'])) {
+            return $resolved['response'];
+        }
+
         // Only after local validation, so a fixable form error does not consume the token.
         if (!$this->turnstile->verify($d['turnstileToken'], $ip)) {
             return ['status' => 422, 'body' => ['ok' => false, 'errors' => [
-                'turnstileToken' => 'No pudimos verificar que eres una persona, intenta de nuevo',
+                'turnstileToken' => 'No pudimos verificar que es una persona, inténtelo de nuevo',
             ]]];
         }
 
         // The estimate is always computed here; any client 'estimate' is ignored.
         $estimate = ($this->estimator)([
             'property' => $d['property'], 'zones' => $d['zones'], 'cameras' => $d['cameras'], 'level' => $d['level'],
-        ], $this->rules);
+        ], $this->rules, $resolved['snapshot']['units']);
 
         try {
             $quoteId = $this->repo->create(
@@ -91,6 +99,7 @@ final class QuoteController
                     'ipHash' => $ipHash,
                 ],
                 $d + ['estimateCop' => $estimate['totalCop'], 'rulesVersion' => $estimate['rulesVersion']],
+                $resolved['snapshot']['id'],
                 $now,
                 $this->idGenerator,
             );
@@ -104,7 +113,11 @@ final class QuoteController
         if ($this->notifier !== null) {
             try {
                 $notified = $this->notifier->notify(
-                    $d + ['publicId' => $quoteId, 'createdAt' => $now],
+                    $d + [
+                        'publicId' => $quoteId, 'createdAt' => $now, 'snapshotId' => $resolved['snapshot']['id'],
+                        'priceDate' => \Guardia\Api\Pricing\LocalDate::format($resolved['snapshot']['publishedAt']),
+                        'validUntil' => \Guardia\Api\Pricing\LocalDate::format($now, (int) $this->rules['pricing']['quoteValidDays']),
+                    ],
                     $estimate,
                 );
             } catch (Throwable) {
@@ -119,6 +132,28 @@ final class QuoteController
 
         return ['status' => 201, 'body' => [
             'ok' => true, 'quoteId' => $quoteId, 'estimate' => $estimate, 'notified' => $notified,
+            'snapshotId' => $resolved['snapshot']['id'],
         ]];
+    }
+
+    /**
+     * @return array{snapshot: array}|array{response: array{status: int, body: array<string, mixed>}}
+     */
+    private function resolvePrices(?int $clientSnapshotId, DateTimeImmutable $now): array
+    {
+        try {
+            $r = $this->priceBook->forQuote($clientSnapshotId, $now);
+        } catch (Throwable) {
+            $this->logger->event('prices_lookup_failed');
+            return ['response' => ['status' => 500, 'body' => ['ok' => false, 'error' => 'server_error']]];
+        }
+        if ($r['status'] === 'unavailable') {
+            $this->logger->event('prices_unavailable');
+            return ['response' => ['status' => 503, 'body' => ['ok' => false, 'error' => 'prices_unavailable']]];
+        }
+        if ($r['status'] === 'changed') {
+            return ['response' => ['status' => 409, 'body' => ['ok' => false, 'error' => 'prices_changed'] + PriceBook::publicPayload($r['snapshot'])]];
+        }
+        return ['snapshot' => $r['snapshot']];
     }
 }

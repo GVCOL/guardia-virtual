@@ -28,6 +28,9 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      # Production dependencies only: the open glob advisory is a dev tool (docs/security-notes.md).
+      - name: Audit npm dependencies
+        run: pnpm audit --prod --audit-level high
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
@@ -35,7 +38,6 @@ jobs:
 
       # CI builds with the default env (quoter off): no file may carry quoter code.
       - name: Check quoter excluded
-        if: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED != 'true' }}
         run: pnpm --filter @guardia/web check:quoter-excluded
 
       - name: Install Playwright browser
@@ -101,6 +103,8 @@ jobs:
           tools: composer:v2
 
       - run: composer install --no-interaction --prefer-dist
+      - name: Audit composer dependencies
+        run: composer audit --locked
       - run: vendor/bin/phpunit --fail-on-skipped
       - name: backup.sh (stubbed binaries)
         working-directory: .

@@ -20,11 +20,15 @@ api="$work/api"; pricing="$work/pricing"
 mkdir -p "$api/public/admin" "$api/src/Http" "$api/templates" "$api/migrations" "$api/bin" "$api/tests" \
   "$api/vendor/bin" "$api/vendor/phpmailer/phpmailer/src" "$api/rules" "$api/data" "$pricing/rules" "$pricing/data"
 echo '<?php // quote' > "$api/public/quote.php"
+echo '<?php // prices' > "$api/public/prices.php"
 echo 'Options -Indexes' > "$api/public/.htaccess"
 echo '<?php // admin' > "$api/public/admin/index.php"
 echo 'Options -Indexes' > "$api/public/admin/.htaccess"
 echo 'body{}' > "$api/public/admin/admin.css"
+echo png > "$api/public/admin/logo.png"
 echo '<?php // src' > "$api/src/Http/A.php"
+# Real classes named Config*.php must pass the config*.php guard (it is case-sensitive).
+echo '<?php // class' > "$api/src/Config.php"; echo '<?php // class' > "$api/src/ConfigException.php"
 echo 'tpl' > "$api/templates/a.php"
 echo 'select 1;' > "$api/migrations/001_a.sql"
 for f in migrate.php purge.php backup-dump.php dump-sql.php create-admin.php subject-request.php dev-serve.php dev test-db; do echo x > "$api/bin/$f"; done
@@ -44,7 +48,7 @@ out="$work/out"
 check "assemble produced the public tree" '[ -f "$out/public/quote.php" ]'
 pub="$out/public"; app="$out/app"
 
-for f in quote.php .htaccess app-root.php admin/index.php admin/.htaccess admin/admin.css; do check "public has $f" '[ -f "$pub/$f" ]'; done
+for f in quote.php prices.php .htaccess app-root.php admin/index.php admin/.htaccess admin/admin.css admin/logo.png; do check "public has $f" '[ -f "$pub/$f" ]'; done
 for f in src/Http/A.php vendor/autoload.php vendor/phpmailer/phpmailer/src/PHPMailer.php templates/a.php \
   migrations/001_a.sql bin/migrate.php bin/purge.php bin/backup-dump.php bin/dump-sql.php bin/create-admin.php bin/subject-request.php \
   rules/cameras.json data/antioquia-municipios.json composer.json composer.lock; do
@@ -58,6 +62,7 @@ for f in tests phpunit.xml .phpunit.result.cache config.php config.example.php C
   check "app lacks $f" '[ ! -e "$app/$f" ]'
   check "public lacks $f" '[ ! -e "$pub/$f" ]'
 done
+check "keeps the Config classes" '[ -f "$app/src/Config.php" ] && [ -f "$app/src/ConfigException.php" ]'
 check "no config.php anywhere" '[ -z "$(find "$out" -name config.php)" ]'
 check "no dotfiles except the two .htaccess" '[ -z "$(find "$out" -name ".*" ! -name . ! -path "$pub/.htaccess" ! -path "$pub/admin/.htaccess")" ]'
 check "admin has no app-root.php" '[ ! -e "$pub/admin/app-root.php" ]'

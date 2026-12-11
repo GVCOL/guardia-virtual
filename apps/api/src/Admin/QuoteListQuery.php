@@ -15,17 +15,17 @@ final class QuoteListQuery
     public const MAX_SEARCH_CHARS = 100;
 
     private const COLUMNS = 'public_id, created_at, kind, property, zones, cameras, level, estimate_cop,'
-        . ' rules_version, municipio, name, email, phone, status, purge_after';
+        . ' rules_version, municipio, name, email, phone, status, follow_up, admin_note, purge_after';
 
     public function __construct(private readonly PDO $pdo)
     {
     }
 
     /** @return array{rows: list<array<string, mixed>>, total: int} */
-    public function page(int $page, ?string $search): array
+    public function page(int $page, ?string $search, ?string $followUp = null): array
     {
         $page = max(1, $page);
-        [$where, $params] = $this->where($search);
+        [$where, $params] = $this->where($search, $followUp);
         $count = $this->pdo->prepare('SELECT COUNT(*) FROM quotes' . $where);
         $count->execute($params);
         $total = (int) $count->fetchColumn();
@@ -36,9 +36,9 @@ final class QuoteListQuery
     }
 
     /** @return list<array<string, mixed>> */
-    public function forExport(?string $search, int $cap = self::EXPORT_CAP): array
+    public function forExport(?string $search, int $cap = self::EXPORT_CAP, ?string $followUp = null): array
     {
-        [$where, $params] = $this->where($search);
+        [$where, $params] = $this->where($search, $followUp);
         return $this->select($where, $params, max(1, $cap), 0);
     }
 
@@ -60,19 +60,23 @@ final class QuoteListQuery
     }
 
     /** @return array{0: string, 1: list<string>} */
-    private function where(?string $search): array
+    private function where(?string $search, ?string $followUp = null): array
     {
         $search = trim((string) $search);
-        if ($search === '') {
-            return ['', []];
+        $clauses = [];
+        $params = [];
+        if ($search !== '') {
+            $like = '%' . self::escapeLike(mb_substr($search, 0, self::MAX_SEARCH_CHARS, 'UTF-8')) . '%';
+            // '!' as escape character: unlike '\\' it means the same with and without NO_BACKSLASH_ESCAPES.
+            $esc = " ESCAPE '!'";
+            $clauses[] = '(email LIKE ?' . $esc . ' OR name LIKE ?' . $esc . ' OR municipio LIKE ?' . $esc . ')';
+            array_push($params, $like, $like, $like);
         }
-        $like = '%' . self::escapeLike(mb_substr($search, 0, self::MAX_SEARCH_CHARS, 'UTF-8')) . '%';
-        // '!' as escape character: unlike '\\' it means the same with and without NO_BACKSLASH_ESCAPES.
-        $esc = " ESCAPE '!'";
-        return [
-            ' WHERE email LIKE ?' . $esc . ' OR name LIKE ?' . $esc . ' OR municipio LIKE ?' . $esc,
-            [$like, $like, $like],
-        ];
+        if ($followUp !== null && in_array($followUp, QuoteFollowUp::STATES, true)) {
+            $clauses[] = 'follow_up = ?';
+            $params[] = $followUp;
+        }
+        return [$clauses === [] ? '' : ' WHERE ' . implode(' AND ', $clauses), $params];
     }
 
     /**

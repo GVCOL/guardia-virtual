@@ -19,3 +19,21 @@
 ## Vista de administración
 
 La vista de administración (`/api/admin/`) queda activa apenas se despliega el árbol del API y existe un administrador, con independencia de `NEXT_PUBLIC_QUOTER_ENABLED`. Es intencional: los dueños deben poder consultar las cotizaciones guardadas. No contiene datos mientras no existan cotizaciones.
+
+## Revisión de seguridad (2026-12-06)
+
+Alcance: sitio estático, API PHP, vista de administración, CI/CD, dependencias e historial de git. Sin pruebas contra el hosting real: todo lo que depende de LiteSpeed sigue en los checklists de lanzamiento.
+
+**Sin hallazgos en:** consultas preparadas, validación de entrada y recálculo del precio en servidor, límite de peticiones (falla cerrado), Turnstile con TLS verificado, anti-CSRF y sesiones `__Host-` de la vista de administración, escape en plantillas, neutralización de fórmulas en el CSV, respaldos cifrados con clave pública, GitHub Actions fijadas por SHA, y ningún secreto en el historial.
+
+**Corregido en esta revisión**
+- El sitio no enviaba HSTS, y `api/admin/.htaccess` depende de él (confía en `X-Forwarded-Proto`). Ahora `public/.htaccess` envía HSTS (6 meses, sin `includeSubDomains`), `X-Frame-Options: SAMEORIGIN` y `Cross-Origin-Resource-Policy`.
+- El sitio no tenía CSP. Ahora se envía solo en las páginas `.html` (las respuestas PHP llevan las suyas). Probada en un navegador contra todas las rutas y el cotizador con Turnstile: cero violaciones. Usa `'unsafe-inline'` en scripts porque Next inyecta su arranque en línea; endurecerlo con hashes requeriría un paso extra en el build.
+- CI ahora ejecuta `pnpm audit --prod` y `composer audit --locked`, y hay Dependabot semanal con espera de 3 días.
+
+**Riesgos aceptados o pendientes**
+- La vista de administración no tiene segundo factor. Mitigación gratuita recomendada: proteger `api/admin/` con contraseña desde el panel del hosting ("Proteger directorios con contraseña"), además de la contraseña de la aplicación.
+- El bloqueo de inicio de sesión es por IP: varios dueños detrás de la misma IP comparten el límite.
+- `glob` (advisory moderado) sigue solo en herramientas de desarrollo; ver arriba.
+- Si se activa la analítica, hay que agregar su dominio a `script-src` y `connect-src` de la CSP.
+- Falta `security.txt` (requiere un correo de contacto de seguridad definido por los dueños).

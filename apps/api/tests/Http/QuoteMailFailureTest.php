@@ -12,6 +12,9 @@ use Guardia\Api\Log\Logger;
 use Guardia\Api\Mail\MailQuoteNotifier;
 use Guardia\Api\Mail\QuoteMailBuilder;
 use Guardia\Api\Pricing\CameraEstimator;
+use Guardia\Api\Pricing\PriceBook;
+use Guardia\Api\Pricing\PriceRepository;
+use Guardia\Api\Tests\Support\PriceFixtures;
 use Guardia\Api\Pricing\Rules;
 use Guardia\Api\Tests\Support\DbTestCase;
 use Guardia\Api\Tests\Support\FakeMailer;
@@ -25,7 +28,7 @@ final class QuoteMailFailureTest extends DbTestCase
     /** @var list<string> */
     private array $logs = [];
 
-    private function dispatch(FakeMailer $mailer, ?\Closure $clock = null): array
+    private function dispatch(FakeMailer $mailer, ?\Closure $clock = null, ?\Closure $pdf = null): array
     {
         $this->logs = [];
         $logger = new Logger(function (string $l): void {
@@ -33,10 +36,12 @@ final class QuoteMailFailureTest extends DbTestCase
         });
         $builder = new QuoteMailBuilder('https://example.com', 'Guardia Virtual', null,
             ['owner@example.com'], 'owner@example.com', __DIR__ . '/../../templates');
+        PriceFixtures::seed($this->pdo);
         $controller = new QuoteController(
             pdo: $this->pdo,
             estimator: CameraEstimator::estimate(...),
             rules: Rules::load(Paths::RULES),
+            priceBook: new PriceBook(new PriceRepository($this->pdo), 3),
             municipios: json_decode((string) file_get_contents(Paths::MUNICIPIOS), true, 512, JSON_THROW_ON_ERROR),
             turnstile: new FakeTurnstile(),
             rateLimiter: new RateLimiter($this->pdo, 5),
@@ -45,7 +50,7 @@ final class QuoteMailFailureTest extends DbTestCase
             policyVersions: ['2026-12' => self::SHA],
             ipHashSecret: 'test-secret-test-secret-test-secret-123',
             logger: $logger,
-            notifier: new MailQuoteNotifier($mailer, $builder, $logger, $clock),
+            notifier: new MailQuoteNotifier($mailer, $builder, $logger, $clock, $pdf),
         );
         return $controller->handle([
             'kind' => 'cameras',
@@ -69,6 +74,24 @@ final class QuoteMailFailureTest extends DbTestCase
         foreach (['ana@example.com', 'owner@example.com', '3001234567', 'Ana', 'Pérez', '300 123'] as $pii) {
             $this->assertStringNotContainsString($pii, $dump);
         }
+    }
+
+    public function testPdfRenderFailureStillStoresQuoteAnd201AndSendsMailWithoutAttachment(): void
+    {
+        $mailer = new FakeMailer([true]);
+        $r = $this->dispatch($mailer, null, static function (): string {
+            throw new \RuntimeException('render failed for ana@example.com');
+        });
+        $this->assertSame(201, $r['status']);
+        $this->assertTrue($r['body']['ok']);
+        $this->assertSame('notified', $this->quoteStatus());
+        $this->assertSame(1, (int) $this->pdo->query('SELECT COUNT(*) FROM quotes')->fetchColumn());
+        $this->assertNotEmpty($mailer->sent);
+        foreach ($mailer->sent as $m) {
+            $this->assertSame([], $m->attachments);
+        }
+        $this->assertStringContainsString('pdf_render_failed id=ABCDEFGH2345', implode("\n", $this->logs));
+        $this->assertLogsClean();
     }
 
     public function testBothSentMarksNotified(): void

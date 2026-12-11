@@ -26,6 +26,8 @@ final class CsvExporter
         'level' => ['Nivel', false],
         'estimate_cop' => ['Total estimado COP', true],
         'status' => ['Estado', false],
+        'follow_up' => ['Seguimiento', false],
+        'admin_note' => ['Nota interna', false],
     ];
 
     /** @param list<array<string, mixed>> $rows */

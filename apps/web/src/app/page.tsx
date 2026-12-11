@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { CtaBand } from '../components/home/CtaBand';
-import { FeaturedProducts } from '../components/home/FeaturedProducts';
 import { Hero } from '../components/home/Hero';
-import { ServicesPreview } from '../components/home/ServicesPreview';
-import { TrustPoints } from '../components/home/TrustPoints';
+import { ProjectsPreview } from '../components/home/ProjectsPreview';
+import { Segments } from '../components/home/Segments';
+import { Stats } from '../components/home/Stats';
+import { Testimonials } from '../components/home/Testimonials';
+import { averageRating, getProjects, getReviews } from '../content/load';
 import {
   buildLocalBusinessJsonLd,
   pageMetadata,
@@ -29,13 +31,16 @@ export default function Home() {
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: inline JSON-LD data, not executable; `<` is escaped by serializeJsonLd and the content is built from static config.
         dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(buildLocalBusinessJsonLd()),
+          __html: serializeJsonLd(
+            buildLocalBusinessJsonLd(undefined, averageRating(getReviews())),
+          ),
         }}
       />
       <Hero />
-      <TrustPoints />
-      <ServicesPreview />
-      <FeaturedProducts />
+      <Segments />
+      <Stats />
+      <ProjectsPreview projects={getProjects()} />
+      <Testimonials reviews={getReviews()} />
       <CtaBand />
     </div>
   );

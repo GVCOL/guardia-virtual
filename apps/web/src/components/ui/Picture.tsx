@@ -27,6 +27,17 @@ export function Picture({
   if (!decorative && alt.trim() === '') {
     throw new Error(`Picture: image "${name}" needs a non-empty alt text.`);
   }
+  // Placeholder photos only preview the design: a real deploy refuses them
+  // (same rule as content images), unless ALLOW_PLACEHOLDERS=true on purpose.
+  if (
+    name.startsWith('placeholder/') &&
+    process.env.NEXT_PUBLIC_SITE_URL &&
+    process.env.ALLOW_PLACEHOLDERS !== 'true'
+  ) {
+    throw new Error(
+      `Picture: placeholder image "${name}" cannot be deployed. Replace it with a real photo.`,
+    );
+  }
   const entry = getImageManifest()[name];
   if (!entry) {
     throw new Error(

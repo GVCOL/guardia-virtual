@@ -50,6 +50,8 @@ final class AdminAppTest extends DbTestCase
             $this->session,
             $clock,
             $logger,
+            new \Guardia\Api\Pricing\PriceRepository($this->pdo),
+            10,
         );
     }
 
@@ -165,14 +167,15 @@ final class AdminAppTest extends DbTestCase
         $this->assertStringContainsString('secret-client@example.com', $list->body);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $list->body);
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $list->body);
-        $this->assertStringNotContainsString('<img', $list->body);
+        $this->assertStringNotContainsString('<img src=x', $list->body);
+        $this->assertStringContainsString('&lt;img src=x', $list->body);
         $this->assertStringContainsString('1.234.567', $list->body);
 
         $detail = $this->get(['a' => 'detail', 'id' => $this->quoteId]);
         $this->assertSame(200, $detail->status);
         $this->assertStringContainsString('&lt;script&gt;', $detail->body);
         $this->assertStringNotContainsString('<script>', $detail->body);
-        $this->assertStringNotContainsString('<img', $detail->body);
+        $this->assertStringNotContainsString('<img src=x', $detail->body);
         $this->assertSame(404, $this->get(['a' => 'detail', 'id' => 'nope'])->status);
         $this->assertContains('guardia: admin.login_success', $this->log);
     }
@@ -244,7 +247,7 @@ final class AdminAppTest extends DbTestCase
     public function testAdminTemplatesOnlyOutputThroughEscapeHelper(): void
     {
         $files = glob(__DIR__ . '/../../templates/admin/*.php');
-        $this->assertCount(4, $files);
+        $this->assertCount(11, $files);
         foreach ($files as $f) {
             $src = (string) file_get_contents($f);
             $this->assertDoesNotMatchRegularExpression('/\becho\b|\bprint\b|<script|style=/i', $src, $f);

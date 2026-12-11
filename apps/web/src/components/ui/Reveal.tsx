@@ -3,7 +3,28 @@
 import { useInView, useReducedMotion } from 'motion/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-type RevealProps = { children: ReactNode; delay?: number; className?: string };
+type Variant = 'up' | 'left' | 'right' | 'zoom';
+
+type RevealProps = {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+  /** Direction the content enters from. Defaults to 'up'. */
+  variant?: Variant;
+};
+
+const hiddenClass: Record<Variant, string> = {
+  up: 'translate-y-5 opacity-0',
+  left: '-translate-x-8 opacity-0',
+  right: 'translate-x-8 opacity-0',
+  zoom: 'scale-95 opacity-0',
+};
+const shownClass: Record<Variant, string> = {
+  up: 'translate-y-0 opacity-100',
+  left: 'translate-x-0 opacity-100',
+  right: 'translate-x-0 opacity-100',
+  zoom: 'scale-100 opacity-100',
+};
 
 /**
  * Fades and slides content in once when it enters the viewport.
@@ -11,7 +32,12 @@ type RevealProps = { children: ReactNode; delay?: number; className?: string };
  * hydration the element is hidden only if it is below the fold and the user
  * has not asked for reduced motion; it then reveals itself on scroll.
  */
-export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
+export function Reveal({
+  children,
+  delay = 0,
+  className = '',
+  variant = 'up',
+}: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
@@ -33,7 +59,7 @@ export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
       data-reveal=""
       data-hydrated={ready ? '' : undefined}
       className={`transition duration-700 ease-out motion-reduce:transition-none ${
-        hidden ? 'translate-y-5 opacity-0' : 'translate-y-0 opacity-100'
+        hidden ? hiddenClass[variant] : shownClass[variant]
       } ${className}`}
       style={delay ? { transitionDelay: `${delay}s` } : undefined}
     >

@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "version": "2026-12-10",
+    "note": "Estimado desde las cotizaciones Los Almendros (analogico) y Portal de Santa Fe (IP). Cables: metros por camara estimados. miscMaterialsPct cubre postes, tuberia, canaleta, tomas y cajas extra."
+  },
+  "laborPct": 52,
+  "miscMaterialsPct": 5,
+  "technologies": {
+    "analogico": {
+      "label": "Analogico HD-TVI",
+      "maxCameras": 32,
+      "perCamera": [
+        {
+          "item": "cam-hik-ds-2ce16k0t-lfs",
+          "qty": 1
+        },
+        {
+          "item": "video-balun-8mp",
+          "qty": 1
+        },
+        {
+          "item": "adaptador-12v-2a-regleta",
+          "qty": 1
+        },
+        {
+          "item": "caja-paso-10x10-ip55",
+          "qty": 1
+        },
+        {
+          "item": "accesorios-electricos-varios-unidad",
+          "qty": 1
+        },
+        {
+          "item": "cable-utp-cat5e-ext-305m",
+          "meters": 40
+        },
+        {
+          "item": "cable-neopreno-2x22-rollo-700m",
+          "meters": 40
+        }
+      ],
+      "fixed": [
+        {
+          "item": "dvr-hik-32ch-ids-7332huhi-m4s",
+          "qty": 1
+        },
+        {
+          "item": "monitor-hik-32-ds-d5032f3-1v0s",
+          "qty": 1
+        },
+        {
+          "item": "disco-6tb-seagate-skyhawk",
+          "qty": 1
+        },
+        {
+          "item": "ups-hik-3000va",
+          "qty": 1
+        },
+        {
+          "item": "rack-metalico-7ru-52x52",
+          "qty": 1
+        },
+        {
+          "item": "cable-hdmi-4k-15m",
+          "qty": 1
+        }
+      ]
+    },
+    "ip": {
+      "label": "IP PoE 4 MP",
+      "maxCameras": 16,
+      "perCamera": [
+        {
+          "item": "cam-ip-hik-ds-2cd1043g2-liu",
+          "qty": 1
+        },
+        {
+          "item": "caja-plastica-10x10",
+          "qty": 1
+        },
+        {
+          "item": "conector-rj45-cat6",
+          "qty": 2
+        },
+        {
+          "item": "accesorios-electricos-varios-unidad",
+          "qty": 1
+        },
+        {
+          "item": "cable-utp-cat6-ext-305m",
+          "meters": 50
+        }
+      ],
+      "perGroup": [
+        {
+          "item": "switch-poe-8p-gigabit-administrable",
+          "per": 8,
+          "qty": 1
+        }
+      ],
+      "fixed": [
+        {
+          "item": "nvr-hik-16ch-poe-ds-7616ni-k2-16p",
+          "qty": 1
+        },
+        {
+          "item": "monitor-21-5-fhd-100hz",
+          "qty": 1
+        },
+        {
+          "item": "cable-hdmi-3m-trenzado",
+          "qty": 1
+        },
+        {
+          "item": "disco-2tb",
+          "qty": 1
+        },
+        {
+          "item": "ups-oversea-2000",
+          "qty": 1
+        },
+        {
+          "item": "rack-30x55x45",
+          "qty": 1
+        }
+      ]
+    }
+  }
+}

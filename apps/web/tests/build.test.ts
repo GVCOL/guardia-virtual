@@ -38,6 +38,24 @@ describe('static export', () => {
     expect(htaccess).toContain('RewriteCond %{HTTP:X-Forwarded-SSL} !on');
   });
 
+  it('sends HSTS, framing and CSP headers (CSP only on html)', () => {
+    const htaccess = readFileSync(path.join(out, '.htaccess'), 'utf8');
+    expect(htaccess).toMatch(
+      /Header always set Strict-Transport-Security "max-age=\d{7,}"/,
+    );
+    expect(htaccess).toContain(
+      'Header always set X-Frame-Options "SAMEORIGIN"',
+    );
+    const csp = htaccess.match(
+      /<FilesMatch "\\\.html\$">\s*Header set Content-Security-Policy "([^"]+)"/,
+    )?.[1];
+    expect(csp).toBeDefined();
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).not.toMatch(/\*|unsafe-eval/);
+  });
+
   it('denies public access to the deploy state file', () => {
     const htaccess = readFileSync(path.join(out, '.htaccess'), 'utf8');
     expect(htaccess).toMatch(/<Files "\.ftp-deploy-sync-state\.json">/);

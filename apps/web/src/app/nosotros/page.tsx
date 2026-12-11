@@ -1,69 +1,146 @@
 import type { Metadata } from 'next';
 import { CtaBand } from '../../components/home/CtaBand';
-import { PinIcon, UsersIcon, WrenchIcon } from '../../components/home/Icons';
-import { Section } from '../../components/ui/Section';
+import { ShieldIcon, UsersIcon, WrenchIcon } from '../../components/home/Icons';
+import { Picture } from '../../components/ui/Picture';
+import { Reveal } from '../../components/ui/Reveal';
 import { pageMetadata } from '../../lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Nosotros',
   description:
-    'Guardia Virtual: venta, instalación y soporte hechos directamente por sus dueños, con cobertura en Antioquia.',
+    'Guardia Virtual: seguridad electrónica y tecnología desde 2020. Venta, instalación y soporte hechos por sus dueños en Antioquia.',
   path: '/nosotros/',
 });
 
-const points = [
+const values = [
   {
-    icon: <UsersIcon />,
-    title: 'Hecho por los dueños',
-    text: 'La venta, la instalación y el soporte los hacemos nosotros mismos, sin intermediarios.',
+    icon: UsersIcon,
+    title: 'Cerca de usted',
+    text: 'Le atienden las mismas personas que instalan.',
   },
   {
-    icon: <WrenchIcon />,
-    title: 'Instalación incluida',
-    text: 'Toda cotización incluye la instalación de los equipos.',
+    icon: WrenchIcon,
+    title: 'Hecho bien desde el principio',
+    text: 'Cableado limpio y configuración cuidadosa.',
   },
   {
-    icon: <PinIcon />,
-    title: 'Solo Antioquia',
-    text: 'Nuestra cobertura es únicamente el departamento de Antioquia.',
+    icon: ShieldIcon,
+    title: 'Le respondemos',
+    text: 'Garantía de un año y soporte directo.',
   },
+];
+
+// The nine subregions of Antioquia: together they are the 125 municipios we cover.
+const subregions = [
+  'Valle de Aburrá',
+  'Oriente',
+  'Suroeste',
+  'Occidente',
+  'Norte',
+  'Nordeste',
+  'Bajo Cauca',
+  'Magdalena Medio',
+  'Urabá',
 ];
 
 export default function AboutPage() {
   return (
     <div>
-      <Section className="pb-0 md:pb-0">
-        <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
-          Nosotros
+      <section className="mx-auto max-w-6xl px-margin pt-16 text-center md:px-margin-desktop md:pt-24">
+        <h1 className="text-display-hero-mobile text-on-surface md:text-display-hero">
+          Una empresa antioqueña.
         </h1>
-        <p className="mt-3 max-w-2xl text-body-lg text-on-surface-variant">
-          Guardia Virtual es un negocio de seguridad electrónica atendido
-          directamente por sus dueños: todo lo hacemos nosotros mismos, desde la
-          venta hasta la instalación y el soporte, en Antioquia.
+        <p className="mx-auto mt-4 max-w-xl text-body-lg text-on-surface-variant">
+          Cuidamos casas, negocios y conjuntos como si fueran nuestros.
         </p>
-        <p className="mt-4 max-w-2xl text-body-md text-on-surface-variant">
-          {'{{pendiente}}'} Texto de presentación a cargo de los dueños.
-        </p>
-      </Section>
-      <Section>
-        <ul className="grid gap-6 md:grid-cols-3">
-          {points.map((p) => (
-            <li
-              key={p.title}
-              className="rounded-lg border border-outline-variant bg-surface-container-lowest p-6"
-            >
-              <span className="mb-4 inline-flex size-12 items-center justify-center rounded-full bg-primary-fixed text-primary">
-                {p.icon}
-              </span>
-              <h2 className="text-headline-sm text-on-surface">{p.title}</h2>
-              <p className="mt-2 text-body-md text-on-surface-variant">
-                {p.text}
-              </p>
+        <div className="mt-12 overflow-hidden rounded-2xl [&_img]:aspect-[16/9] [&_img]:w-full [&_img]:object-cover">
+          <Picture
+            name="placeholder/nosotros-equipo"
+            alt="Técnicos instalando un sistema de seguridad"
+            priority
+            sizes="(min-width: 1152px) 1088px, 100vw"
+          />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-margin py-16 md:px-margin-desktop md:py-24">
+        <div className="grid gap-6 border-t border-outline-variant pt-12 md:grid-cols-3 md:gap-16">
+          <h2 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
+            Nuestra historia
+          </h2>
+          <div className="space-y-4 text-body-lg text-on-surface-variant md:col-span-2">
+            <p>
+              Guardia Virtual nació en 2020 en Antioquia con una idea simple:
+              que cuidar un espacio no debería ser complicado ni dejarlo a
+              medias.
+            </p>
+            <p>
+              Somos los dueños y nos encargamos de todo: la cotización, la
+              visita, la instalación y el soporte. Por eso quien lo atiende hoy
+              es quien responde por el trabajo mañana.
+            </p>
+            <p>
+              Hemos instalado cámaras y videocitofonía en edificios,
+              condominios, clubes y casas, y llevamos internet satelital donde
+              otras redes no llegan.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-surface-container-low py-14 md:py-20">
+        <ul className="mx-auto grid max-w-6xl gap-6 px-margin md:grid-cols-3 md:gap-8 md:px-margin-desktop">
+          {values.map((v, i) => (
+            <li key={v.title}>
+              <Reveal
+                delay={i * 0.08}
+                className="h-full rounded-2xl border border-outline-variant bg-surface-container-lowest p-6"
+              >
+                <span className="inline-flex size-12 items-center justify-center rounded-xl bg-primary-fixed text-primary">
+                  <v.icon />
+                </span>
+                <h2 className="mt-4 text-headline-sm text-on-surface">
+                  {v.title}
+                </h2>
+                <p className="mt-1 text-body-md text-on-surface-variant">
+                  {v.text}
+                </p>
+              </Reveal>
             </li>
           ))}
         </ul>
-      </Section>
-      <CtaBand />
+      </section>
+
+      <section className="mx-auto max-w-6xl px-margin py-16 md:px-margin-desktop md:py-24">
+        <div className="grid gap-6 md:grid-cols-3 md:gap-16">
+          <h2 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
+            Dónde estamos
+          </h2>
+          <div className="md:col-span-2">
+            <p className="text-body-lg text-on-surface-variant">
+              Desde Medellín atendemos todo Antioquia.
+            </p>
+            <ul
+              aria-label="Subregiones de Antioquia"
+              className="mt-6 flex flex-wrap gap-3"
+            >
+              {subregions.map((r) => (
+                <li
+                  key={r}
+                  className="rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 text-label-md text-on-surface"
+                >
+                  {r}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <CtaBand
+        title="Hablemos de su proyecto."
+        text="Cuéntenos qué quiere proteger."
+      />
     </div>
   );
 }

@@ -47,7 +47,7 @@ final class QuoteMailBuilderTest extends TestCase
     {
         $m = $this->builder()->forClient($this->quote(), $this->estimate());
         $this->assertSame(['ana@example.com'], $m->to);
-        $this->assertSame('Tu cotización de cámaras de seguridad - Guardia Virtual SAS', $m->subject);
+        $this->assertSame('Su cotización de cámaras de seguridad - Guardia Virtual SAS', $m->subject);
         $this->assertSame('owner1@example.com', $m->replyTo);
         foreach ([$m->html, $m->text] as $body) {
             foreach (['Ana', '$1.850.000', 'Cámaras y equipos', '$800.000', 'Instalación (incluida)', 'Grabador',
@@ -151,5 +151,16 @@ final class QuoteMailBuilderTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->builder()->forClient($this->quote(['email' => "a@example.com\r\nBcc: x@evil.com"]), $this->estimate());
+    }
+
+    public function testClientMailStatesPriceDateAndValidity(): void
+    {
+        $m = $this->builder()->forClient($this->quote(['priceDate' => '05/12/2026', 'validUntil' => '08/12/2026']), $this->estimate());
+        foreach ([$m->html, $m->text] as $body) {
+            $this->assertStringContainsString('Precios del 05/12/2026', $body);
+            $this->assertStringContainsString('Válida hasta 08/12/2026', $body);
+        }
+        $plain = $this->builder()->forClient($this->quote(), $this->estimate());
+        $this->assertStringNotContainsString('Válida hasta', $plain->text);
     }
 }

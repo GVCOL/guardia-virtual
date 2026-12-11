@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { type QuotePayload, submitQuote } from '../src/lib/api';
+import prices from '../../../packages/pricing/fixtures/cameras-prices.json';
+import { fetchPrices, type QuotePayload, submitQuote } from '../src/lib/api';
 import { formatCop } from '../src/lib/format';
 
 const payload: QuotePayload = {
@@ -13,6 +14,7 @@ const payload: QuotePayload = {
   municipio: 'Bello',
   contact: { name: 'Ana', email: 'ana@example.com', phone: '3001234567' },
   consent: { accepted: true, policyVersion: '2026-12' },
+  snapshotId: 5,
   turnstileToken: 'tok',
   website: '',
 };
@@ -47,6 +49,7 @@ describe('submitQuote', () => {
     expect(init.method).toBe('POST');
     expect(init.headers['Content-Type']).toBe('application/json');
     expect(JSON.parse(init.body).website).toBe('');
+    expect(JSON.parse(init.body).snapshotId).toBe(5);
   });
 
   it('maps 422 to field errors', async () => {
@@ -119,5 +122,97 @@ describe('price formatting', () => {
     expect(formatCop(1850000)).toBe('$1.850.000');
     expect(formatCop(980000)).toBe('$980.000');
     expect(formatCop(1000)).toBe('$1.000');
+  });
+});
+
+describe('submitQuote prices', () => {
+  it('maps 503 prices_unavailable to unavailable', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          json(503, { ok: false, error: 'prices_unavailable' }),
+        ),
+    );
+    expect(await submitQuote(payload)).toEqual({ status: 'unavailable' });
+  });
+
+  it('maps 409 prices_changed with the new prices', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        json(409, {
+          ok: false,
+          error: 'prices_changed',
+          snapshotId: 6,
+          publishedAt: '2026-12-05T09:00:00Z',
+          items: prices,
+        }),
+      ),
+    );
+    expect(await submitQuote(payload)).toEqual({
+      status: 'prices_changed',
+      snapshotId: 6,
+      prices,
+    });
+  });
+
+  it('treats a 409 with broken prices as a generic error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        json(409, {
+          ok: false,
+          error: 'prices_changed',
+          snapshotId: 6,
+          items: { ...prices, camara_basico: 0 },
+        }),
+      ),
+    );
+    expect(await submitQuote(payload)).toEqual({ status: 'error' });
+  });
+});
+
+describe('fetchPrices', () => {
+  const okBody = {
+    ok: true,
+    snapshotId: 5,
+    publishedAt: '2026-12-05T09:00:00Z',
+    items: prices,
+  };
+
+  it('reads GET /api/prices', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(200, okBody));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await fetchPrices()).toEqual({
+      status: 'ok',
+      snapshotId: 5,
+      publishedAt: '2026-12-05T09:00:00Z',
+      prices,
+    });
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/prices');
+  });
+
+  it.each([
+    ['a 503', () => json(503, { ok: false, error: 'prices_unavailable' })],
+    [
+      'a missing item',
+      () => json(200, { ...okBody, items: { camara_basico: 1 } }),
+    ],
+    [
+      'a zero price',
+      () => json(200, { ...okBody, items: { ...prices, grabador_premium: 0 } }),
+    ],
+    ['a bad snapshot id', () => json(200, { ...okBody, snapshotId: 'x' })],
+    ['not JSON', () => new Response('<html>', { status: 200 })],
+  ])('answers unavailable for %s', async (_name, make) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(make()));
+    expect(await fetchPrices()).toEqual({ status: 'unavailable' });
+  });
+
+  it('answers unavailable when the network fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('x')));
+    expect(await fetchPrices()).toEqual({ status: 'unavailable' });
   });
 });

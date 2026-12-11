@@ -37,7 +37,7 @@ final class QuoteMailBuilder
         ];
         return new Message(
             [(string) $q['email']],
-            'Tu cotización de cámaras de seguridad - ' . Message::headerText($this->companyName),
+            'Su cotización de cámaras de seguridad - ' . Message::headerText($this->companyName),
             $this->render('quote-client.html.php', $v),
             $this->render('quote-client.txt.php', $v),
             $this->clientReplyTo,
@@ -52,8 +52,8 @@ final class QuoteMailBuilder
         $name = self::cleanName((string) $q['name']);
         $first = self::firstName($name);
         $phone = (string) preg_replace('/\D/', '', (string) $q['phone']);
-        $text = 'Hola' . ($first !== '' ? ' ' . $first : '') . ', te escribimos de ' . Message::headerText($this->companyName)
-            . ' sobre tu cotización de cámaras de seguridad.';
+        $text = 'Hola' . ($first !== '' ? ' ' . $first : '') . ', le escribimos de ' . Message::headerText($this->companyName)
+            . ' sobre su cotización de cámaras de seguridad.';
         $v = $this->vars($q, $estimate) + [
             'email' => (string) $q['email'],
             'phone' => '+57 ' . substr($phone, 0, 3) . ' ' . substr($phone, 3, 3) . ' ' . substr($phone, 6),
@@ -92,6 +92,8 @@ final class QuoteMailBuilder
             'cameras' => (string) (int) $q['cameras'],
             'rows' => $rows,
             'total' => Money::cop((int) $estimate['totalCop']),
+            'priceDate' => is_string($q['priceDate'] ?? null) ? $q['priceDate'] : '',
+            'validUntil' => is_string($q['validUntil'] ?? null) ? $q['validUntil'] : '',
         ];
     }
 
