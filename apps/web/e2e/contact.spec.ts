@@ -53,7 +53,7 @@ test.describe('without contact env vars', () => {
     await page.goto('/contacto/');
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(
-      'Contacto',
+      '¿En qué le ayudamos?',
     );
     await expect(main.getByRole('status')).toContainText(
       /estamos habilitando/i,

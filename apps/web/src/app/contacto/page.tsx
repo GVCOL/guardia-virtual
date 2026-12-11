@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { WhatsAppLink } from '../../components/contact/WhatsAppLink';
-import { PinIcon } from '../../components/home/Icons';
 import { Button } from '../../components/ui/Button';
 import { ComingSoonBanner } from '../../components/ui/ComingSoonBanner';
-import { Section } from '../../components/ui/Section';
+import { Picture } from '../../components/ui/Picture';
+import { Reveal } from '../../components/ui/Reveal';
 import { pageMetadata } from '../../lib/seo';
 import { buildWhatsAppUrl, siteConfig } from '../../lib/site';
 
@@ -14,22 +15,52 @@ export const metadata: Metadata = pageMetadata({
   path: '/contacto/',
 });
 
-const card = 'border-t border-outline-variant pt-6';
+type Channel = { title: string; text: string; action: ReactNode };
 
 export default function ContactPage() {
   const whatsappUrl = buildWhatsAppUrl('Hola, quiero información');
   const email = siteConfig.email;
   const hasChannels = Boolean(whatsappUrl || email);
 
+  const channels: Channel[] = [];
+  if (whatsappUrl) {
+    channels.push({
+      title: 'WhatsApp',
+      text: 'La forma más rápida. Le respondemos directamente.',
+      action: <WhatsAppLink href={whatsappUrl}>Escribir ahora</WhatsAppLink>,
+    });
+  }
+  if (email) {
+    channels.push({
+      title: 'Correo',
+      text: 'Para consultas con más detalle.',
+      action: (
+        <a
+          href={`mailto:${email}`}
+          className="break-all text-label-md text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {email}
+        </a>
+      ),
+    });
+  }
+  channels.push({
+    title: 'Cobertura',
+    text: 'Instalamos en todo el departamento.',
+    action: (
+      <p className="text-headline-sm text-on-surface">{siteConfig.coverage}</p>
+    ),
+  });
+
   return (
     <div>
-      <Section className="pb-0 md:pb-0">
-        <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
-          Contacto
+      <section className="mx-auto max-w-3xl px-margin pt-16 pb-12 text-center md:px-margin-desktop md:pt-24 md:pb-16">
+        <h1 className="text-display-hero-mobile text-on-surface md:text-display-hero">
+          ¿En qué le ayudamos?
         </h1>
-        <p className="mt-3 max-w-2xl text-body-lg text-on-surface-variant">
-          Hablamos directamente con los dueños. No tenemos formulario de
-          contacto: para pedir una cotización use nuestra página de{' '}
+        <p className="mt-4 text-body-lg text-on-surface-variant">
+          Le responden los dueños. No tenemos formulario de contacto: para pedir
+          precio use la{' '}
           <a
             href="/cotizar/"
             className="text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -38,10 +69,11 @@ export default function ContactPage() {
           </a>
           .
         </p>
-      </Section>
-      <Section>
+      </section>
+
+      <section className="bg-surface-container-low py-16 md:py-24">
         {!hasChannels && (
-          <div className="mb-8 max-w-2xl">
+          <div className="mx-auto mb-12 max-w-2xl px-margin md:px-margin-desktop">
             <ComingSoonBanner
               title="Estamos habilitando nuestros canales de contacto"
               description="Mientras tanto, solicite su cotización en pocos pasos."
@@ -51,43 +83,46 @@ export default function ContactPage() {
             </div>
           </div>
         )}
-        <ul className="grid gap-6 md:grid-cols-3">
-          {whatsappUrl && (
-            <li className={card}>
-              <h2 className="text-headline-sm text-on-surface">WhatsApp</h2>
-              <p className="mt-2 mb-4 text-body-md text-on-surface-variant">
-                Escríbanos y le respondemos directamente.
-              </p>
-              <WhatsAppLink href={whatsappUrl}>
-                Escribir por WhatsApp
-              </WhatsAppLink>
+        <ul
+          className={`mx-auto grid max-w-5xl gap-14 px-margin text-center md:px-margin-desktop ${
+            channels.length === 3
+              ? 'md:grid-cols-3'
+              : channels.length === 2
+                ? 'md:mx-auto md:max-w-3xl md:grid-cols-2'
+                : 'max-w-md'
+          }`}
+        >
+          {channels.map((c, i) => (
+            <li key={c.title} className="flex flex-col items-center">
+              <Reveal delay={i * 0.08} className="flex flex-col items-center">
+                <span
+                  aria-hidden="true"
+                  className="text-headline-lg text-outline-variant"
+                >
+                  {i + 1}
+                </span>
+                <h2 className="mt-2 text-headline-md text-on-surface">
+                  {c.title}
+                </h2>
+                <p className="mt-2 mb-5 max-w-xs text-body-md text-on-surface-variant">
+                  {c.text}
+                </p>
+                {c.action}
+              </Reveal>
             </li>
-          )}
-          {email && (
-            <li className={card}>
-              <h2 className="text-headline-sm text-on-surface">Correo</h2>
-              <p className="mt-2 mb-4 text-body-md text-on-surface-variant">
-                También puede escribirnos por correo electrónico.
-              </p>
-              <a
-                href={`mailto:${email}`}
-                className="break-all text-body-md text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                {email}
-              </a>
-            </li>
-          )}
-          <li className={card}>
-            <span className="mb-4 inline-flex size-12 items-center justify-center rounded-full bg-primary-fixed text-primary">
-              <PinIcon />
-            </span>
-            <h2 className="text-headline-sm text-on-surface">Cobertura</h2>
-            <p className="mt-2 text-body-md text-on-surface-variant">
-              {siteConfig.coverage}
-            </p>
-          </li>
+          ))}
         </ul>
-      </Section>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-margin py-16 md:px-margin-desktop md:py-24">
+        <div className="overflow-hidden rounded-2xl [&_img]:aspect-[21/9] [&_img]:w-full [&_img]:object-cover">
+          <Picture
+            name="placeholder/nosotros-equipo"
+            decorative
+            sizes="(min-width: 1152px) 1088px, 100vw"
+          />
+        </div>
+      </section>
     </div>
   );
 }
