@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { WhatsAppLink } from '../../components/contact/WhatsAppLink';
+import { ChatIcon, MailIcon, PinIcon } from '../../components/home/Icons';
 import { Button } from '../../components/ui/Button';
 import { ComingSoonBanner } from '../../components/ui/ComingSoonBanner';
 import { Picture } from '../../components/ui/Picture';
@@ -15,7 +16,12 @@ export const metadata: Metadata = pageMetadata({
   path: '/contacto/',
 });
 
-type Channel = { title: string; text: string; action: ReactNode };
+type Channel = {
+  title: string;
+  text: string;
+  icon: () => ReactNode;
+  action: ReactNode;
+};
 
 export default function ContactPage() {
   const whatsappUrl = buildWhatsAppUrl('Hola, quiero información');
@@ -26,6 +32,7 @@ export default function ContactPage() {
   if (whatsappUrl) {
     channels.push({
       title: 'WhatsApp',
+      icon: ChatIcon,
       text: 'La forma más rápida. Le respondemos directamente.',
       action: <WhatsAppLink href={whatsappUrl}>Escribir ahora</WhatsAppLink>,
     });
@@ -33,6 +40,7 @@ export default function ContactPage() {
   if (email) {
     channels.push({
       title: 'Correo',
+      icon: MailIcon,
       text: 'Para consultas con más detalle.',
       action: (
         <a
@@ -46,6 +54,7 @@ export default function ContactPage() {
   }
   channels.push({
     title: 'Cobertura',
+    icon: PinIcon,
     text: 'Instalamos en todo el departamento.',
     action: (
       <p className="text-headline-sm text-on-surface">{siteConfig.coverage}</p>
@@ -84,7 +93,7 @@ export default function ContactPage() {
           </div>
         )}
         <ul
-          className={`mx-auto grid max-w-5xl gap-14 px-margin text-center md:px-margin-desktop ${
+          className={`mx-auto grid max-w-5xl gap-6 px-margin text-center md:gap-8 md:px-margin-desktop ${
             channels.length === 3
               ? 'md:grid-cols-3'
               : channels.length === 2
@@ -93,21 +102,21 @@ export default function ContactPage() {
           }`}
         >
           {channels.map((c, i) => (
-            <li key={c.title} className="flex flex-col items-center">
-              <Reveal delay={i * 0.08} className="flex flex-col items-center">
-                <span
-                  aria-hidden="true"
-                  className="text-headline-lg text-outline-variant"
-                >
-                  {i + 1}
+            <li key={c.title}>
+              <Reveal
+                delay={i * 0.08}
+                className="flex h-full flex-col items-center rounded-2xl border border-outline-variant bg-surface-container-lowest p-8"
+              >
+                <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-primary-fixed text-primary">
+                  <c.icon />
                 </span>
-                <h2 className="mt-2 text-headline-md text-on-surface">
+                <h2 className="mt-5 text-headline-md text-on-surface">
                   {c.title}
                 </h2>
-                <p className="mt-2 mb-5 max-w-xs text-body-md text-on-surface-variant">
+                <p className="mb-6 mt-2 max-w-xs text-body-md text-on-surface-variant">
                   {c.text}
                 </p>
-                {c.action}
+                <div className="mt-auto">{c.action}</div>
               </Reveal>
             </li>
           ))}
