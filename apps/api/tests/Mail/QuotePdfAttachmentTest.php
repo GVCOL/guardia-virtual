@@ -71,8 +71,8 @@ final class QuotePdfAttachmentTest extends TestCase
         $this->assertSame('cotizacion-guardia-virtual-ABCDEFGH2345.pdf', $a->name);
         $this->assertSame('application/pdf', $a->mime);
         $this->assertStringStartsWith('%PDF-', $a->bytes);
-        $this->assertStringContainsString('Adjuntamos tu cotización en PDF', $client->html);
-        $this->assertStringContainsString('Adjuntamos tu cotización en PDF', $client->text);
+        $this->assertStringContainsString('Adjuntamos su cotización en PDF', $client->html);
+        $this->assertStringContainsString('Adjuntamos su cotización en PDF', $client->text);
         $this->assertStringNotContainsString('Adjuntamos', $owners->html);
     }
 

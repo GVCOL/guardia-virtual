@@ -63,7 +63,7 @@ final class ReviewController
         }
         if (!$this->turnstile->verify($d['turnstileToken'], $ip)) {
             return ['status' => 422, 'body' => ['ok' => false, 'errors' => [
-                'turnstileToken' => 'No pudimos verificar que eres una persona, intenta de nuevo',
+                'turnstileToken' => 'No pudimos verificar que es una persona, inténtelo de nuevo',
             ]]];
         }
 

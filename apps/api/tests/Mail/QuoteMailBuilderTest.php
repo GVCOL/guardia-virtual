@@ -47,7 +47,7 @@ final class QuoteMailBuilderTest extends TestCase
     {
         $m = $this->builder()->forClient($this->quote(), $this->estimate());
         $this->assertSame(['ana@example.com'], $m->to);
-        $this->assertSame('Tu cotización de cámaras de seguridad - Guardia Virtual SAS', $m->subject);
+        $this->assertSame('Su cotización de cámaras de seguridad - Guardia Virtual SAS', $m->subject);
         $this->assertSame('owner1@example.com', $m->replyTo);
         foreach ([$m->html, $m->text] as $body) {
             foreach (['Ana', '$1.850.000', 'Cámaras y equipos', '$800.000', 'Instalación (incluida)', 'Grabador',

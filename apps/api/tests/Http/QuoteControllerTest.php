@@ -323,7 +323,7 @@ final class QuoteControllerTest extends DbTestCase
         $r = $this->controller()->handle($this->body(), '203.0.113.9');
         $this->assertSame(422, $r['status']);
         $this->assertSame(['turnstileToken'], array_keys($r['body']['errors']));
-        $this->assertSame('No pudimos verificar que eres una persona, intenta de nuevo', $r['body']['errors']['turnstileToken']);
+        $this->assertSame('No pudimos verificar que es una persona, inténtelo de nuevo', $r['body']['errors']['turnstileToken']);
         $this->assertSame(0, $this->rows('quotes'));
         $this->assertSame(0, $this->rows('consents'));
     }

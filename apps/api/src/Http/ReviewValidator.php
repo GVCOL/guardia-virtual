@@ -34,7 +34,7 @@ final class ReviewValidator
 
         $author = self::trim($body['author'] ?? null);
         if ($author === null || preg_match('/^.{2,120}$/su', $author) !== 1 || preg_match('/[\p{Cc}\p{Cf}]/u', $author) === 1) {
-            $errors['author'] = 'Escribe tu nombre (entre 2 y 120 caracteres)';
+            $errors['author'] = 'Escriba su nombre (entre 2 y 120 caracteres)';
         }
         $data['author'] = $author;
 
@@ -52,14 +52,14 @@ final class ReviewValidator
 
         $category = $body['category'] ?? null;
         if (!is_string($category) || !in_array($category, self::CATEGORIES, true)) {
-            $errors['category'] = 'Selecciona qué instalamos';
+            $errors['category'] = 'Seleccione qué instalamos';
             $category = null;
         }
         $data['category'] = $category;
 
         $rating = $body['rating'] ?? null;
         if (!is_int($rating) || $rating < 1 || $rating > 5) {
-            $errors['rating'] = 'Selecciona una calificación de 1 a 5 estrellas';
+            $errors['rating'] = 'Seleccione una calificación de 1 a 5 estrellas';
             $rating = null;
         }
         $data['rating'] = $rating;
@@ -67,7 +67,7 @@ final class ReviewValidator
         $text = self::trim($body['text'] ?? null);
         if ($text === null || mb_strlen($text, 'UTF-8') < 10 || mb_strlen($text, 'UTF-8') > self::MAX_TEXT
             || preg_match('/[^\P{Cc}\n]/u', $text) === 1) {
-            $errors['text'] = 'Cuéntanos tu experiencia (entre 10 y ' . self::MAX_TEXT . ' caracteres)';
+            $errors['text'] = 'Cuéntenos su experiencia (entre 10 y ' . self::MAX_TEXT . ' caracteres)';
         }
         $data['text'] = $text;
 
@@ -76,11 +76,11 @@ final class ReviewValidator
         if (!is_array($consent) || array_is_list($consent) && $consent !== []
             || array_diff(array_map('strval', array_keys($consent)), ['accepted', 'policyVersion']) !== []
             || ($consent['accepted'] ?? null) !== true) {
-            $errors['consent'] = 'Debes autorizar la publicación de tu reseña';
+            $errors['consent'] = 'Debe autorizar la publicación de su reseña';
         } else {
             $version = $consent['policyVersion'] ?? null;
             if (!is_string($version) || !array_key_exists($version, $this->policyVersions)) {
-                $errors['policyVersion'] = 'La versión de la política no es válida, recarga la página';
+                $errors['policyVersion'] = 'La versión de la política no es válida, recargue la página';
                 $version = null;
             }
         }
@@ -88,7 +88,7 @@ final class ReviewValidator
 
         $token = $body['turnstileToken'] ?? null;
         if (!is_string($token) || $token === '' || strlen($token) > 2048) {
-            $errors['turnstileToken'] = 'Completa la verificación de seguridad';
+            $errors['turnstileToken'] = 'Complete la verificación de seguridad';
         }
         $data['turnstileToken'] = $token;
 
