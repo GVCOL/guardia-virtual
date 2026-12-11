@@ -7,6 +7,13 @@
     /* Anchors land below the sticky header. */
     scroll-padding-top: 5rem;
   }
+  /* The quoter's Atras/Continuar bar is sticky at the bottom on phones: keep
+     the focused field out from under it. */
+  @media (max-width: 47.999rem) {
+    html {
+      scroll-padding-bottom: 7rem;
+    }
+  }
   ::selection {
     background-color: var(--color-primary-fixed);
     color: var(--color-on-primary-fixed);

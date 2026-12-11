@@ -880,6 +880,53 @@ test.describe('quoter', () => {
       });
     });
 
+    test('keyboard focus is never hidden under the sticky bar or header', async ({
+      page,
+    }) => {
+      // A short phone screen: the bottom bar covers a large part of the form.
+      await page.setViewportSize({ width: 375, height: 600 });
+      await stub(page);
+      await pickPrice(page);
+      await openContact(page);
+      await page.getByLabel('Nombre').focus();
+      const seen = new Set<string>();
+      const hidden: string[] = [];
+      for (let i = 0; i < 14; i++) {
+        const r = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          const bar = document.querySelector('.sticky.bottom-0');
+          if (!el || el === document.body || bar?.contains(el)) return null;
+          const rc = el.getBoundingClientRect();
+          const head = document
+            .querySelector('header')
+            ?.getBoundingClientRect();
+          const barRect = bar?.getBoundingClientRect();
+          const under = (r?: DOMRect) =>
+            r
+              ? Math.max(
+                  0,
+                  Math.min(rc.bottom, r.bottom) - Math.max(rc.top, r.top),
+                )
+              : 0;
+          return {
+            tag: el.tagName,
+            type: el.getAttribute('type'),
+            px: Math.max(under(barRect), under(head)),
+          };
+        });
+        if (r) {
+          seen.add(`${r.tag}:${r.type ?? ''}`);
+          if (r.px > 1) hidden.push(`${r.tag}:${r.type ?? ''} (${r.px}px)`);
+        }
+        await page.keyboard.press('Tab');
+      }
+      // The run must really have crossed the select and the submit button.
+      expect([...seen]).toEqual(
+        expect.arrayContaining(['SELECT:', 'BUTTON:submit']),
+      );
+      expect(hidden).toEqual([]);
+    });
+
     test('interactive controls are at least 44 px high', async ({ page }) => {
       await stub(page);
       await pickPrice(page);
