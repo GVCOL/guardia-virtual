@@ -10,14 +10,18 @@ export function CtaBand({
 }: Props) {
   const whatsapp = buildWhatsAppUrl('Hola, quiero información');
   return (
-    <section className="bg-surface-container-low">
-      <Reveal className="mx-auto max-w-3xl px-margin py-16 text-center md:px-margin-desktop md:py-24">
-        <h2 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
+    <section className="bg-primary">
+      <Reveal className="mx-auto max-w-3xl px-margin py-14 text-center md:px-margin-desktop md:py-24">
+        <h2 className="text-headline-lg-mobile text-on-primary md:text-headline-lg">
           {title}
         </h2>
-        <p className="mt-3 text-body-lg text-on-surface-variant">{text}</p>
+        <p className="mt-3 text-body-lg text-on-primary-container">{text}</p>
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <Button href="/cotizar/?tipo=camaras" className="px-8">
+          <Button
+            href="/cotizar/?tipo=camaras"
+            variant="light"
+            className="px-8 focus-visible:outline-on-primary!"
+          >
             Cotizar ahora
           </Button>
           {whatsapp && (
@@ -25,7 +29,7 @@ export function CtaBand({
               href={whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-label-md text-on-surface hover:text-primary"
+              className="rounded-sm text-label-md text-on-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary"
             >
               Escríbanos por WhatsApp &rsaquo;
             </a>

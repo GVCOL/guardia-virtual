@@ -18,17 +18,17 @@ export function Stats() {
   return (
     <section
       aria-label="Guardia Virtual en cifras"
-      className="border-y border-outline-variant bg-surface-container-lowest"
+      className="bg-inverse-surface"
     >
-      <div className="mx-auto max-w-6xl px-margin py-12 md:px-margin-desktop">
-        <ul className="grid gap-8 text-center md:grid-cols-3 md:gap-0 md:divide-x md:divide-outline-variant">
+      <div className="mx-auto max-w-6xl px-margin py-10 md:px-margin-desktop md:py-12">
+        <ul className="grid grid-cols-3 gap-2 text-center md:gap-0 md:divide-x md:divide-inverse-on-surface/20">
           {stats.map((s, i) => (
-            <li key={s.value} className="px-6">
+            <li key={s.value} className="px-1 md:px-6">
               <Reveal delay={i * 0.08}>
-                <p className="text-headline-lg-mobile text-primary md:text-headline-lg">
+                <p className="text-headline-lg-mobile text-inverse-primary md:text-headline-lg">
                   {s.value}
                 </p>
-                <p className="mt-2 text-body-md text-on-surface-variant">
+                <p className="mt-2 text-body-sm text-inverse-on-surface md:text-body-md">
                   {s.label}
                 </p>
               </Reveal>

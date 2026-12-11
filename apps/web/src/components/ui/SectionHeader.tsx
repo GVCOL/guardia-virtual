@@ -12,9 +12,15 @@ export function SectionHeader({ eyebrow, title, link }: Props) {
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
         {eyebrow && (
-          <p className="mb-2 text-label-sm uppercase tracking-wide text-on-surface-variant">
-            {eyebrow}
-          </p>
+          <>
+            <span
+              aria-hidden="true"
+              className="mb-3 block h-1 w-10 rounded-full bg-primary-container"
+            />
+            <p className="mb-2 text-label-sm uppercase tracking-wide text-primary">
+              {eyebrow}
+            </p>
+          </>
         )}
         <h2 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
           {title}
