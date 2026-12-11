@@ -7,9 +7,13 @@ import { Picture } from '../ui/Picture';
 export function ProductPrice({
   priceFromCop,
   className = '',
+  noPriceLabel = 'Cotizar',
 }: {
   priceFromCop?: number;
   className?: string;
+  /** What to show without a price. Cards use the action word; the detail page
+   *  already has a Cotizar button, so it says what the missing price is. */
+  noPriceLabel?: string;
 }) {
   return (
     <p className={className}>
@@ -21,7 +25,7 @@ export function ProductPrice({
           </span>
         </>
       ) : (
-        <span className="text-headline-sm text-on-surface">Cotizar</span>
+        <span className="text-headline-sm text-on-surface">{noPriceLabel}</span>
       )}
     </p>
   );

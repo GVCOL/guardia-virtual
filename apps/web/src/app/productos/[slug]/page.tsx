@@ -117,6 +117,7 @@ export default async function ProductPage({
             </p>
             <ProductPrice
               priceFromCop={product.priceFromCop}
+              noPriceLabel="Precio a cotizar"
               className="mt-6"
             />
             <p className="mt-1 text-body-md text-on-surface-variant">

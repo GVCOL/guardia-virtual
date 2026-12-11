@@ -127,10 +127,15 @@ test.describe('published catalog', () => {
     await expect(page.getByRole('contentinfo')).toBeVisible();
   });
 
-  test('detail page without price shows Cotizar', async ({ page }) => {
+  test('detail page without price says the price is to be quoted', async ({
+    page,
+  }) => {
     await page.goto('/productos/fixture-camara-cotiza/');
     const own = page.getByRole('main').locator('section').first();
-    await expect(own).toContainText('Cotizar');
+    await expect(own).toContainText('Precio a cotizar');
+    await expect(
+      own.getByRole('link', { name: 'Cotizar', exact: true }),
+    ).toBeVisible();
     await expect(own).not.toContainText('$');
   });
 
