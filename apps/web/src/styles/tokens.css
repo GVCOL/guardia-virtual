@@ -16,6 +16,8 @@
   --color-outline-variant: #e5bdbb;
   --color-surface-tint: #bf0229;
   --color-primary: #9e001f;
+  /* Softer crimson for large surfaces (the closing call to action band). */
+  --color-primary-deep: #8a1c2c;
   --color-on-primary: #ffffff;
   --color-primary-container: #c8102e;
   --color-on-primary-container: #ffdad8;

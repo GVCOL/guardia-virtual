@@ -10,7 +10,7 @@ export function CtaBand({
 }: Props) {
   const whatsapp = buildWhatsAppUrl('Hola, quiero información');
   return (
-    <section className="bg-primary">
+    <section className="bg-primary-deep">
       <Reveal className="mx-auto max-w-3xl px-margin py-14 text-center md:px-margin-desktop md:py-24">
         <h2 className="text-headline-lg-mobile text-on-primary md:text-headline-lg">
           {title}
