@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildHit, normalizePath, optedOut } from '../src/lib/hits';
+import { hitsEnabled } from '../src/lib/quoter-flag';
 
 describe('hits', () => {
   it('normalizes paths: no query or hash, trailing slash', () => {
@@ -30,5 +31,12 @@ describe('hits', () => {
     expect(optedOut({ globalPrivacyControl: true })).toBe(true);
     expect(optedOut({ doNotTrack: '0' })).toBe(false);
     expect(optedOut({})).toBe(false);
+  });
+
+  it('is off unless the quoter build and its own flag are both on', () => {
+    expect(hitsEnabled(true, 'true')).toBe(true);
+    expect(hitsEnabled(true, undefined)).toBe(false);
+    expect(hitsEnabled(true, '1')).toBe(false);
+    expect(hitsEnabled(false, 'true')).toBe(false);
   });
 });

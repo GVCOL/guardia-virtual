@@ -1,4 +1,4 @@
-import { QUOTER_ENABLED } from './quoter-flag';
+import { HITS_ENABLED } from './quoter-flag';
 
 /**
  * First-party, cookie-free visit counter. Posts to the PHP API (only present in
@@ -44,7 +44,7 @@ const apiBase = () =>
 let referrerSent = false;
 
 export function sendHit(event: HitEvent, pathname?: string): void {
-  if (!QUOTER_ENABLED || typeof window === 'undefined') return;
+  if (!HITS_ENABLED || typeof window === 'undefined') return;
   if (optedOut(navigator as Parameters<typeof optedOut>[0])) return;
   const hit = buildHit(
     event,

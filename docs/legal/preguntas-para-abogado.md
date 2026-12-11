@@ -10,7 +10,7 @@ Nota: estas preguntas acompañan los borradores; no son asesoría legal.
 5. WhatsApp: ¿el contacto por WhatsApp requiere una autorización separada?
 6. Manual interno: ¿los propietarios necesitan un manual interno de manejo de datos?
 7. Roles: dado el proveedor de hosting, ¿cuál es el rol de cada parte (responsable o encargado)? ¿Hace falta un contrato?
-8. Analítica sin cookies: ¿requiere algún aviso?
+8. Analítica sin cookies: ver la sección "Contador de visitas" al final.
 9. Solicitudes de titulares (consultas y reclamos): ¿qué verificación de identidad exigir? Se reciben por correo y se atienden con una herramienta de línea de comandos.
 10. Fase 3 (venta en línea): ¿qué exige el Estatuto del Consumidor (derecho de retracto, información al consumidor)?
 11. Fase 3: ¿qué obligaciones de facturación electrónica aplican?
@@ -52,3 +52,24 @@ Puntos que el abogado debe definir obligatoriamente: texto de transferencia inte
 - Las copias de seguridad cifradas conservan datos ya borrados hasta que rotan (7 copias por `bin/backup-dump.php`; 30 diarias y 12 mensuales con `ops/backup/backup.sh`). ¿Es aceptable y qué se debe decir al titular?
 - `privacy_log` guarda solo el hash del correo, la acción, la fecha y el conteo. ¿Es suficiente como prueba de que se atendió la solicitud y por cuánto tiempo se conserva?
 - Conservación de `privacy_log` (hash del correo, acción, conteo y fecha) como evidencia de atención: se propone 5 años. ¿Qué plazo corresponde y es aceptable guardar el hash sin consentimiento adicional?
+
+## Contador de visitas (panel de estadísticas)
+
+El sitio puede contar visitas con un contador propio, sin cookies. Está apagado hasta que usted responda (variable `NEXT_PUBLIC_HITS_ENABLED`). Qué hace, en concreto:
+
+- Por cada página abierta guarda: el día, la ruta sin parámetros, el dominio de referencia (por ejemplo google.com) y un código de visitante de 16 caracteres.
+- El código es un HMAC de (día, IP, navegador) con una clave secreta del servidor. Cambia cada día, no se puede cruzar entre días ni revertir a la IP. La IP nunca se guarda.
+- No hay ningún identificador compartido con las cotizaciones: no se puede saber qué visita produjo cuál cotización.
+- No cuenta a quien envía las señales "No rastrear" o Global Privacy Control, ni a robots.
+- Se eliminan a los 120 días. Los datos están en el mismo servidor de Alemania.
+- Solo los propietarios los ven, agregados, en el panel de administración.
+
+Preguntas:
+
+1. ¿Este código de visitante es dato personal, dado que el servidor conoce la clave y podría recalcularlo para una IP y navegador conocidos el mismo día? La SIC tiene un concepto sobre cuándo una IP es dato personal; ¿aplica aquí aunque la IP no se guarde?
+2. Si es dato personal: ¿basta con informarlo en la política o se necesita autorización previa antes de la primera visita? ¿Debe haber un aviso visible (por ejemplo, un banner o un enlace fijo) para quien nunca llega al formulario?
+3. Si no es dato personal: ¿qué debe quedar documentado para sustentarlo?
+4. ¿Hay que modificar el aviso de privacidad o la autorización del formulario, o solo la sección 14 de la política?
+5. ¿Cambia algo el registro nacional de bases de datos (pregunta 1) por estos datos?
+6. Retención: ¿son aceptables 120 días?
+7. ¿Hay problema en que el responsable use "No rastrear" y Global Privacy Control como excepción voluntaria, sin que la ley lo exija?

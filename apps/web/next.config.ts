@@ -9,7 +9,9 @@ const reviewEntry = quoterEnabled
   ? './src/components/reviews/entry-on.tsx'
   : './src/components/reviews/entry-off.tsx';
 
-const pageViewsEntry = quoterEnabled
+const hitsEnabled =
+  quoterEnabled && process.env.NEXT_PUBLIC_HITS_ENABLED === 'true';
+const pageViewsEntry = hitsEnabled
   ? './src/components/layout/page-views-on.tsx'
   : './src/components/layout/page-views-off.tsx';
 
