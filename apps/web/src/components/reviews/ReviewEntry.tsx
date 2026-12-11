@@ -124,7 +124,11 @@ export function ReviewEntry() {
               </button>
             </div>
           ) : (
-            <form onSubmit={onSubmit} noValidate className="space-y-4">
+            <form
+              onSubmit={onSubmit}
+              noValidate
+              className="space-y-4 text-left"
+            >
               <div>
                 <h2 id="review-title" className="text-headline-sm">
                   Cuéntenos su experiencia
