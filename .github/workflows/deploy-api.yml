@@ -155,7 +155,7 @@ jobs:
       # file sets and cannot delete each other's files, even though api/ lives inside
       # the web root. config.php is excluded so it can never be uploaded or removed.
       - name: Upload app tree via FTPS (outside the web root)
-        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
@@ -174,7 +174,7 @@ jobs:
 
       # Public tree last: the app (vendor, rules) is in place before quote.php changes.
       - name: Upload public tree via FTPS (api/ in the web root)
-        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
