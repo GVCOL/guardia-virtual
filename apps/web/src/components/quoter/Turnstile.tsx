@@ -100,8 +100,8 @@ export function Turnstile({ siteKey, onToken, resetKey }: Props) {
       <div ref={box} data-testid="turnstile" />
       {failed && (
         <p role="alert" className="text-body-sm text-error">
-          No pudimos cargar la verificación de seguridad. Revisa tu conexión y
-          recarga la página, o escríbenos por WhatsApp.
+          No pudimos cargar la verificación de seguridad. Revise su conexión y
+          recargue la página, o escríbanos por WhatsApp.
         </p>
       )}
     </div>

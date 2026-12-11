@@ -40,24 +40,24 @@ type Step = 0 | 1 | 2 | 3 | 4;
 
 const TITLES: Record<Step, [string, string]> = {
   0: [
-    '¿Qué quieres cotizar?',
+    '¿Qué desea cotizar?',
     'La instalación siempre está incluida. Atendemos únicamente en Antioquia.',
   ],
   1: [
-    '¿Qué quieres proteger?',
-    'Elige el tipo de inmueble para calcular tu sistema de seguridad.',
+    '¿Qué desea proteger?',
+    'Elija el tipo de inmueble para calcular su sistema de seguridad.',
   ],
   2: [
-    '¿Qué zonas quieres vigilar?',
-    'Elige una o más zonas. Calculamos las cámaras sugeridas por zona.',
+    '¿Qué zonas desea vigilar?',
+    'Elija una o más zonas. Calculamos las cámaras sugeridas por zona.',
   ],
   3: [
-    '¿Qué nivel de equipo necesitas?',
-    'Elige la calidad de imagen y cobertura que mejor se ajusta a ti.',
+    '¿Qué nivel de equipo necesita?',
+    'Elija la calidad de imagen y cobertura que mejor se ajusta a sus necesidades.',
   ],
   4: [
-    'Tu cotización estimada',
-    'Déjanos tus datos y te enviamos la cotización en PDF.',
+    'Su cotización estimada',
+    'Déjenos sus datos y le enviamos la cotización en PDF.',
   ],
 };
 
@@ -216,8 +216,8 @@ export function Quoter() {
             Los precios se están actualizando
           </p>
           <p className="mt-2 text-body-md text-on-surface-variant">
-            Ahora mismo no podemos calcular tu cotización en línea. Escríbenos
-            por WhatsApp y te cotizamos enseguida.
+            Ahora mismo no podemos calcular su cotización en línea. Escríbanos
+            por WhatsApp y le cotizamos enseguida.
           </p>
           <div className="mt-4">
             <FallbackActions message="Hola, quiero cotizar cámaras de seguridad." />
@@ -228,8 +228,10 @@ export function Quoter() {
         <div key={step} className="step-in mt-10">
           {step === 0 && (
             <>
+              {/* Cameras is shown selected from the start, but the saved state stays
+                  empty until the user continues: ?tipo=camaras skips this step. */}
               <ProductFilter
-                kind={state.kind}
+                kind={state.kind ?? 'cameras'}
                 onChange={(kind) => dispatch({ type: 'setKind', kind })}
               />
               <StepNav
@@ -238,8 +240,11 @@ export function Quoter() {
                     ? 'Continuar'
                     : 'Continuar a inmueble'
                 }
-                missing={state.kind ? undefined : 'Elige qué quieres cotizar.'}
-                onNext={() => go(1)}
+                onNext={() => {
+                  if (!state.kind)
+                    dispatch({ type: 'setKind', kind: 'cameras' });
+                  go(1);
+                }}
               />
             </>
           )}
@@ -262,7 +267,7 @@ export function Quoter() {
               <StepNav
                 nextLabel="Continuar a zonas"
                 missing={
-                  state.property ? undefined : 'Elige un tipo de inmueble.'
+                  state.property ? undefined : 'Elija un tipo de inmueble.'
                 }
                 onBack={() => go(0)}
                 onNext={() => go(2)}
@@ -286,7 +291,7 @@ export function Quoter() {
                 missing={
                   state.zones.length > 0
                     ? undefined
-                    : 'Elige al menos una zona.'
+                    : 'Elija al menos una zona.'
                 }
                 aside={estimate && <PriceChip estimate={estimate} />}
                 onBack={() => go(1)}

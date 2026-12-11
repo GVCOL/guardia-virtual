@@ -111,7 +111,7 @@ async function pickPrice(page: Page) {
   await page.goto('/cotizar/');
   // The saved state is restored right after mount; wait for it before clicking.
   await expect(
-    page.getByRole('heading', { name: '¿Qué quieres cotizar?' }),
+    page.getByRole('heading', { name: '¿Qué desea cotizar?' }),
   ).toBeVisible();
   await page.getByRole('radio', { name: /Cámaras de seguridad/ }).click();
   await next(page);
@@ -130,7 +130,7 @@ async function openContact(page: Page) {
 
 async function waitSummary(page: Page) {
   await expect(
-    page.getByRole('heading', { name: 'Tu cotización estimada' }),
+    page.getByRole('heading', { name: 'Su cotización estimada' }),
   ).toBeFocused();
   await page.waitForFunction(
     () => (window as unknown as { __tsRenders: number }).__tsRenders > 0,
@@ -241,14 +241,36 @@ test.describe('quoter', () => {
     ).toBeVisible();
   });
 
-  test('Continuar is disabled until the step is complete, and Atrás goes back', async ({
+  test('cameras start selected without touching the URL until Continuar', async ({
+    page,
+  }) => {
+    await stub(page);
+    await page.goto('/cotizar/');
+    await expect(
+      page.getByRole('radio', { name: /Cámaras de seguridad/ }),
+    ).toBeChecked();
+    await expect(
+      page.getByRole('button', { name: /^Continuar/ }),
+    ).toBeEnabled();
+    expect(new URL(page.url()).search).toBe('');
+    await next(page);
+    await expect(page).toHaveURL(/tipo=camaras/);
+    // Picking internet instead is still possible and is remembered when going back.
+    await page.getByRole('button', { name: /Atrás/ }).click();
+    await page.getByRole('radio', { name: /Internet satelital/ }).click();
+    await next(page);
+    await page.getByRole('button', { name: /Atrás/ }).click();
+    await expect(
+      page.getByRole('radio', { name: /Internet satelital/ }),
+    ).toBeChecked();
+  });
+
+  test('Continuar is disabled until each step is complete, and Atrás goes back', async ({
     page,
   }) => {
     await stub(page);
     await page.goto('/cotizar/');
     const go = page.getByRole('button', { name: /^Continuar/ });
-    await expect(go).toBeDisabled();
-    await page.getByRole('radio', { name: /Cámaras de seguridad/ }).click();
     await expect(go).toBeEnabled();
     await go.click();
     await expect(go).toBeDisabled();
@@ -265,7 +287,7 @@ test.describe('quoter', () => {
     await stub(page);
     await page.goto('/cotizar/?tipo=camaras');
     await expect(
-      page.getByRole('heading', { name: '¿Qué quieres proteger?' }),
+      page.getByRole('heading', { name: '¿Qué desea proteger?' }),
     ).toBeVisible();
     await page.getByRole('radio', { name: 'Local comercial' }).click();
     await next(page);
@@ -325,7 +347,7 @@ test.describe('quoter', () => {
     await expect(consent).toHaveAttribute('aria-invalid', 'true');
     await expect(
       page
-        .getByText('Debes autorizar el tratamiento de tus datos para continuar')
+        .getByText('Debe autorizar el tratamiento de sus datos para continuar')
         .first(),
     ).toBeVisible();
     expect(api.requests).toBe(0);
@@ -359,14 +381,14 @@ test.describe('quoter', () => {
     await fillContact(page);
     await page.getByRole('button', { name: 'Enviar cotización' }).click();
     const heading = page.getByRole('heading', {
-      name: 'Recibimos tu solicitud',
+      name: 'Recibimos su solicitud',
     });
     await expect(heading).toBeFocused();
     await expect(page.getByTestId('final-total')).toHaveText('$1.470.000');
     await expect(page.getByText('La instalación está incluida.')).toBeVisible();
     await expect(page.getByText(/Este valor es un estimado/)).toBeVisible();
-    await expect(page.getByText(/te contactará pronto/)).toBeVisible();
-    await expect(page.getByText(/Te enviamos/)).toHaveCount(0);
+    await expect(page.getByText(/le contactará pronto/)).toBeVisible();
+    await expect(page.getByText(/Le enviamos/)).toHaveCount(0);
     await expect(
       page.getByRole('main').getByRole('link', { name: /WhatsApp/ }),
     ).toBeVisible();
@@ -403,7 +425,7 @@ test.describe('quoter', () => {
     await fillContact(page);
     await page.getByRole('button', { name: 'Enviar cotización' }).click();
     await expect(
-      page.getByRole('heading', { name: 'Te enviamos tu cotización' }),
+      page.getByRole('heading', { name: 'Le enviamos su cotización' }),
     ).toBeFocused();
   });
 
@@ -561,7 +583,7 @@ test.describe('quoter', () => {
     await stub(page, (r) =>
       r.fulfill({
         status: 422,
-        json: { ok: false, errors: { email: 'Escribe un correo válido' } },
+        json: { ok: false, errors: { email: 'Escriba un correo válido' } },
       }),
     );
     await pickPrice(page);
@@ -571,7 +593,7 @@ test.describe('quoter', () => {
     const email = page.getByLabel('Correo electrónico');
     await expect(email).toBeFocused();
     await expect(email).toHaveAttribute('aria-invalid', 'true');
-    await expect(email).toHaveAccessibleDescription('Escribe un correo válido');
+    await expect(email).toHaveAccessibleDescription('Escriba un correo válido');
   });
 
   test('429 shows a friendly message with WhatsApp', async ({ page }) => {
@@ -612,7 +634,7 @@ test.describe('quoter', () => {
     fail = false;
     await page.getByRole('button', { name: 'Reintentar' }).click();
     await expect(
-      page.getByRole('heading', { name: 'Recibimos tu solicitud' }),
+      page.getByRole('heading', { name: 'Recibimos su solicitud' }),
     ).toBeVisible();
   });
 
@@ -785,7 +807,7 @@ test.describe('quoter', () => {
       await stub(page, (r) =>
         r.fulfill({
           status: 422,
-          json: { ok: false, errors: { email: 'Escribe un correo válido' } },
+          json: { ok: false, errors: { email: 'Escriba un correo válido' } },
         }),
       );
       const report: string[] = [];
@@ -812,7 +834,7 @@ test.describe('quoter', () => {
       );
       await page.getByRole('button', { name: 'Enviar cotización' }).click();
       await expect(
-        page.getByRole('heading', { name: 'Recibimos tu solicitud' }),
+        page.getByRole('heading', { name: 'Recibimos su solicitud' }),
       ).toBeVisible();
       await check('success');
       expect(report, report.join('\n')).toEqual([]);
@@ -849,7 +871,7 @@ test.describe('quoter', () => {
       });
       await page.getByRole('button', { name: 'Enviar cotización' }).click();
       await expect(
-        page.getByRole('heading', { name: 'Recibimos tu solicitud' }),
+        page.getByRole('heading', { name: 'Recibimos su solicitud' }),
       ).toBeVisible();
       expect(await overflow()).toBeLessThanOrEqual(0);
       await info.attach('mobile-success', {

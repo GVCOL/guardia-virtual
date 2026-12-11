@@ -41,12 +41,14 @@ test.describe('published catalog', () => {
     ).toBe(404);
   });
 
-  test('product without price shows Cotiza and no figure', async ({ page }) => {
+  test('product without price shows Cotizar and no figure', async ({
+    page,
+  }) => {
     await page.goto('/productos/');
     const card = page.locator('[data-product-card]', {
       hasText: 'Cámara de prueba sin precio',
     });
-    await expect(card).toContainText('Cotiza');
+    await expect(card).toContainText('Cotizar');
     await expect(card).not.toContainText('$');
     const priced = page.locator('[data-product-card]', {
       hasText: 'Cámara de prueba con precio',
@@ -117,16 +119,18 @@ test.describe('published catalog', () => {
     await expect(page.getByText('Resolución')).toBeVisible();
     await expect(page.getByText('$1.850.000')).toBeVisible();
     await expect(
-      page.getByRole('main').getByRole('link', { name: 'Cotizar' }),
+      page
+        .getByRole('main')
+        .getByRole('link', { name: 'Cotizar', exact: true }),
     ).toHaveAttribute('href', '/cotizar/?tipo=camaras');
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
   });
 
-  test('detail page without price shows Cotiza', async ({ page }) => {
+  test('detail page without price shows Cotizar', async ({ page }) => {
     await page.goto('/productos/fixture-camara-cotiza/');
     const own = page.getByRole('main').locator('section').first();
-    await expect(own).toContainText('Cotiza');
+    await expect(own).toContainText('Cotizar');
     await expect(own).not.toContainText('$');
   });
 

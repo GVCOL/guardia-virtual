@@ -117,7 +117,7 @@ test.describe('with contact env vars', () => {
 
   test('floating WhatsApp button is present and safe', async ({ page }) => {
     await page.goto('/contacto/');
-    const fab = page.getByRole('link', { name: 'Escríbenos por WhatsApp' });
+    const fab = page.getByRole('link', { name: 'Escríbanos por WhatsApp' });
     await expect(fab).toHaveCount(1);
     await expect(fab).toHaveAttribute('rel', 'noopener noreferrer');
   });

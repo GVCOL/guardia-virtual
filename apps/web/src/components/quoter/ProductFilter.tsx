@@ -7,7 +7,7 @@ type Props = { kind: QuoterKind | null; onChange: (kind: QuoterKind) => void };
 export function ProductFilter({ kind, onChange }: Props) {
   return (
     <fieldset className="min-w-0">
-      <legend className="sr-only">Qué quieres cotizar</legend>
+      <legend className="sr-only">Qué desea cotizar</legend>
       <div className="grid gap-4 pt-3 sm:grid-cols-2">
         <CardChoice
           type="radio"
@@ -27,7 +27,7 @@ export function ProductFilter({ kind, onChange }: Props) {
           checked={kind === 'internet'}
           onChange={() => onChange('internet')}
           label="Internet satelital"
-          hint="Te ayudamos por WhatsApp."
+          hint="Le ayudamos por WhatsApp."
           badge="Próximamente"
           icon="internet"
           layout="row"
@@ -45,7 +45,7 @@ export function InternetSoon() {
     >
       <p className="text-headline-sm text-on-surface">Próximamente</p>
       <p className="mt-2 text-body-md text-on-surface-variant">
-        Todavía no cotizamos internet satelital en línea. Escríbenos y te
+        Todavía no cotizamos internet satelital en línea. Escríbanos y le
         ayudamos directamente.
       </p>
       <div className="mt-4">

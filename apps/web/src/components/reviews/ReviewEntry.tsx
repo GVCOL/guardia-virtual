@@ -45,10 +45,10 @@ export function ReviewEntry() {
     if (sending) return;
     const f = new FormData(e.currentTarget);
     const local: Record<string, string> = {};
-    if (rating < 1) local.rating = 'Selecciona una calificación';
+    if (rating < 1) local.rating = 'Seleccione una calificación';
     if (f.get('consent') !== 'on')
-      local.consent = 'Debes autorizar la publicación de tu reseña';
-    if (!token) local.turnstileToken = 'Espera a que termine la verificación';
+      local.consent = 'Debe autorizar la publicación de su reseña';
+    if (!token) local.turnstileToken = 'Espere a que termine la verificación';
     setErrors(local);
     if (Object.keys(local).length > 0) return;
     setSending(true);
@@ -98,7 +98,7 @@ export function ReviewEntry() {
           onClick={() => setOpen(true)}
           className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-primary-container px-6 py-3 text-label-md text-on-primary hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          Deja tu reseña
+          Deje su reseña
         </button>
 
         <dialog
@@ -221,12 +221,12 @@ export function ReviewEntry() {
                 data-testid="review-privacy-notice"
                 className="text-body-sm text-on-surface-variant"
               >
-                {siteConfig.name} es responsable de tus datos. Usamos tu nombre
+                {siteConfig.name} es responsable de sus datos. Usamos su nombre
                 solo para verificar la reseña y no lo publicamos. Si la
-                aprobamos, se publica sin tu nombre hasta que pidas retirarla;
-                si no, la eliminamos. Los datos se guardan en un servidor en
+                aprobamos, se publica sin su nombre hasta que pida retirarla; si
+                no, la eliminamos. Los datos se guardan en un servidor en
                 Alemania. Responder es voluntario y no pedimos datos sensibles.
-                Puedes consultar, corregir o suprimir tus datos y revocar tu
+                Puede consultar, corregir o suprimir sus datos y revocar su
                 autorización{' '}
                 {siteConfig.email
                   ? `escribiendo a ${siteConfig.email}`
@@ -284,8 +284,8 @@ export function ReviewEntry() {
               {failure && (
                 <p role="alert" className="text-body-md text-error">
                   {failure === 'rate_limited'
-                    ? 'Hiciste demasiados intentos. Inténtalo más tarde.'
-                    : 'No pudimos enviar tu reseña. Revisa tu conexión e inténtalo de nuevo.'}
+                    ? 'Hizo demasiados intentos. Inténtelo más tarde.'
+                    : 'No pudimos enviar su reseña. Revise su conexión e inténtelo de nuevo.'}
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-4">

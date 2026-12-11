@@ -42,12 +42,12 @@ export function SuccessView({
         tabIndex={-1}
         className="text-headline-md text-on-surface outline-none"
       >
-        {notified ? 'Te enviamos tu cotización' : 'Recibimos tu solicitud'}
+        {notified ? 'Le enviamos su cotización' : 'Recibimos su solicitud'}
       </h2>
       <p className="mt-2 text-body-lg text-on-surface-variant">
         {notified
-          ? 'Revisa tu correo: también avisamos a nuestro equipo para contactarte.'
-          : 'Guardamos tu cotización y nuestro equipo te contactará pronto. No pudimos enviarte el correo ahora, así que aquí tienes el resumen.'}
+          ? 'Revise su correo: también avisamos a nuestro equipo para contactarle.'
+          : 'Guardamos su cotización y nuestro equipo le contactará pronto. No pudimos enviarle el correo ahora, así que aquí tiene el resumen.'}
       </p>
       <dl className="mt-6 grid gap-3 text-body-md sm:grid-cols-2">
         <div>

@@ -52,8 +52,8 @@ export function ZonesStep({
             </legend>
             <p className="text-body-sm text-on-surface-variant">
               {touched
-                ? `Ajustaste la cantidad (sugeridas: ${suggested}).`
-                : 'Cantidad sugerida para las zonas elegidas. Puedes ajustarla.'}
+                ? `Ajustó la cantidad (sugeridas: ${suggested}).`
+                : 'Cantidad sugerida para las zonas elegidas. Puede ajustarla.'}
             </p>
           </div>
           <div className="flex items-center gap-4">

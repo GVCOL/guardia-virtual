@@ -21,7 +21,7 @@ export function ProductPrice({
           </span>
         </>
       ) : (
-        <span className="text-headline-sm text-on-surface">Cotiza</span>
+        <span className="text-headline-sm text-on-surface">Cotizar</span>
       )}
     </p>
   );
