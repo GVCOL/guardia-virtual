@@ -11,9 +11,10 @@ use PDO;
 
 /**
  * Cookie-free visit counter. Stores the Bogota day, the event name, a normalized path (never a query
- * string), the referrer host and a visitor token. The token is an HMAC of (day, IP, user agent) with the
- * server secret, so it only tells "same device today" and cannot be linked across days or reversed.
- * Rows older than RETENTION_DAYS are deleted opportunistically.
+ * string), the referrer host and a visitor token. The token is an HMAC of (IP, user agent) keyed with a
+ * random salt that exists for one Bogota day and is then deleted (hit_salts). Once the salt is gone nobody,
+ * including us, can recompute a token from an IP, so the tokens left in page_hits cannot be tied to a
+ * person or linked across days. Rows older than RETENTION_DAYS are deleted opportunistically.
  */
 final class HitRecorder
 {
@@ -23,7 +24,6 @@ final class HitRecorder
     /** @param Closure(): DateTimeImmutable $clock */
     public function __construct(
         private readonly PDO $pdo,
-        private readonly string $secret,
         private readonly string $siteHost,
         private readonly Closure $clock,
         private readonly int $purgeOneIn = 200,
@@ -76,7 +76,7 @@ final class HitRecorder
         }
         $now = ($this->clock)()->setTimezone(new DateTimeZone('America/Bogota'));
         $day = $now->format('Y-m-d');
-        $visitor = substr(hash_hmac('sha256', 'hit|' . $day . '|' . IpKey::of($ip) . '|' . (string) $userAgent, $this->secret), 0, 16);
+        $visitor = substr(hash_hmac('sha256', IpKey::of($ip) . '|' . (string) $userAgent, $this->saltFor($day)), 0, 16);
         $ins = $this->pdo->prepare('INSERT INTO page_hits (day, event, path, referrer, visitor) VALUES (?, ?, ?, ?, ?)');
         $ins->execute([$day, $event, $path, $event === 'view' ? self::referrerHost($body['r'] ?? null, $this->siteHost) : '', $visitor]);
         if ($this->purgeOneIn > 0 && random_int(1, $this->purgeOneIn) === 1) {
@@ -84,5 +84,26 @@ final class HitRecorder
             $del->execute([$now->modify('-' . self::RETENTION_DAYS . ' days')->format('Y-m-d')]);
         }
         return true;
+    }
+
+    /** The salt of $day; creating it also deletes every other day's salt, which makes older tokens unreproducible. */
+    private function saltFor(string $day): string
+    {
+        $ins = $this->pdo->prepare('INSERT IGNORE INTO hit_salts (day, salt) VALUES (?, ?)');
+        $ins->execute([$day, bin2hex(random_bytes(16))]);
+        if ($ins->rowCount() === 1) {
+            self::dropOldSalts($this->pdo, $day);
+        }
+        $sel = $this->pdo->prepare('SELECT salt FROM hit_salts WHERE day = ?');
+        $sel->execute([$day]);
+        return (string) $sel->fetchColumn();
+    }
+
+    /** Deletes the salts of every day other than $day. Also run by the retention cron, so quiet days cannot keep one. */
+    public static function dropOldSalts(PDO $pdo, string $day): int
+    {
+        $del = $pdo->prepare('DELETE FROM hit_salts WHERE day <> ?');
+        $del->execute([$day]);
+        return $del->rowCount();
     }
 }

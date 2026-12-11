@@ -15,7 +15,7 @@ final class HitRecorderTest extends DbTestCase
 
     private function rec(string $now = '2026-12-10 12:00:00', int $purge = 0): HitRecorder
     {
-        return new HitRecorder($this->pdo, 'secret-secret-secret-secret', 'guardiavirtual.co', fn () => new DateTimeImmutable($now, new DateTimeZone('UTC')), $purge);
+        return new HitRecorder($this->pdo, 'guardiavirtual.co', fn () => new DateTimeImmutable($now, new DateTimeZone('UTC')), $purge);
     }
 
     /** @return list<array<string, mixed>> */
@@ -88,5 +88,26 @@ final class HitRecorderTest extends DbTestCase
         $days = array_column($this->hits(), 'day');
         $this->assertNotContains('2026-01-01', $days);
         $this->assertContains('2026-12-01', $days);
+    }
+
+    public function testOnlyTodaysSaltSurvivesSoOlderTokensCannotBeRecomputed(): void
+    {
+        $this->rec('2026-12-09 15:00:00')->record(['e' => 'view', 'p' => '/'], '203.0.113.9', self::UA);
+        $this->assertSame(['2026-12-09'], $this->pdo->query('SELECT day FROM hit_salts')->fetchAll(\PDO::FETCH_COLUMN));
+        $first = $this->hits()[0]['visitor'];
+        $this->rec('2026-12-10 15:00:00')->record(['e' => 'view', 'p' => '/'], '203.0.113.9', self::UA);
+        $this->assertSame(['2026-12-10'], $this->pdo->query('SELECT day FROM hit_salts')->fetchAll(\PDO::FETCH_COLUMN), 'yesterday salt is gone');
+        $this->assertNotSame($first, $this->hits()[1]['visitor']);
+        $this->assertSame(1, \Guardia\Api\Http\HitRecorder::dropOldSalts($this->pdo, '2026-12-11'), 'the cron removes a salt left by a quiet day');
+        $this->assertSame([], $this->pdo->query('SELECT day FROM hit_salts WHERE day = \'2026-12-10\'')->fetchAll());
+    }
+
+    public function testSameDeviceKeepsOneTokenAllDayUnderOneSalt(): void
+    {
+        $r = $this->rec('2026-12-10 15:00:00');
+        $r->record(['e' => 'view', 'p' => '/'], '203.0.113.9', self::UA);
+        $r->record(['e' => 'view', 'p' => '/nosotros/'], '203.0.113.9', self::UA);
+        $this->assertSame(1, (int) $this->pdo->query('SELECT COUNT(*) FROM hit_salts')->fetchColumn());
+        $this->assertSame($this->hits()[0]['visitor'], $this->hits()[1]['visitor']);
     }
 }

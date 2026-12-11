@@ -73,7 +73,7 @@ final class SubjectRequest
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $stmt = $pdo->prepare(
             'SELECT q.public_id, q.created_at, q.kind, q.property, q.zones, q.cameras, q.level, q.estimate_cop,'
-            . ' q.municipio, q.name, q.email, q.phone, q.status, q.purge_after,'
+            . ' q.municipio, q.name, q.email, q.phone, q.status, q.follow_up, q.admin_note, q.purge_after,'
             . ' c.created_at AS consent_created_at, c.policy_version AS consent_policy_version'
             . ' FROM quotes q JOIN consents c ON c.id = q.consent_id WHERE q.email = ? ORDER BY q.id'
         );

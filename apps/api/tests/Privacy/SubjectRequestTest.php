@@ -82,7 +82,7 @@ final class SubjectRequestTest extends DbTestCase
         $rows = SubjectRequest::export($this->pdo, 'a@x.com', self::SECRET);
         $this->assertCount(1, $rows);
         foreach (['public_id', 'created_at', 'kind', 'property', 'zones', 'cameras', 'level', 'estimate_cop', 'municipio',
-            'name', 'email', 'phone', 'status', 'purge_after', 'consent_created_at', 'consent_policy_version'] as $k) {
+            'name', 'email', 'phone', 'status', 'follow_up', 'admin_note', 'purge_after', 'consent_created_at', 'consent_policy_version'] as $k) {
             $this->assertArrayHasKey($k, $rows[0]);
         }
         $this->assertSame('Ana', $rows[0]['name']);
@@ -92,6 +92,17 @@ final class SubjectRequestTest extends DbTestCase
         $this->assertCount(2, $log);
         $this->assertSame(0, (int) $log[1]['rows_affected']);
         $this->assertSame(1, $this->rows('quotes'));
+    }
+
+    public function testExportAndDeleteCoverInternalFollowUpNotes(): void
+    {
+        $id = QuoteFixtures::insert($this->pdo, ['email' => 'a@x.com']);
+        (new \Guardia\Api\Admin\QuoteFollowUp($this->pdo))->update($id, 'contacted', 'Pidio llamada en la tarde');
+        $rows = SubjectRequest::export($this->pdo, 'a@x.com', self::SECRET);
+        $this->assertSame('contacted', $rows[0]['follow_up']);
+        $this->assertSame('Pidio llamada en la tarde', $rows[0]['admin_note']);
+        SubjectRequest::delete($this->pdo, 'a@x.com', self::SECRET);
+        $this->assertSame(0, (int) $this->pdo->query("SELECT COUNT(*) FROM quotes WHERE admin_note <> ''")->fetchColumn(), 'deleting the quote deletes its notes');
     }
 
     public function testWildcardsAndPrefixesAreLiteral(): void

@@ -106,7 +106,7 @@ $optedOut = ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1' || ($_SERVER['HTTP_DNT'] ??
 if (!$optedOut) {
     $limiter = new RateLimiter($pdo, 240);
     if ($limiter->hit(hash_hmac('sha256', 'hit|' . IpKey::of($ip), $config->ipHashSecret), $clock())) {
-        (new HitRecorder($pdo, $config->ipHashSecret, $siteHost, $clock))->record($body, $ip, $ua);
+        (new HitRecorder($pdo, $siteHost, $clock))->record($body, $ip, $ua);
     }
 }
 http_response_code(204);
