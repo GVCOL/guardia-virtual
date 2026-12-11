@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CtaBand } from '../../components/home/CtaBand';
+import { ShieldIcon, UsersIcon, WrenchIcon } from '../../components/home/Icons';
 import { Picture } from '../../components/ui/Picture';
 import { Reveal } from '../../components/ui/Reveal';
 import { pageMetadata } from '../../lib/seo';
@@ -13,17 +14,33 @@ export const metadata: Metadata = pageMetadata({
 
 const values = [
   {
+    icon: UsersIcon,
     title: 'Cerca de usted',
     text: 'Le atienden las mismas personas que instalan.',
   },
   {
+    icon: WrenchIcon,
     title: 'Hecho bien desde el principio',
     text: 'Cableado limpio y configuración cuidadosa.',
   },
   {
+    icon: ShieldIcon,
     title: 'Le respondemos',
     text: 'Garantía de un año y soporte directo.',
   },
+];
+
+// The nine subregions of Antioquia: together they are the 125 municipios we cover.
+const subregions = [
+  'Valle de Aburrá',
+  'Oriente',
+  'Suroeste',
+  'Occidente',
+  'Norte',
+  'Nordeste',
+  'Bajo Cauca',
+  'Magdalena Medio',
+  'Urabá',
 ];
 
 export default function AboutPage() {
@@ -72,11 +89,19 @@ export default function AboutPage() {
       </section>
 
       <section className="bg-surface-container-low py-14 md:py-20">
-        <ul className="mx-auto grid max-w-6xl gap-10 px-margin md:grid-cols-3 md:px-margin-desktop">
+        <ul className="mx-auto grid max-w-6xl gap-6 px-margin md:grid-cols-3 md:gap-8 md:px-margin-desktop">
           {values.map((v, i) => (
             <li key={v.title}>
-              <Reveal delay={i * 0.08}>
-                <h2 className="text-headline-sm text-on-surface">{v.title}</h2>
+              <Reveal
+                delay={i * 0.08}
+                className="h-full rounded-2xl border border-outline-variant bg-surface-container-lowest p-6"
+              >
+                <span className="inline-flex size-12 items-center justify-center rounded-xl bg-primary-fixed text-primary">
+                  <v.icon />
+                </span>
+                <h2 className="mt-4 text-headline-sm text-on-surface">
+                  {v.title}
+                </h2>
                 <p className="mt-1 text-body-md text-on-surface-variant">
                   {v.text}
                 </p>
@@ -91,9 +116,24 @@ export default function AboutPage() {
           <h2 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">
             Dónde estamos
           </h2>
-          <p className="text-body-lg text-on-surface-variant md:col-span-2">
-            Desde Medellín atendemos todo Antioquia.
-          </p>
+          <div className="md:col-span-2">
+            <p className="text-body-lg text-on-surface-variant">
+              Desde Medellín atendemos todo Antioquia.
+            </p>
+            <ul
+              aria-label="Subregiones de Antioquia"
+              className="mt-6 flex flex-wrap gap-3"
+            >
+              {subregions.map((r) => (
+                <li
+                  key={r}
+                  className="rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 text-label-md text-on-surface"
+                >
+                  {r}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 

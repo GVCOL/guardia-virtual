@@ -163,15 +163,21 @@ export default function ServicesPage() {
             className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"
           >
             {steps.map((st, i) => (
-              <li key={st.title} data-step>
+              <li key={st.title} data-step className="relative">
+                {i < steps.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-8 left-14 top-5 hidden h-0.5 bg-outline-variant lg:block"
+                  />
+                )}
                 <Reveal delay={i * 0.08}>
                   <span
                     aria-hidden="true"
-                    className="block text-headline-lg text-outline-variant"
+                    className="inline-flex size-10 items-center justify-center rounded-full bg-primary-container text-label-md text-on-primary"
                   >
                     {i + 1}
                   </span>
-                  <h3 className="mt-2 text-headline-sm text-on-surface">
+                  <h3 className="mt-4 text-headline-sm text-on-surface">
                     {st.title}
                   </h3>
                   <p className="mt-1 text-body-md text-on-surface-variant">

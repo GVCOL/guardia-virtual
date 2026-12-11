@@ -18,6 +18,13 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
+export const ShieldIcon = () => (
+  <Icon>
+    <path d="M12 3 5 6v5c0 4.5 2.9 8.3 7 10 4.1-1.7 7-5.5 7-10V6l-7-3Z" />
+    <path d="m9 12 2 2 4-4" />
+  </Icon>
+);
+
 export const UsersIcon = () => (
   <Icon>
     <circle cx="12" cy="8" r="3.5" />
