@@ -56,10 +56,26 @@ export function ProductCard({
         <p className="text-body-md text-on-surface-variant">
           {product.summary}
         </p>
-        <ProductPrice
-          priceFromCop={product.priceFromCop}
-          className="mt-auto pt-2"
-        />
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
+          <ProductPrice priceFromCop={product.priceFromCop} />
+          <span
+            aria-hidden="true"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-outline-variant text-primary transition-colors group-hover:border-primary-container group-hover:bg-primary-container group-hover:text-on-primary"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </span>
+        </div>
       </div>
     </Link>
   );
