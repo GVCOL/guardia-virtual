@@ -6,11 +6,11 @@ Nota: este borrador no es asesoría legal. Lo redactó un asistente para que un 
 ## 1. Responsable del tratamiento
 
 - Razón social: {{razon_social}}
-- NIT: {{nit}}
-- Dirección: {{direccion}}, {{ciudad}}
-- Representante legal: {{representante_legal}}
-- Correo para temas de datos personales: {{correo_privacidad}}
-- Teléfono: {{telefono}}
+- NIT: 98538626-7
+- Domicilio: no tenemos sede física; prestamos el servicio en los lugares de los clientes, en Antioquia. Nos puede contactar por correo y teléfono
+- Representante legal: Hernán Darío Muñoz Carrillo y Jhon Mario Quintero Muñoz
+- Correo para temas de datos personales: guardiavirtual.co@gmail.com
+- Teléfono: 3028557777
 
 Guardia Virtual vende e instala cámaras de seguridad e internet satelital en Antioquia, Colombia. En esta política, "nosotros" se refiere al responsable indicado arriba.
 
@@ -54,7 +54,7 @@ Antes de enviar el cotizador o una reseña, le pedimos que marque una casilla en
 
 Como prueba de su autorización guardamos: fecha y hora, versión de esta política, huella SHA-256 del texto de la política e IP en forma de hash (HMAC). Nunca guardamos la IP sin transformar.
 
-Usted puede revocar la autorización en cualquier momento, escribiendo a {{correo_privacidad}}, salvo cuando exista un deber legal o contractual de conservar los datos. [VALIDAR CON ABOGADO: si la redacción de la casilla y del aviso junto al formulario cumple el deber de informar al titular.]
+Usted puede revocar la autorización en cualquier momento, escribiendo a guardiavirtual.co@gmail.com, salvo cuando exista un deber legal o contractual de conservar los datos. [VALIDAR CON ABOGADO: si la redacción de la casilla y del aviso junto al formulario cumple el deber de informar al titular.]
 
 ## 7. Finalidades
 
@@ -87,7 +87,7 @@ Nos comprometemos a: pedir y conservar la prueba de su autorización; informarle
 
 ## 10. Cómo ejercer sus derechos
 
-El área responsable de atender consultas, reclamos y solicitudes de datos personales son los propietarios de la empresa, a través de {{correo_privacidad}}.
+El área responsable de atender consultas, reclamos y solicitudes de datos personales son los propietarios de la empresa, a través de guardiavirtual.co@gmail.com.
 
 Escriba indicando su nombre, el correo o teléfono usado en la cotización y lo que solicita. Podemos pedir información para verificar su identidad. [VALIDAR CON ABOGADO: qué verificación de identidad exigir.]
 
@@ -103,7 +103,7 @@ Si no está conforme con nuestra respuesta, puede acudir a la Superintendencia d
 
 ## 11. Vigencia y conservación
 
-Los datos de las cotizaciones, incluidas las notas de seguimiento, se conservan 12 meses y luego se eliminan automáticamente. [VALIDAR CON ABOGADO: si 12 meses es adecuado.] Las reseñas no aprobadas se eliminan a los 12 meses y las rechazadas al día siguiente de rechazarlas. Las reseñas aprobadas se publican sin plazo y se retiran cuando su autor lo solicite, escribiendo a {{correo_privacidad}} e indicando su nombre, la fecha aproximada y el contenido de la reseña. [VALIDAR CON ABOGADO: plazo de conservación de reseñas publicadas y cómo verificar que quien pide retirarla es su autor, ya que no se pide correo.]
+Los datos de las cotizaciones, incluidas las notas de seguimiento, se conservan 12 meses y luego se eliminan automáticamente. [VALIDAR CON ABOGADO: si 12 meses es adecuado.] Las reseñas no aprobadas se eliminan a los 12 meses y las rechazadas al día siguiente de rechazarlas. Las reseñas aprobadas se publican sin plazo y se retiran cuando su autor lo solicite, escribiendo a guardiavirtual.co@gmail.com e indicando su nombre, la fecha aproximada y el contenido de la reseña. [VALIDAR CON ABOGADO: plazo de conservación de reseñas publicadas y cómo verificar que quien pide retirarla es su autor, ya que no se pide correo.]
 
 Los datos del contador de visitas se eliminan a los 120 días.
 

@@ -5,7 +5,7 @@ Nota: no es asesoría legal. La Ley 1581 de 2012 (art. 17, literal k) exige que 
 
 ## 1. Quién es responsable
 
-- Responsable del tratamiento y de atender solicitudes: los propietarios, a través de {{correo_privacidad}}.
+- Responsable del tratamiento y de atender solicitudes: los propietarios, a través de guardiavirtual.co@gmail.com.
 - Persona designada para las solicitudes de titulares: {{persona_designada}}. [VALIDAR CON ABOGADO: si debe haber una persona o área designada formalmente.]
 - Todo el que tenga acceso al panel conoce este manual y la política.
 
@@ -34,7 +34,7 @@ No se recogen datos sensibles ni de menores. Si alguien los envía por error, se
 
 El procedimiento detallado, con los comandos, está en `procedimiento-derechos-titular.md`. En resumen:
 
-1. Registrar la fecha de recibo de la solicitud (correo a {{correo_privacidad}}).
+1. Registrar la fecha de recibo de la solicitud (correo a guardiavirtual.co@gmail.com).
 2. Verificar la identidad de quien pide, con el correo o teléfono usado en la cotización. [VALIDAR CON ABOGADO: qué verificación exigir.]
 3. Consulta: responder en máximo 10 días hábiles (prórroga de 5 con aviso del motivo). Reclamo: máximo 15 días hábiles (prórroga de 8). Si el reclamo está incompleto, pedir lo que falta dentro de los 5 días siguientes; sin respuesta en 2 meses se entiende desistido. [VALIDAR CON ABOGADO: plazos.]
 4. Ejecutar: consulta y supresión con `bin/subject-request.php export|delete` (la exportación incluye el estado y las notas de seguimiento); la rectificación se hace a mano según el procedimiento. Entregar el resultado y borrar los archivos temporales.
