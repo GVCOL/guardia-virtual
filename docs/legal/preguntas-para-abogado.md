@@ -1,7 +1,7 @@
 # Preguntas para el abogado
-Estado: BORRADOR, no publicar hasta revisión legal
+Estado: revisadas. Los propietarios informan (2026-12-11) que el abogado está de acuerdo con los borradores y las posiciones que adoptan. Falta archivar aquí su concepto escrito con las respuestas.
 
-Nota: estas preguntas acompañan los borradores; no son asesoría legal.
+Nota: estas preguntas acompañaron los borradores. Las posiciones adoptadas están en la política, el aviso y el manual.
 
 1. Registro Nacional de Bases de Datos: ¿estamos obligados a inscribir la base de cotizaciones? Contexto: pequeña empresa, base con nombre, correo, teléfono y municipio.
 2. Retención: ¿es adecuado conservar las cotizaciones 12 meses y eliminarlas automáticamente?
@@ -55,7 +55,7 @@ Puntos que el abogado debe definir obligatoriamente: texto de transferencia inte
 
 ## Contador de visitas (panel de estadísticas)
 
-El sitio puede contar visitas con un contador propio, sin cookies. Está apagado hasta que usted responda (variable `NEXT_PUBLIC_HITS_ENABLED`). Qué hace, en concreto:
+El sitio puede contar visitas con un contador propio, sin cookies. Se activa construyendo el sitio con `NEXT_PUBLIC_HITS_ENABLED=true` (variable del repositorio). Qué hace, en concreto:
 
 - Por cada página abierta guarda: el día, la ruta sin parámetros, el dominio de referencia (por ejemplo google.com) y un código de visitante de 16 caracteres.
 - El código es un HMAC de (IP, navegador) con una sal aleatoria que dura un día (hora de Colombia) y se borra después, por la primera visita del día siguiente o por la tarea de limpieza. Sin la sal nadie, ni nosotros, puede recalcular un código desde una IP; no se puede cruzar entre días ni revertir. La IP nunca se guarda. (La sal vive en la base de datos y puede quedar en copias de seguridad hasta que roten.)
