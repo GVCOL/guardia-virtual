@@ -412,9 +412,14 @@ function ContactForm({
       >
         {siteConfig.name} es responsable de tus datos. Los usamos solo para
         preparar y enviarte esta cotización y para contactarte sobre ella; te
-        pedimos únicamente los datos mínimos necesarios y los conservamos 12
-        meses. Puedes consultar, corregir o suprimir tus datos escribiéndonos;
-        el detalle está en la{' '}
+        pedimos únicamente los datos mínimos necesarios, no pedimos datos
+        sensibles y los conservamos 12 meses en un servidor en Alemania.
+        Responder es voluntario. Puedes consultar, corregir o suprimir tus datos
+        y revocar tu autorización{' '}
+        {siteConfig.email
+          ? `escribiendo a ${siteConfig.email}`
+          : 'escribiéndonos'}
+        ; el detalle está en la{' '}
         <a href={POLICY_PATH} className={policyLinkClass}>
           política de datos
         </a>

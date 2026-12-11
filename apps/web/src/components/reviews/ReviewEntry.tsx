@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ReviewPayload, submitReview } from '../../lib/api';
 import { POLICY_PATH, POLICY_VERSION } from '../../lib/policy';
+import { siteConfig } from '../../lib/site';
 import { Turnstile } from '../quoter/Turnstile';
 import { Star } from '../ui/Stars';
 
@@ -216,6 +217,22 @@ export function ReviewEntry() {
                   </span>
                 )}
               </label>
+              <p
+                data-testid="review-privacy-notice"
+                className="text-body-sm text-on-surface-variant"
+              >
+                {siteConfig.name} es responsable de tus datos. Usamos tu nombre
+                solo para verificar la reseña y no lo publicamos. Si la
+                aprobamos, se publica sin tu nombre hasta que pidas retirarla;
+                si no, la eliminamos. Los datos se guardan en un servidor en
+                Alemania. Responder es voluntario y no pedimos datos sensibles.
+                Puedes consultar, corregir o suprimir tus datos y revocar tu
+                autorización{' '}
+                {siteConfig.email
+                  ? `escribiendo a ${siteConfig.email}`
+                  : 'escribiéndonos'}
+                .
+              </p>
               <div>
                 <div className="flex items-start gap-3">
                   <input
