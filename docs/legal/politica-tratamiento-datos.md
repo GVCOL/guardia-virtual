@@ -5,7 +5,7 @@ Nota: este borrador no es asesoría legal. Lo redactó un asistente para que un 
 
 ## 1. Responsable del tratamiento
 
-- Razón social: {{razon_social}}
+- Razón social: Jhon Mario Quintero Muñoz (persona natural), que opera bajo el nombre comercial Guardia Virtual. [VALIDAR CON ABOGADO: confirmar si el responsable es una persona natural o una sociedad; si es persona natural, revisar el dato de "representantes legales" de abajo.]
 - NIT: 98538626-7
 - Domicilio: no tenemos sede física; prestamos el servicio en los lugares de los clientes, en Antioquia. Nos puede contactar por correo y teléfono
 - Representante legal: Hernán Darío Muñoz Carrillo y Jhon Mario Quintero Muñoz
@@ -116,7 +116,7 @@ Esta política rige desde la fecha de publicación que aparece en esta página y
 - Conexión cifrada (HTTPS) en el sitio.
 - Acceso a la base de datos y al panel de administración restringido a los propietarios, con contraseña y bloqueo tras intentos fallidos.
 - IP almacenada solo como hash.
-- Copias de seguridad cifradas.
+- Copias de seguridad cifradas (una vez configuradas, ver `docs/decisions/2026-12-11-copias-de-seguridad.md`).
 - Eliminación automática al vencer la vigencia.
 
 [VALIDAR CON ABOGADO: si se requieren medidas adicionales documentadas, como un manual interno de manejo de datos.]
@@ -128,7 +128,7 @@ Para prestar el servicio usamos terceros que pueden tratar sus datos por nuestra
 - Alojamiento: los datos se almacenan en un servidor ubicado en Alemania (centro de datos de Hetzner, Falkenstein), operado a través de nuestro proveedor de hosting, Latinoamérica Hosting.
 - Verificación contra robots: en el paso de contacto del cotizador usamos Cloudflare Turnstile, que recibe la dirección IP y datos del navegador para comprobar que quien envía el formulario es una persona.
 - Correo electrónico: las cotizaciones se envían desde el servidor de correo de nuestro proveedor de hosting (Latinoamérica Hosting), con un buzón de nuestro dominio. El aviso interno de cada solicitud llega a los correos de los propietarios.
-- Copias de seguridad cifradas: {{proveedor_copias}}.
+- Copias de seguridad cifradas (previsto; confirmar que ya estén configuradas antes de publicar): Cloudflare R2 (almacenamiento de copias de seguridad cifradas; el proveedor no puede leerlas porque la llave de descifrado solo la tienen los propietarios).
 
 Esto implica una transferencia o transmisión internacional de datos. No vendemos sus datos ni los compartimos con terceros para sus propios fines. [VALIDAR CON ABOGADO: tratamiento legal de la transferencia (país adecuado, declaración o contrato), rol de cada proveedor (responsable o encargado) y si hace falta un contrato de transmisión.]
 

@@ -5,7 +5,7 @@ Nota: no es asesoría legal; requiere revisión de un abogado.
 
 ## Texto de la casilla (no premarcada)
 
-Autorizo a {{razon_social}} a tratar mis datos personales para enviarme la cotización y contactarme sobre ella, según la [Política de tratamiento de datos](enlace a la política en el sitio web).
+Autorizo a Jhon Mario Quintero Muñoz (Guardia Virtual) a tratar mis datos personales para enviarme la cotización y contactarme sobre ella, según la [Política de tratamiento de datos](enlace a la política en el sitio web).
 
 [VALIDAR CON ABOGADO: redacción exacta y si debe mencionar la transferencia a Alemania.]
 

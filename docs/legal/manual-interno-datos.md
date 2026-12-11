@@ -18,7 +18,7 @@ Nota: no es asesoría legal. La Ley 1581 de 2012 (art. 17, literal k) exige que 
 | Reseñas | Tabla `reviews` | Propietarios, por el panel | No aprobadas 12 meses; rechazadas 1 día; aprobadas hasta que el autor pida retirarlas |
 | Registro de solicitudes de titulares | Tabla `privacy_log` | Propietarios | Evidencia de atención, sin datos personales (solo hash del correo) |
 | Contador de visitas | Tablas `page_hits` y `hit_salts` | Propietarios, solo agregado en el panel | 120 días; la sal diaria se borra al día siguiente |
-| Copias de seguridad cifradas | {{proveedor_copias}} | Propietarios (llave de descifrado) | Las copias rotan según `backup.keep` |
+| Copias de seguridad cifradas | Cloudflare R2 (almacenamiento de copias de seguridad cifradas; el proveedor no puede leerlas porque la llave de descifrado solo la tienen los propietarios) | Propietarios (llave de descifrado) | Las copias rotan según `backup.keep` |
 
 No se recogen datos sensibles ni de menores. Si alguien los envía por error, se eliminan y se anota la solicitud.
 
@@ -58,7 +58,7 @@ Un incidente es cualquier pérdida, acceso no autorizado, robo o alteración de 
 
 ## 7. Proveedores (encargados)
 
-Antes de usar un proveedor que trate datos por cuenta de la empresa, se revisa dónde los guarda y se deja constancia del contrato o de las condiciones aceptadas. Hoy: alojamiento (Hetzner, Alemania, a través de Latinoamérica Hosting), correo de las cotizaciones (el servidor de correo del mismo hosting, con un buzón del dominio), Cloudflare Turnstile y {{proveedor_copias}}. El aviso interno de cada solicitud llega al correo de los propietarios: si ese buzón es de un servicio externo (por ejemplo Gmail), ese servicio también recibe los datos de la solicitud y debe contarse como proveedor. [VALIDAR CON ABOGADO: si hace falta un contrato de transmisión de datos con cada uno.]
+Antes de usar un proveedor que trate datos por cuenta de la empresa, se revisa dónde los guarda y se deja constancia del contrato o de las condiciones aceptadas. Hoy: alojamiento (Hetzner, Alemania, a través de Latinoamérica Hosting), correo de las cotizaciones (el servidor de correo del mismo hosting, con un buzón del dominio), Cloudflare Turnstile y Cloudflare R2 (almacenamiento de copias de seguridad cifradas; el proveedor no puede leerlas porque la llave de descifrado solo la tienen los propietarios). El aviso interno de cada solicitud llega al correo de los propietarios: si ese buzón es de un servicio externo (por ejemplo Gmail), ese servicio también recibe los datos de la solicitud y debe contarse como proveedor. [VALIDAR CON ABOGADO: si hace falta un contrato de transmisión de datos con cada uno.]
 
 ## 8. Retención y eliminación
 
