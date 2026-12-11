@@ -127,7 +127,7 @@ Para prestar el servicio usamos terceros que pueden tratar sus datos por nuestra
 
 - Alojamiento: los datos se almacenan en un servidor ubicado en Alemania (centro de datos de Hetzner, Falkenstein), operado a través de nuestro proveedor de hosting, Latinoamérica Hosting.
 - Verificación contra robots: en el paso de contacto del cotizador usamos Cloudflare Turnstile, que recibe la dirección IP y datos del navegador para comprobar que quien envía el formulario es una persona.
-- Correo electrónico: {{proveedor_correo}} entrega las cotizaciones.
+- Correo electrónico: las cotizaciones se envían desde el servidor de correo de nuestro proveedor de hosting (Latinoamérica Hosting), con un buzón de nuestro dominio. El aviso interno de cada solicitud llega a los correos de los propietarios.
 - Copias de seguridad cifradas: {{proveedor_copias}}.
 
 Esto implica una transferencia o transmisión internacional de datos. No vendemos sus datos ni los compartimos con terceros para sus propios fines. [VALIDAR CON ABOGADO: tratamiento legal de la transferencia (país adecuado, declaración o contrato), rol de cada proveedor (responsable o encargado) y si hace falta un contrato de transmisión.]

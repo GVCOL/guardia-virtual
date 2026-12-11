@@ -6,7 +6,7 @@ Nota: no es asesoría legal. La Ley 1581 de 2012 (art. 17, literal k) exige que 
 ## 1. Quién es responsable
 
 - Responsable del tratamiento y de atender solicitudes: los propietarios, a través de guardiavirtual.co@gmail.com.
-- Persona designada para las solicitudes de titulares: {{persona_designada}}. [VALIDAR CON ABOGADO: si debe haber una persona o área designada formalmente.]
+- Persona designada para las solicitudes de titulares: los representantes legales, Hernán Darío Muñoz Carrillo y Jhon Mario Quintero Muñoz. [VALIDAR CON ABOGADO: si debe haber una persona o área designada formalmente.]
 - Todo el que tenga acceso al panel conoce este manual y la política.
 
 ## 2. Qué datos se tratan y dónde
@@ -58,7 +58,7 @@ Un incidente es cualquier pérdida, acceso no autorizado, robo o alteración de 
 
 ## 7. Proveedores (encargados)
 
-Antes de usar un proveedor que trate datos por cuenta de la empresa, se revisa dónde los guarda y se deja constancia del contrato o de las condiciones aceptadas. Hoy: alojamiento (Hetzner, Alemania, a través de Latinoamérica Hosting), Cloudflare Turnstile, {{proveedor_correo}} y {{proveedor_copias}}. [VALIDAR CON ABOGADO: si hace falta un contrato de transmisión de datos con cada uno.]
+Antes de usar un proveedor que trate datos por cuenta de la empresa, se revisa dónde los guarda y se deja constancia del contrato o de las condiciones aceptadas. Hoy: alojamiento (Hetzner, Alemania, a través de Latinoamérica Hosting), correo de las cotizaciones (el servidor de correo del mismo hosting, con un buzón del dominio), Cloudflare Turnstile y {{proveedor_copias}}. El aviso interno de cada solicitud llega al correo de los propietarios: si ese buzón es de un servicio externo (por ejemplo Gmail), ese servicio también recibe los datos de la solicitud y debe contarse como proveedor. [VALIDAR CON ABOGADO: si hace falta un contrato de transmisión de datos con cada uno.]
 
 ## 8. Retención y eliminación
 
