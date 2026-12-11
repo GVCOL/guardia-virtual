@@ -247,7 +247,7 @@ final class AdminAppTest extends DbTestCase
     public function testAdminTemplatesOnlyOutputThroughEscapeHelper(): void
     {
         $files = glob(__DIR__ . '/../../templates/admin/*.php');
-        $this->assertCount(10, $files);
+        $this->assertCount(11, $files);
         foreach ($files as $f) {
             $src = (string) file_get_contents($f);
             $this->assertDoesNotMatchRegularExpression('/\becho\b|\bprint\b|<script|style=/i', $src, $f);

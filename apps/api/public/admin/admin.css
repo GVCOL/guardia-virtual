@@ -130,3 +130,33 @@ code { background: #efedf3; padding: 1px 5px; border-radius: 4px; }
   main { padding: 14px 12px; }
   main > table th { width: 120px; }
 }
+
+/* Statistics */
+.ranges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 16px; }
+.ranges a { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; }
+.ranges a.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.muted { color: var(--muted); font-size: 13px; }
+.notice { background: #fff1c9; color: #6b4e00; border-radius: 8px; padding: 8px 14px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.kpi-label { display: block; font-size: 13px; color: var(--muted); }
+.kpi strong { font-size: 24px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 16px 14px; margin: 0 0 16px; }
+.panel h2 { margin: 12px 0 8px; font-size: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 0 16px; }
+.chart { display: block; width: 100%; height: auto; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .tick { fill: var(--muted); font-size: 11px; }
+.chart .line { stroke-width: 2.5; stroke-linejoin: round; }
+.line-0 { stroke: #9e001f; } .dot-0 { fill: #9e001f; }
+.line-1 { stroke: #5d5e63; stroke-dasharray: 6 4; } .dot-1 { fill: #5d5e63; }
+.chart .col { fill: #9e001f; }
+.legend { margin: 4px 0 0; font-size: 13px; }
+.key::before { content: ""; display: inline-block; width: 18px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; }
+.key-0::before { border-color: #9e001f; } .key-1::before { border-color: #5d5e63; border-top-style: dashed; }
+.bar-row { display: grid; grid-template-columns: 150px minmax(60px, 1fr) 130px; align-items: center; gap: 10px; margin: 8px 0; }
+.bar-label { overflow-wrap: anywhere; }
+.bar { display: block; width: 100%; height: 12px; }
+.bar-bg { fill: #efedf3; } .bar-fill { fill: #9e001f; }
+.bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .bar-row { grid-template-columns: 110px minmax(40px, 1fr) 100px; } }

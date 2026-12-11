@@ -136,3 +136,5 @@ apps/api/bin/dev serve   # http://127.0.0.1:8080/api/quote, token de Turnstile d
 - No se pide correo ni teléfono: solo nombre, empresa o barrio opcional, categoría, calificación y texto (hasta 400 caracteres).
 - Panel de los dueños (`?a=reviews`): lista pendientes con Aprobar o Rechazar (POST con CSRF) y muestra las aprobadas como JSON listo para guardar en `apps/web/content/reviews/<slug>.json`. El sitio es una exportación estática: la reseña aparece cuando ese archivo se publica con el sitio.
 - Retención: las pendientes y rechazadas llevan `purge_after` (un año y el día siguiente, respectivamente) y `Purger` las borra junto con su `consent`; las aprobadas no caducan y se retiran a solicitud del autor (borrar el JSON y la fila).
+
+- Estadisticas: `?a=stats` en el panel (visitas, paginas, referencias, embudo y cotizaciones por dia, municipio y nivel; rangos de 7, 30 y 90 dias). Las visitas llegan por `POST /api/hit` (`public/hit.php`, sin cookies, tabla `page_hits`, 120 dias de retencion). Detalle y decisiones en `docs/plans/2026-12-11-05-stats-panel.md`.

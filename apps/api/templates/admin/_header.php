@@ -1,6 +1,6 @@
 <?php
 // Shared page header + navigation. Expects $title (string) and $active (list|prices|reviews|history) from the including template.
-$items = ['list' => ['./', 'Cotizaciones'], 'prices' => ['./?a=prices', 'Precios del día'], 'history' => ['./?a=prices_history', 'Historial de precios'], 'reviews' => ['./?a=reviews', 'Reseñas']];
+$items = ['list' => ['./', 'Cotizaciones'], 'stats' => ['./?a=stats', 'Estadísticas'], 'prices' => ['./?a=prices', 'Precios del día'], 'history' => ['./?a=prices_history', 'Historial de precios'], 'reviews' => ['./?a=reviews', 'Reseñas']];
 ?>
 <header class="top">
 <a class="brand" href="./"><img src="logo.png" alt="Guardia Virtual" width="140" height="41"><small>Administración</small></a>

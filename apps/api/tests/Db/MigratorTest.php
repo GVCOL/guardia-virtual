@@ -81,9 +81,9 @@ final class MigratorTest extends TestCase
 
     public function testFirstRunAppliesAllAndSecondRunZero(): void
     {
-        $this->assertSame(12, Migrator::run($this->pdo, self::MIGRATIONS));
+        $this->assertSame(13, Migrator::run($this->pdo, self::MIGRATIONS));
         $this->assertSame(0, Migrator::run($this->pdo, self::MIGRATIONS));
-        $this->assertSame(12, (int) $this->pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn());
+        $this->assertSame(13, (int) $this->pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn());
     }
 
     public function testPriceTablesHoldASnapshotAndProtectItFromDeletionWhenQuoted(): void
@@ -191,7 +191,7 @@ final class MigratorTest extends TestCase
     public function testMigrationsAreForwardOnly(): void
     {
         $files = glob(self::MIGRATIONS . '/*.sql') ?: [];
-        $this->assertCount(12, $files);
+        $this->assertCount(13, $files);
         foreach ($files as $file) {
             $this->assertDoesNotMatchRegularExpression(
                 '/\b(DROP|TRUNCATE)\b/i',

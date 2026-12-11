@@ -38,6 +38,7 @@ final class AdminApp
         private readonly int $minMarginPct,
         private readonly ?ReviewRepository $reviews = null,
         private readonly ?QuoteFollowUp $followUp = null,
+        private readonly ?StatsQuery $stats = null,
     ) {
     }
 
@@ -100,6 +101,9 @@ final class AdminApp
         if (in_array($action, ['reviews', 'review_set'], true) && $this->reviews !== null) {
             return $this->reviewsRoute($action, $method, $post);
         }
+        if ($action === 'stats' && $this->stats !== null) {
+            return $method === 'GET' ? $this->statsPage($get, $now) : $this->methodNotAllowed('GET');
+        }
         if ($action === 'quote_update' && $this->followUp !== null) {
             return $this->quoteUpdateRoute($method, $post);
         }
@@ -142,6 +146,43 @@ final class AdminApp
             ], $csv);
         }
         return $this->html(404, $this->view->render('error', ['message' => 'Página no encontrada.']));
+    }
+
+    /** @param array<string, mixed> $get */
+    private function statsPage(array $get, int $now): Response
+    {
+        $range = (int) self::str($get, 'd');
+        $range = in_array($range, StatsQuery::RANGES, true) ? $range : 30;
+        // Bogota is UTC-5 all year: the business day, not the UTC day, is what the owners read.
+        $to = gmdate('Y-m-d', $now - 5 * 3600);
+        $from = gmdate('Y-m-d', $now - 5 * 3600 - ($range - 1) * 86400);
+        $days = StatsQuery::days($from, $to);
+        $visits = $this->stats->visitsByDay($from, $to);
+        $quotes = $this->stats->quotesByDay($from, $to);
+        $funnel = $this->stats->funnel($from, $to);
+        $totals = $this->stats->quoteTotals($from, $to);
+        $views = array_sum(array_column($visits, 'views'));
+        return $this->html(200, $this->view->render('stats', [
+            'csrf' => (string) $this->session->get('csrf'),
+            'range' => $range, 'ranges' => StatsQuery::RANGES, 'from' => $from, 'to' => $to,
+            'kpis' => [
+                ['Visitas', number_format($funnel['visits'], 0, ',', '.')],
+                ['Páginas vistas', number_format($views, 0, ',', '.')],
+                ['Cotizaciones', number_format($totals['quotes'], 0, ',', '.')],
+                ['Conversión', StatsCharts::percent($totals['quotes'], $funnel['visits'])],
+                ['Valor estimado', Money::cop($totals['cop'])],
+            ],
+            'visitsChart' => StatsCharts::lines($days, [
+                'Visitas' => array_column($visits, 'visits'), 'Páginas vistas' => array_column($visits, 'views'),
+            ]),
+            'quotesChart' => StatsCharts::columns($days, array_column($quotes, 'quotes')),
+            'funnel' => StatsCharts::funnel($funnel),
+            'pages' => StatsCharts::bars($this->stats->topPages($from, $to)),
+            'referrers' => StatsCharts::bars($this->stats->referrers($from, $to)),
+            'municipios' => StatsCharts::bars($this->stats->quotesByMunicipio($from, $to)),
+            'levels' => StatsCharts::bars($this->stats->quotesByLevel($from, $to)),
+            'hasHits' => $funnel['visits'] > 0,
+        ]));
     }
 
     /** @param array<string, mixed> $post */
