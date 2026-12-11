@@ -13,9 +13,9 @@ DirectoryIndex index.php
   RewriteCond %{HTTP:X-Forwarded-SSL} !on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # Only the front controller and its stylesheet. Everything else (including this file) is denied.
+  # Only the front controller, its stylesheet and the logo. Everything else (including this file) is denied.
   RewriteRule ^$ - [L]
-  RewriteRule ^(index\.php|admin\.css)$ - [L]
+  RewriteRule ^(index\.php|admin\.css|logo\.png)$ - [L]
   RewriteRule ^ - [F,L]
 </IfModule>
 

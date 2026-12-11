@@ -2,12 +2,7 @@
 <html lang="es">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Reseñas</title><link rel="stylesheet" href="admin.css"></head>
 <body>
-<header>
-<h1>Reseñas</h1>
-<form method="post" action="./?a=logout"><input type="hidden" name="csrf" value="<?= $e($v['csrf']) ?>"><button type="submit">Salir</button></form>
-</header>
-<main>
-<p><a href="./">Cotizaciones</a> | <a href="./?a=prices">Precios del día</a> | <a href="./?a=reviews">Reseñas</a> | <a href="./?a=prices_history">Historial de precios</a></p>
+<?php $active = 'reviews'; $title = 'Reseñas'; require __DIR__ . '/_header.php'; ?>
 <h2>Pendientes</h2>
 <?php foreach ($v['pending'] as $r) { ?>
 <article>

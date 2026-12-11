@@ -25,6 +25,7 @@ echo 'Options -Indexes' > "$api/public/.htaccess"
 echo '<?php // admin' > "$api/public/admin/index.php"
 echo 'Options -Indexes' > "$api/public/admin/.htaccess"
 echo 'body{}' > "$api/public/admin/admin.css"
+echo png > "$api/public/admin/logo.png"
 echo '<?php // src' > "$api/src/Http/A.php"
 # Real classes named Config*.php must pass the config*.php guard (it is case-sensitive).
 echo '<?php // class' > "$api/src/Config.php"; echo '<?php // class' > "$api/src/ConfigException.php"
@@ -47,7 +48,7 @@ out="$work/out"
 check "assemble produced the public tree" '[ -f "$out/public/quote.php" ]'
 pub="$out/public"; app="$out/app"
 
-for f in quote.php prices.php .htaccess app-root.php admin/index.php admin/.htaccess admin/admin.css; do check "public has $f" '[ -f "$pub/$f" ]'; done
+for f in quote.php prices.php .htaccess app-root.php admin/index.php admin/.htaccess admin/admin.css admin/logo.png; do check "public has $f" '[ -f "$pub/$f" ]'; done
 for f in src/Http/A.php vendor/autoload.php vendor/phpmailer/phpmailer/src/PHPMailer.php templates/a.php \
   migrations/001_a.sql bin/migrate.php bin/purge.php bin/backup-dump.php bin/dump-sql.php bin/create-admin.php bin/subject-request.php \
   rules/cameras.json data/antioquia-municipios.json composer.json composer.lock; do
