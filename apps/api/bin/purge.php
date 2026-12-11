@@ -42,7 +42,13 @@ try {
     $rows = Purger::run($pdo, $now->setTime(0, 0));
     $limits = Purger::purgeRateLimits($pdo, $now);
     // Visit-counter salts: keep only today's (Bogota day), so older visitor tokens can never be recomputed.
-    HitRecorder::dropOldSalts($pdo, $now->setTimezone(new DateTimeZone('America/Bogota'))->format('Y-m-d'));
+    // Isolated on purpose: a missing or broken statistics table (for example a deploy that runs before
+    // migration 014) must never stop the personal-data retention above.
+    try {
+        HitRecorder::dropOldSalts($pdo, $now->setTimezone(new DateTimeZone('America/Bogota'))->format('Y-m-d'));
+    } catch (Throwable) {
+        $log->event('hit_salts_cleanup_failed');
+    }
     if (isset($config['status_dir']) && is_string($config['status_dir']) && $config['status_dir'] !== '') {
         Heartbeat::write($config['status_dir'], 'purge', $now, ['rows' => $rows, 'rate_limits' => $limits]);
     }
