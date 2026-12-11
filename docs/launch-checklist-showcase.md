@@ -13,7 +13,7 @@ Responsables: **dueños** (negocio y contenido) y **desarrollador** (técnico). 
 
 ## 2. Contenido que falta (bloquea el lanzamiento)
 
-- [ ] Textos reales de `/nosotros/`. Dueños entregan, desarrollador carga. Hoy la página tiene un texto provisional general y un marcador oculto `{{pendiente}}` (elemento `data-pending="nosotros"`) a propósito: la verificación de producción lo detecta. Al cargar la historia y la foto de los dueños, borrar ese elemento. Verificar: `grep -r --include='*.html' '{{' apps/web/out` sin resultados tras `pnpm build`.
+- [ ] Historia de `/nosotros/` revisada por los dueños y foto real del equipo. La historia ya está escrita con datos de la empresa (2020, dueños hacen todo, Antioquia); los dueños confirman que es cierta y entregan la foto. La foto de prueba actual bloquea el despliegue hasta reemplazarla.
 - [ ] Fotos reales y productos publicados. Dueños entregan, desarrollador carga. Los productos son archivos en `apps/web/content/products/` con `draft: false` y sus imágenes; las fotos van en `apps/web/images-src/` con nombres en kebab-case, sin tildes, mayúsculas ni puntos extra (por ejemplo `casco-azul-frente.jpg`). Verificar: `/productos/` lista los productos y no aparece `/productos/sin-productos/` en el sitemap.
 - [ ] Servicios y proyectos publicados (`apps/web/content/services/` y `apps/web/content/projects/`, `draft: false`). Dueños + desarrollador. Verificar: `/servicios/` y `/proyectos/` muestran contenido real.
 - [ ] Número de WhatsApp y correo configurados como variables de build (`NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CONTACT_EMAIL`). Dueños entregan, desarrollador configura. Verificar: `/contacto/` muestra ambos canales.

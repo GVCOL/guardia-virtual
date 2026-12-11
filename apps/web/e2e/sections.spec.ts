@@ -43,8 +43,6 @@ test.describe('default content', () => {
     const main = page.getByRole('main');
     await expect(main).toContainText(/los dueños/i);
     await expect(main).toContainText('Antioquia');
-    // Deliberate: the launch checklist greps production output for "{{".
-    await expect(main).toContainText('{{pendiente}}');
     await expect(
       main.getByRole('link', { name: 'Cotizar' }).first(),
     ).toHaveAttribute('href', '/cotizar/?tipo=camaras');

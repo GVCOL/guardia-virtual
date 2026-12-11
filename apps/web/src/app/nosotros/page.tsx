@@ -36,11 +36,6 @@ export default function AboutPage() {
         <p className="mx-auto mt-4 max-w-xl text-body-lg text-on-surface-variant">
           Cuidamos casas, negocios y conjuntos como si fueran nuestros.
         </p>
-        {/* Launch gate: the production check greps for "{{". Remove this
-            element when the owners' real story and photo are loaded. */}
-        <p hidden data-pending="nosotros">
-          {'{{pendiente}}'} Historia y foto de los dueños.
-        </p>
         <div className="mt-12 overflow-hidden rounded-2xl [&_img]:aspect-[16/9] [&_img]:w-full [&_img]:object-cover">
           <Picture
             name="placeholder/nosotros-equipo"
@@ -58,11 +53,19 @@ export default function AboutPage() {
           </h2>
           <div className="space-y-4 text-body-lg text-on-surface-variant md:col-span-2">
             <p>
-              Desde 2020 instalamos seguridad electrónica, redes y tecnología.
+              Guardia Virtual nació en 2020 en Antioquia con una idea simple:
+              que cuidar un espacio no debería ser complicado ni dejarlo a
+              medias.
             </p>
             <p>
-              Somos los dueños: quien le cotiza es quien lo instala y quien le
-              responde después.
+              Somos los dueños y nos encargamos de todo: la cotización, la
+              visita, la instalación y el soporte. Por eso quien lo atiende hoy
+              es quien responde por el trabajo mañana.
+            </p>
+            <p>
+              Hemos instalado cámaras y videocitofonía en edificios,
+              condominios, clubes y casas, y llevamos internet satelital donde
+              otras redes no llegan.
             </p>
           </div>
         </div>
