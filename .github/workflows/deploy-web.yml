@@ -56,6 +56,8 @@ jobs:
           NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
           NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
           NEXT_PUBLIC_QUOTER_ENABLED: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED }}
+          # First-party visit counter: only effective together with the quoter.
+          NEXT_PUBLIC_HITS_ENABLED: ${{ vars.NEXT_PUBLIC_HITS_ENABLED }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
           # Required (YYYY-MM-DD) when the quoter is on: shallow clones have no
           # reliable git date for the policy. Never set POLICY_SOURCE here.
