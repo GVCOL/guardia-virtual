@@ -781,6 +781,33 @@ test.describe('quoter', () => {
     ).toHaveCount(0);
   });
 
+  test('the progress line never paints over the step circles', async ({
+    page,
+  }) => {
+    await stub(page);
+    await pickPrice(page);
+    await openContact(page);
+    // Step 4 of 4: three circles with a check and the active one with a number.
+    const circles = page.locator(
+      'nav[aria-label="Progreso de la cotización"] li span.rounded-full',
+    );
+    await expect(circles).toHaveCount(4);
+    const covered = await circles.evaluateAll((els) =>
+      els.flatMap((el, i) => {
+        const r = el.getBoundingClientRect();
+        // Centre (where the number or check is) and both sides of it.
+        return [r.width / 2 - 8, r.width / 2, r.width / 2 + 8].flatMap((dx) => {
+          const top = document.elementFromPoint(
+            r.left + dx,
+            r.top + r.height / 2,
+          );
+          return top && el.contains(top) ? [] : [`circle ${i + 1} at ${dx}px`];
+        });
+      }),
+    );
+    expect(covered).toEqual([]);
+  });
+
   test.describe('reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
     test('price jumps without animating', async ({ page }) => {
