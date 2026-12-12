@@ -89,12 +89,23 @@ export function buildSitemapEntries({
   ].map((p) => ({ url: `${base}${p}` }));
 }
 
+/**
+ * Preview mode keeps the whole site out of search engines. It has its own
+ * switch on purpose: ALLOW_PLACEHOLDERS only lets placeholder photos through
+ * the build, and the e2e test sites set it while still being indexable.
+ */
+export function isPreviewMode(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return env.SITE_PREVIEW === 'true';
+}
+
 export function buildRobots(
   baseUrl: string,
-  preview = process.env.ALLOW_PLACEHOLDERS === 'true',
+  preview = isPreviewMode(),
 ): MetadataRoute.Robots {
   const base = origin(baseUrl);
-  // Preview mode (placeholder photos allowed): ask crawlers to stay out.
+  // Preview mode: ask crawlers to stay out.
   if (preview) return { rules: { userAgent: '*', disallow: '/' } };
   return {
     rules: { userAgent: '*', allow: '/', disallow: PLACEHOLDER_PRODUCT_PATH },

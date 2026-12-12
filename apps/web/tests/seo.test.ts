@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildLocalBusinessJsonLd,
   buildRobots,
   buildSitemapEntries,
+  isPreviewMode,
   pageMetadata,
 } from '../src/lib/seo';
 
@@ -143,10 +144,36 @@ describe('buildRobots', () => {
 });
 
 describe('buildRobots preview mode', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   it('blocks every crawler and omits the sitemap in preview mode', () => {
     const r = buildRobots('https://example.test', true);
     expect(r.rules).toEqual({ userAgent: '*', disallow: '/' });
     expect(r).not.toHaveProperty('sitemap');
+  });
+
+  it('turns on only with SITE_PREVIEW, never with ALLOW_PLACEHOLDERS alone', () => {
+    // The e2e test sites are built with ALLOW_PLACEHOLDERS=true and must stay
+    // indexable: that variable only lets placeholder photos through the build.
+    expect(isPreviewMode({ SITE_PREVIEW: 'true' })).toBe(true);
+    expect(isPreviewMode({ ALLOW_PLACEHOLDERS: 'true' })).toBe(false);
+    expect(isPreviewMode({ SITE_PREVIEW: 'false' })).toBe(false);
+    expect(isPreviewMode({})).toBe(false);
+  });
+
+  it('keeps the sitemap when only ALLOW_PLACEHOLDERS is set in the build', () => {
+    vi.stubEnv('ALLOW_PLACEHOLDERS', 'true');
+    vi.stubEnv('SITE_PREVIEW', '');
+    const r = buildRobots('https://example.test');
+    expect(r.sitemap).toBe('https://example.test/sitemap.xml');
+  });
+
+  it('blocks crawlers when the build sets SITE_PREVIEW', () => {
+    vi.stubEnv('SITE_PREVIEW', 'true');
+    expect(buildRobots('https://example.test').rules).toEqual({
+      userAgent: '*',
+      disallow: '/',
+    });
   });
 });
 
