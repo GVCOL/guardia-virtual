@@ -1,6 +1,6 @@
 # @guardia/pricing
 
-Reglas y cálculo del cotizador de cámaras. Los precios de `rules/cameras.json` son de relleno (`meta.placeholder: true`) y nunca se publican. `check:pricing-ready` falla mientras sea `true`.
+Reglas y cálculo del cotizador de cámaras. Las reglas de `rules/cameras.json` (versión 2026-12-11) llevan valores aprobados por los dueños: la instalación por nivel (básico 390.000, estándar 550.000, premium 790.000 COP por cámara) sale de la línea de mano de obra de dos cotizaciones reales (388.889 y 785.714 COP por cámara). Los recargos por tipo de inmueble, el margen y la vigencia no cambiaron. Si `meta.placeholder` vuelve a ser `true`, `check:pricing-ready` falla y el cotizador no se publica.
 
 ## Algoritmo (contrato compartido con PHP)
 

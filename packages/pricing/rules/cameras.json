@@ -1,7 +1,7 @@
 {
   "meta": {
-    "version": "placeholder-2026-12-05",
-    "placeholder": true
+    "version": "2026-12-11",
+    "placeholder": false
   },
   "limits": {
     "minCameras": 1,
@@ -14,13 +14,13 @@
   },
   "levels": {
     "basico": {
-      "installPerCameraCop": 60000
+      "installPerCameraCop": 390000
     },
     "estandar": {
-      "installPerCameraCop": 70000
+      "installPerCameraCop": 550000
     },
     "premium": {
-      "installPerCameraCop": 90000
+      "installPerCameraCop": 790000
     }
   },
   "propertyMultiplier": {

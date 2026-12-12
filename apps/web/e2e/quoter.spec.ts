@@ -453,8 +453,8 @@ test.describe('quoter', () => {
     await pickPrice(page);
     await next(page);
     await expect(page.getByRole('radio', { name: /^Estándar/ })).toBeChecked();
-    // 2 cameras: fixture units give (260000 + 70000) * 2 + 480000 = 1.140.000; with +100000 per camera it is 1.340.000.
-    await expect(price(page)).toHaveText('$1.340.000');
+    // 2 cameras: fixture units give (260000 + 550000) * 2 + 480000 = 2.100.000; with +100000 per camera it is 2.300.000.
+    await expect(price(page)).toHaveText('$2.300.000');
     await next(page);
     await waitSummary(page);
     await fillContact(page);
