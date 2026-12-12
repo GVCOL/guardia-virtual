@@ -20,6 +20,10 @@ export const metadata: Metadata = {
   ...(siteConfig.url && { metadataBase: new URL(siteConfig.url) }),
   title: { default: 'Guardia Virtual', template: '%s | Guardia Virtual' },
   description: 'Seguridad electrónica en Antioquia.',
+  // Preview mode (placeholder photos allowed): keep the site out of search.
+  ...(process.env.ALLOW_PLACEHOLDERS === 'true' && {
+    robots: { index: false, follow: false },
+  }),
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

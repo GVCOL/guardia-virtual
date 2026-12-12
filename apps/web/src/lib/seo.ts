@@ -89,8 +89,13 @@ export function buildSitemapEntries({
   ].map((p) => ({ url: `${base}${p}` }));
 }
 
-export function buildRobots(baseUrl: string): MetadataRoute.Robots {
+export function buildRobots(
+  baseUrl: string,
+  preview = process.env.ALLOW_PLACEHOLDERS === 'true',
+): MetadataRoute.Robots {
   const base = origin(baseUrl);
+  // Preview mode (placeholder photos allowed): ask crawlers to stay out.
+  if (preview) return { rules: { userAgent: '*', disallow: '/' } };
   return {
     rules: { userAgent: '*', allow: '/', disallow: PLACEHOLDER_PRODUCT_PATH },
     ...(base && { sitemap: `${base}/sitemap.xml` }),

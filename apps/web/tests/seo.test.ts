@@ -142,6 +142,14 @@ describe('buildRobots', () => {
   });
 });
 
+describe('buildRobots preview mode', () => {
+  it('blocks every crawler and omits the sitemap in preview mode', () => {
+    const r = buildRobots('https://example.test', true);
+    expect(r.rules).toEqual({ userAgent: '*', disallow: '/' });
+    expect(r).not.toHaveProperty('sitemap');
+  });
+});
+
 describe('pageMetadata', () => {
   it('builds canonical, open graph and twitter data only with a url', () => {
     const m = pageMetadata({

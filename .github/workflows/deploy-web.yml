@@ -53,6 +53,9 @@ jobs:
         run: pnpm build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          # Preview mode: allows placeholder photos and makes the site noindex.
+          # Delete the repository variable once real photos are in place.
+          ALLOW_PLACEHOLDERS: ${{ vars.ALLOW_PLACEHOLDERS }}
           NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
           NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
           NEXT_PUBLIC_QUOTER_ENABLED: ${{ vars.NEXT_PUBLIC_QUOTER_ENABLED }}
