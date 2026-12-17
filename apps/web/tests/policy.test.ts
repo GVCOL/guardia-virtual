@@ -71,10 +71,11 @@ describe('policy core', () => {
     expect(policySha256(crlf)).toBe(FIXTURE_SHA);
   });
 
-  it('version is YYYY-MM-DD-<8 hex of the sha>', () => {
+  it('version is YYYY-MM-DD-<5 hex of the sha> and fits 16 chars', () => {
     const p = computePolicy({ text: fixtureText, effectiveDate: '2026-12-01' });
-    expect(p.version).toBe(`2026-12-01-${FIXTURE_SHA.slice(0, 8)}`);
-    expect(p.version).toMatch(/^\d{4}-\d{2}-\d{2}-[0-9a-f]{8}$/);
+    expect(p.version).toBe(`2026-12-01-${FIXTURE_SHA.slice(0, 5)}`);
+    expect(p.version).toMatch(/^\d{4}-\d{2}-\d{2}-[0-9a-f]{5}$/);
+    expect(p.version.length).toBeLessThanOrEqual(16);
     expect(() => policyVersion('2026-13-01', FIXTURE_SHA)).toThrow();
     expect(isIsoDate('2026-02-30')).toBe(false);
   });
@@ -104,7 +105,7 @@ describe('build-policy.mjs', () => {
     const r = runScript([], { ...on, POLICY_EFFECTIVE_DATE: '2026-12-11' });
     expect(r.code).toBe(0);
     const meta = readFileSync(path.join(gen, 'policy-meta.ts'), 'utf8');
-    expect(meta).toMatch(/"2026-12-11-[0-9a-f]{8}"/);
+    expect(meta).toMatch(/"2026-12-11-[0-9a-f]{5}"/);
   });
 
   it.each([
@@ -166,7 +167,7 @@ describe('build-policy.mjs', () => {
     });
     expect(r.code).toBe(0);
     const meta = readFileSync(path.join(gen, 'policy-meta.ts'), 'utf8');
-    expect(meta).toContain(`"2026-12-01-${FIXTURE_SHA.slice(0, 8)}"`);
+    expect(meta).toContain(`"2026-12-01-${FIXTURE_SHA.slice(0, 5)}"`);
     expect(meta).toContain(FIXTURE_SHA);
   });
 
@@ -177,7 +178,7 @@ describe('build-policy.mjs', () => {
       GUARDIA_E2E: '1',
     });
     expect(r.stdout.trim()).toBe(
-      `'2026-12-01-${FIXTURE_SHA.slice(0, 8)}' => '${FIXTURE_SHA}',`,
+      `'2026-12-01-${FIXTURE_SHA.slice(0, 5)}' => '${FIXTURE_SHA}',`,
     );
   });
 
