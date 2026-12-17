@@ -63,7 +63,7 @@ final class CameraEstimator
             'totalCop' => $totalCop,
             'breakdown' => [
                 ['label' => 'Cámaras y equipos', 'amountCop' => $equipment],
-                ['label' => 'Instalación (incluida)', 'amountCop' => $totalCop - $equipment - $recorder],
+                ['label' => 'Instalación', 'amountCop' => $totalCop - $equipment - $recorder],
                 ['label' => 'Grabador', 'amountCop' => $recorder],
             ],
             'rulesVersion' => $rules['meta']['version'],
