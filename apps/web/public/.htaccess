@@ -2,6 +2,9 @@
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # The API only accepts the exact site origin (https://guardiavirtual.co), so www must never serve the site.
+  RewriteCond %{HTTP_HOST} ^www\.guardiavirtual\.co$ [NC]
+  RewriteRule ^ https://guardiavirtual.co%{REQUEST_URI} [L,R=301]
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteCond %{HTTP:X-Forwarded-SSL} !on
