@@ -51,7 +51,7 @@ table { width: 100%; border-collapse: collapse; }
 <?php if ($v['rows'] !== null) : $i = 0; foreach ($v['rows'] as $r) : $i++; ?>
 <tr>
 <td><?= $e($r['label']) ?><?php if ($i === 1) : ?><br><span class="small"><?= $e($v['cameras']) ?> cámaras, nivel <?= $e($v['level']) ?>, <?= $e(mb_strtolower((string) $v['property'], 'UTF-8')) ?>. Zonas: <?= $e($v['zones']) ?>.</span><?php endif; ?></td>
-<td class="sans" style="text-align:center; font-size:8.5pt"><?= $i === 1 ? $e($v['cameras']) : '1' ?></td>
+<td class="sans" style="text-align:center; font-size:8.5pt"><?= $e($i === 1 ? $v['cameras'] : '1') ?></td>
 <td class="r sans" style="font-size:8.8pt"><?= $e($r['amount']) ?></td>
 </tr>
 <?php endforeach; endif; ?>
