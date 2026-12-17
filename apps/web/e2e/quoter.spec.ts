@@ -159,7 +159,7 @@ async function axeViolations(page: Page) {
 /** The version the policy page prints (generated at build time from the text). */
 async function generatedVersion(request: APIRequestContext): Promise<string> {
   const html = await (await request.get('/politica-de-datos/')).text();
-  const m = /Versión: (?:<!-- -->)?(\d{4}-\d{2}-\d{2}-[0-9a-f]{8})/.exec(html);
+  const m = /Versión: (?:<!-- -->)?(\d{4}-\d{2}-\d{2}-[0-9a-f]{5})/.exec(html);
   expect(m, 'policy page shows its version').not.toBeNull();
   return (m as RegExpExecArray)[1];
 }
@@ -746,7 +746,7 @@ test.describe('quoter', () => {
       page.getByText(/Última actualización: 1 de diciembre de 2026/),
     ).toBeVisible();
     await expect(
-      page.getByText(/Versión: 2026-12-01-[0-9a-f]{8}/),
+      page.getByText(/Versión: 2026-12-01-[0-9a-f]{5}/),
     ).toBeVisible();
     await expect(
       page.locator('meta[name="robots"][content*="noindex"]'),
