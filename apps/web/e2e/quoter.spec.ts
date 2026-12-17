@@ -59,7 +59,7 @@ const OK_BODY = (notified: boolean) => ({
     rulesVersion: 'test',
     breakdown: [
       { label: 'Cámaras y equipos', amountCop: 900000 },
-      { label: 'Instalación (incluida)', amountCop: 90000 },
+      { label: 'Instalación', amountCop: 90000 },
       { label: 'Grabador', amountCop: 480000 },
     ],
   },

@@ -38,7 +38,7 @@ final class QuoteMailBuilderTest extends TestCase
     {
         return ['totalCop' => 1_850_000, 'rulesVersion' => 'v1', 'breakdown' => [
             ['label' => 'Cámaras y equipos', 'amountCop' => 800_000],
-            ['label' => 'Instalación (incluida)', 'amountCop' => 570_000],
+            ['label' => 'Instalación', 'amountCop' => 570_000],
             ['label' => 'Grabador', 'amountCop' => 480_000],
         ]];
     }
@@ -50,7 +50,7 @@ final class QuoteMailBuilderTest extends TestCase
         $this->assertSame('Su cotización de cámaras de seguridad - Guardia Virtual SAS', $m->subject);
         $this->assertSame('owner1@example.com', $m->replyTo);
         foreach ([$m->html, $m->text] as $body) {
-            foreach (['Ana', '$1.850.000', 'Cámaras y equipos', '$800.000', 'Instalación (incluida)', 'Grabador',
+            foreach (['Ana', '$1.850.000', 'Cámaras y equipos', '$800.000', 'Instalación', 'Grabador',
                 'La instalación está incluida', 'Este valor es un estimado', 'Medellín', 'Guardia Virtual SAS',
                 'privacidad@example.com', 'https://example.com'] as $needle) {
                 $this->assertStringContainsString($needle, $body, $needle);

@@ -60,7 +60,7 @@ export function estimateCameras(
     breakdown: [
       { label: 'Cámaras y equipos', amountCop: equipment },
       {
-        label: 'Instalación (incluida)',
+        label: 'Instalación',
         amountCop: totalCop - equipment - recorder,
       },
       { label: 'Grabador', amountCop: recorder },
