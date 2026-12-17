@@ -124,12 +124,21 @@ export default function ContactPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-margin py-16 md:px-margin-desktop md:py-24">
-        <div className="overflow-hidden rounded-2xl [&_img]:aspect-[4/3] md:[&_img]:aspect-[21/9] [&_img]:w-full [&_img]:object-cover [&_img]:object-[center_25%]">
-          <Picture
-            name="empresa/duenos-cerca"
-            decorative
-            sizes="(min-width: 1152px) 1088px, 100vw"
-          />
+        <div className="mx-auto grid max-w-2xl grid-cols-2 gap-4">
+          {['empresa/duenos-gabinete-4', 'empresa/tecnicos-gabinete'].map(
+            (name) => (
+              <div
+                key={name}
+                className="overflow-hidden rounded-2xl [&_img]:aspect-[3/4] [&_img]:w-full [&_img]:object-cover"
+              >
+                <Picture
+                  name={name}
+                  decorative
+                  sizes="(min-width: 672px) 320px, 50vw"
+                />
+              </div>
+            ),
+          )}
         </div>
       </section>
     </div>

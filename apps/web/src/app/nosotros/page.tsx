@@ -53,13 +53,33 @@ export default function AboutPage() {
         <p className="mx-auto mt-4 max-w-xl text-body-lg text-on-surface-variant">
           Cuidamos casas, negocios y conjuntos como si fueran nuestros.
         </p>
-        <div className="mt-12 overflow-hidden rounded-2xl [&_img]:aspect-[4/3] md:[&_img]:aspect-[16/9] [&_img]:w-full [&_img]:object-cover [&_img]:object-[center_25%]">
-          <Picture
-            name="empresa/duenos"
-            alt="Los dueños de Guardia Virtual en una de nuestras instalaciones"
-            priority
-            sizes="(min-width: 1152px) 1088px, 100vw"
-          />
+        <div className="mx-auto mt-12 grid max-w-4xl grid-cols-3 gap-2 md:gap-4">
+          {[
+            [
+              'empresa/duenos-gabinete-1',
+              'Los dueños de Guardia Virtual revisando un gabinete de equipos',
+            ],
+            [
+              'empresa/duenos-gabinete-2',
+              'Los dueños de Guardia Virtual durante una instalación',
+            ],
+            [
+              'empresa/duenos-gabinete-3',
+              'Los dueños de Guardia Virtual cerrando un gabinete terminado',
+            ],
+          ].map(([name, alt], i) => (
+            <div
+              key={name}
+              className="overflow-hidden rounded-2xl [&_img]:aspect-[3/4] [&_img]:w-full [&_img]:object-cover"
+            >
+              <Picture
+                name={name}
+                alt={alt}
+                priority={i === 0}
+                sizes="(min-width: 896px) 290px, 33vw"
+              />
+            </div>
+          ))}
         </div>
       </section>
 

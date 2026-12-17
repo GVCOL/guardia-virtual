@@ -60,8 +60,8 @@ export async function optimizeImages({
     await mkdir(path.dirname(target), { recursive: true });
     for (const w of imageWidths(width)) {
       const resized = () => sharp(file).rotate().resize({ width: w });
-      await resized().avif({ quality: 50 }).toFile(`${target}-${w}.avif`);
-      await resized().webp({ quality: 75 }).toFile(`${target}-${w}.webp`);
+      await resized().avif({ quality: 65 }).toFile(`${target}-${w}.avif`);
+      await resized().webp({ quality: 85 }).toFile(`${target}-${w}.webp`);
     }
     const blur = await sharp(file)
       .rotate()
