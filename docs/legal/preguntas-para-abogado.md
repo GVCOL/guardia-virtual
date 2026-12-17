@@ -36,7 +36,7 @@ Lista de lo que el sistema hace de verdad, para que el abogado ajuste la políti
 5. Copias de seguridad cifradas fuera del servidor (Tarea 8, proveedor por definir: Cloudflare R2 o Backblaze B2): incluirían los datos de las cotizaciones. ¿Qué debe decir la política sobre este destino y su transferencia?
 6. IP: nunca se guarda en claro, solo como hash HMAC con una clave secreta del servidor.
 7. Conservación: las cotizaciones se eliminan automáticamente a los 12 meses (ver la pregunta 2).
-8. Registro de consentimiento: versión de la política + huella sha256 del texto + hash de la IP + fecha y hora. La versión publicada tiene la forma `AAAA-MM-DD-<8 hex>` y cambia si cambia un solo carácter del texto.
+8. Registro de consentimiento: versión de la política + huella sha256 del texto + hash de la IP + fecha y hora. La versión publicada tiene la forma `AAAA-MM-DD-<5 hex>` y cambia si cambia un solo carácter del texto.
 9. Aviso corto junto al formulario (responsable, finalidad, datos mínimos, derechos, 12 meses y enlace a la política): ¿es suficiente o debe ajustarse?
 10. Tabla `rate_limits`: guarda el hash de la IP y marcas de tiempo para limitar intentos.
 11. Campo trampa anti-spam: un campo oculto del formulario que, si se llena, descarta la solicitud.

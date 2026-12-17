@@ -50,14 +50,14 @@ export function isIsoDate(value) {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
 
-/** YYYY-MM-DD-<first 8 hex of sha256>. */
+/** YYYY-MM-DD-<first 5 hex of sha256> (16 chars: the API and consents.policy_version allow at most 16). */
 export function policyVersion(effectiveDate, sha256) {
   if (!isIsoDate(effectiveDate)) {
     throw new Error(
       `Invalid effective date "${effectiveDate}" (use YYYY-MM-DD)`,
     );
   }
-  return `${effectiveDate}-${sha256.slice(0, 8)}`;
+  return `${effectiveDate}-${sha256.slice(0, 5)}`;
 }
 
 /** Everything the site and the API need from the policy text. */
