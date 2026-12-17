@@ -32,8 +32,8 @@ export function Hero() {
           style={{ '--enter-delay': '0.45s' } as React.CSSProperties}
         >
           <Picture
-            name="placeholder/hero"
-            alt="Cámara de seguridad instalada en la fachada de una casa"
+            name="empresa/camaras-fachada"
+            alt="Cámaras de seguridad Guardia Virtual instaladas en una obra"
             priority
             sizes="(min-width: 1152px) 1088px, 100vw"
           />

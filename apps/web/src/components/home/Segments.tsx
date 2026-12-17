@@ -6,19 +6,19 @@ import { SectionHeader } from '../ui/SectionHeader';
 // Each item opens the quoter at the zones step with the property already chosen.
 const segments = [
   {
-    image: 'placeholder/segmento-hogar',
+    image: 'empresa/camara-casa',
     title: 'Hogar',
     text: 'Vigile su casa o finca desde el celular.',
     href: '/cotizar/?tipo=camaras&inmueble=casa',
   },
   {
-    image: 'placeholder/segmento-negocios',
+    image: 'empresa/monitores-vigilancia',
     title: 'Negocios',
     text: 'Cuide la caja, la bodega y la entrada.',
     href: '/cotizar/?tipo=camaras&inmueble=local',
   },
   {
-    image: 'placeholder/segmento-conjuntos',
+    image: 'empresa/paraiso-del-sol',
     title: 'Edificios y conjuntos',
     text: 'Cámaras, videocitofonía y control de acceso.',
     href: '/cotizar/?tipo=camaras&inmueble=edificio',

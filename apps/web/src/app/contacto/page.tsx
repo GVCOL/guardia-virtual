@@ -124,9 +124,9 @@ export default function ContactPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-margin py-16 md:px-margin-desktop md:py-24">
-        <div className="overflow-hidden rounded-2xl [&_img]:aspect-[21/9] [&_img]:w-full [&_img]:object-cover">
+        <div className="overflow-hidden rounded-2xl [&_img]:aspect-[4/3] md:[&_img]:aspect-[21/9] [&_img]:w-full [&_img]:object-cover [&_img]:object-[center_25%]">
           <Picture
-            name="placeholder/nosotros-equipo"
+            name="empresa/duenos-cerca"
             decorative
             sizes="(min-width: 1152px) 1088px, 100vw"
           />

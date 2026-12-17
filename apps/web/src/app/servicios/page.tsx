@@ -19,8 +19,8 @@ const offer = [
   {
     title: 'Cámaras de seguridad',
     text: 'Su sistema completo de videovigilancia, listo para usar.',
-    image: 'placeholder/servicio-camaras',
-    alt: 'Cámara de seguridad tipo domo en una fachada',
+    image: 'empresa/camaras-poste',
+    alt: 'Dos cámaras de seguridad instaladas por Guardia Virtual en un poste',
     includes: [
       'Cámaras, grabador y disco duro',
       'Cableado ordenado y protegido',
@@ -31,8 +31,8 @@ const offer = [
   {
     title: 'Videocitofonía y control de acceso',
     text: 'Para edificios y conjuntos: quién entra, cuándo y cómo.',
-    image: 'placeholder/servicio-citofonia',
-    alt: 'Entrada de un edificio con frente de calle para videoportero',
+    image: 'empresa/puesto-vigilancia',
+    alt: 'Gabinete de equipos en un puesto de vigilancia',
     includes: [
       'Pantalla en cada apartamento',
       'Apertura con tarjeta o desde la aplicación',
@@ -43,8 +43,8 @@ const offer = [
   {
     title: 'Internet satelital',
     text: 'Conexión donde el internet tradicional no llega.',
-    image: 'placeholder/internet',
-    alt: 'Antena de internet satelital',
+    image: 'empresa/starlink',
+    alt: 'Antena Starlink instalada en un techo',
     includes: ['Instalación en Antioquia', 'Planes y precios próximamente'],
     cta: false,
   },
