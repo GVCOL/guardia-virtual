@@ -36,6 +36,10 @@ export const siteConfig = {
   coverage: 'Antioquia',
 } as const;
 
+// Prefilled message for the generic WhatsApp entry points (floating button, footer, contact, CTA band).
+export const WHATSAPP_GREETING =
+  '¡Hola, Guardia Virtual! Quiero cotizar cámaras de seguridad para mi hogar o negocio. ¿Me pueden ayudar?';
+
 export function whatsAppUrl(
   number: string | undefined,
   message: string,

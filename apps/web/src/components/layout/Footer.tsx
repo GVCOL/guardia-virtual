@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { POLICY_PATH } from '../../lib/policy';
 import { QUOTER_ENABLED } from '../../lib/quoter-flag';
-import { siteConfig, whatsAppUrl } from '../../lib/site';
+import { siteConfig, WHATSAPP_GREETING, whatsAppUrl } from '../../lib/site';
 
 const links = [
   { href: '/productos/', label: 'Productos' },
@@ -15,10 +15,7 @@ const linkClass =
   'rounded-sm hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 export function Footer() {
-  const whatsapp = whatsAppUrl(
-    siteConfig.whatsappNumber,
-    'Hola, quiero información',
-  );
+  const whatsapp = whatsAppUrl(siteConfig.whatsappNumber, WHATSAPP_GREETING);
   return (
     <footer className="border-t border-outline-variant bg-surface-container-low">
       <div className="mx-auto grid max-w-6xl gap-8 px-margin py-10 text-body-sm text-on-surface-variant md:grid-cols-3 md:px-margin-desktop">
