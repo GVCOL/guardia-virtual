@@ -7,7 +7,11 @@ import { ComingSoonBanner } from '../../components/ui/ComingSoonBanner';
 import { Picture } from '../../components/ui/Picture';
 import { Reveal } from '../../components/ui/Reveal';
 import { pageMetadata } from '../../lib/seo';
-import { buildWhatsAppUrl, siteConfig } from '../../lib/site';
+import {
+  buildWhatsAppUrl,
+  siteConfig,
+  WHATSAPP_GREETING,
+} from '../../lib/site';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Contacto',
@@ -24,7 +28,7 @@ type Channel = {
 };
 
 export default function ContactPage() {
-  const whatsappUrl = buildWhatsAppUrl('Hola, quiero información');
+  const whatsappUrl = buildWhatsAppUrl(WHATSAPP_GREETING);
   const email = siteConfig.email;
   const hasChannels = Boolean(whatsappUrl || email);
 

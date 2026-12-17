@@ -1,4 +1,4 @@
-import { buildWhatsAppUrl } from '../../lib/site';
+import { buildWhatsAppUrl, WHATSAPP_GREETING } from '../../lib/site';
 import { Button } from '../ui/Button';
 import { Reveal } from '../ui/Reveal';
 
@@ -8,7 +8,7 @@ export function CtaBand({
   title = 'Cotice en menos de 2 minutos.',
   text = 'Instalación incluida y trato directo con los dueños.',
 }: Props) {
-  const whatsapp = buildWhatsAppUrl('Hola, quiero información');
+  const whatsapp = buildWhatsAppUrl(WHATSAPP_GREETING);
   return (
     <section className="bg-primary-deep">
       <Reveal className="mx-auto max-w-3xl px-margin py-14 text-center md:px-margin-desktop md:py-24">

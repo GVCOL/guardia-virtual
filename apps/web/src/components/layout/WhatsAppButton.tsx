@@ -1,14 +1,12 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { buildWhatsAppUrl } from '../../lib/site';
+import { buildWhatsAppUrl, WHATSAPP_GREETING } from '../../lib/site';
 
 export function WhatsAppButton() {
   // On the quoter the sticky Continuar bar sits bottom-right on phones: lift the button above it.
   const inQuoter = usePathname().startsWith('/cotizar');
-  const href = buildWhatsAppUrl(
-    'Hola, quiero información sobre seguridad electrónica.',
-  );
+  const href = buildWhatsAppUrl(WHATSAPP_GREETING);
   if (!href) return null;
 
   return (

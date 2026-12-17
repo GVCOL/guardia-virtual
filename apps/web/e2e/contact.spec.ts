@@ -95,7 +95,12 @@ test.describe('with contact env vars', () => {
     const main = page.getByRole('main');
     const link = main.locator('a[href*="wa.me"]');
     await expect(link).toHaveCount(1);
-    await expect(link).toHaveAttribute('href', wa('Hola, quiero información'));
+    await expect(link).toHaveAttribute(
+      'href',
+      wa(
+        '¡Hola, Guardia Virtual! Quiero cotizar cámaras de seguridad para mi hogar o negocio. ¿Me pueden ayudar?',
+      ),
+    );
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(main.locator('a[href^="mailto:"]')).toHaveAttribute(
