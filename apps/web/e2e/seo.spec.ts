@@ -132,7 +132,7 @@ test.describe('with a configured site url', () => {
       }
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
         'content',
-        `${FAKE_ORIGIN}/brand/logo-ojo-rojo-con-eslogan.jpg`,
+        `${FAKE_ORIGIN}/brand/og-guardia-virtual.jpg`,
       );
       await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
         'content',

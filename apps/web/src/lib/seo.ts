@@ -2,6 +2,8 @@ import type { Metadata, MetadataRoute } from 'next';
 import { siteConfig } from './site';
 
 export const LOGO_PATH = '/brand/logo-ojo-rojo-con-eslogan.jpg';
+// 1200x630 card for link previews (WhatsApp, Facebook, X): the logo with its slogan, centered.
+export const SHARE_IMAGE_PATH = '/brand/og-guardia-virtual.jpg';
 const PLACEHOLDER_PRODUCT_PATH = '/productos/sin-productos/';
 
 type SeoConfig = {
@@ -134,7 +136,14 @@ export function pageMetadata({
     ? title
     : `${title} | ${siteConfig.name}`;
   const images = configured
-    ? [{ url: LOGO_PATH, width: 1600, height: 1366, alt: siteConfig.name }]
+    ? [
+        {
+          url: SHARE_IMAGE_PATH,
+          width: 1200,
+          height: 630,
+          alt: siteConfig.name,
+        },
+      ]
     : undefined;
   return {
     title,
@@ -153,7 +162,7 @@ export function pageMetadata({
       card: 'summary_large_image',
       title: fullTitle,
       description,
-      ...(images && { images: [LOGO_PATH] }),
+      ...(images && { images: [SHARE_IMAGE_PATH] }),
     },
   };
 }
